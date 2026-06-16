@@ -57,6 +57,7 @@ When resolving third-party package files in Vite config, use Node package resolu
 - Frontend Docker build: `docker build -f apps/web/Dockerfile apps/web --build-arg VITE_*`
 - Android build path: install dependencies in `apps/web`, run Capacitor in `apps/web`, run Gradle in `apps/web/android`.
 - Background-runner AAR path: resolve from either `apps/web/node_modules/...` or hoisted `node_modules/...`.
+- Gradle Java selection: CI uses `actions/setup-java` and the runner `JAVA_HOME`; do not commit machine-specific `org.gradle.java.home`.
 
 ### 3. Contracts
 - Repo variables used by frontend builds:
@@ -70,6 +71,7 @@ When resolving third-party package files in Vite config, use Node package resolu
 - Android signing material stays in GitHub environment secrets; no keystore or decoded signing file is committed.
 - Jobs that read environment-scoped release secrets must declare `environment: pet-food`.
 - GHCR push jobs use `secrets.GHCR_USERNAME` and `secrets.GHCR_TOKEN`; `GITHUB_TOKEN` may not have write access to packages created or linked from earlier repositories.
+- Project `apps/web/android/gradle.properties` must not contain absolute local JDK paths such as `org.gradle.java.home=C:\...`.
 
 ### 4. Validation & Error Matrix
 - Missing Vite build arg in `apps/web/Dockerfile` -> production Docker image silently falls back to the Dockerfile default.
@@ -78,12 +80,14 @@ When resolving third-party package files in Vite config, use Node package resolu
 - Dependency install location and generated `capacitor.settings.gradle` disagree -> Gradle cannot find Capacitor plugin projects.
 - Using `github.token` for GHCR package push after moving to the monorepo -> Docker build succeeds, then push fails with `permission_denied: write_package`.
 - Hardcoding `apps/web/node_modules/@capacitor/background-runner/.../*.aar` -> APK workflow fails when npm workspaces hoist dependencies to root `node_modules`.
+- Committing a Windows `org.gradle.java.home` in `apps/web/android/gradle.properties` -> Ubuntu runner fails before `assembleDebug` with `Java home supplied is invalid`.
 
 ### 5. Good/Base/Bad Cases
 - Good: tag `v0.2.4` builds Docker images and APK using the same `VITE_*` values from repo variables.
 - Base: workflow dispatch uses the same image/version input and follows the monorepo paths.
 - Bad: old dual-repository checkout assumptions reappear, such as `FRONTEND_REPOSITORY_TOKEN` or `frontend/web-app` paths.
 - Bad: package-push jobs omit `environment: pet-food` and therefore cannot read environment secrets.
+- Bad: local Android Studio or JDK paths are committed into project-level Gradle config.
 
 ### 6. Tests Required
 - `npm run web:build` must pass after changing frontend Docker/workflow build args.
@@ -98,6 +102,10 @@ When resolving third-party package files in Vite config, use Node package resolu
 - name: Add Android platform
   working-directory: apps/web
   run: npx cap add android
+```
+
+```properties
+org.gradle.java.home=C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.9.10-hotspot
 ```
 
 #### Correct
