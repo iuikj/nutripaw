@@ -107,24 +107,31 @@ jobs:
           cp -r assets/IconKitchen-Output/android-res/res/* android/app/src/main/res/
           echo "✓ Icons copied"
 
-      - name: Debug - Check aar file
-        working-directory: apps/web
-        run: |
-          echo "Checking for android-js-engine-release.aar..."
-          ls -la node_modules/@capacitor/background-runner/android/src/main/libs/ || echo "Directory not found"
-          echo "Android rootDir will be: $(pwd)/android"
-          echo "Expected aar path: $(pwd)/node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar"
-          test -f node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar && echo "✓ File exists" || echo "✗ File NOT found"
-
       - name: Copy background-runner dependencies
         working-directory: apps/web
         run: |
+          AAR_PATH=""
+          for candidate in \
+            node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar \
+            ../../node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar
+          do
+            if [ -f "$candidate" ]; then
+              AAR_PATH="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$AAR_PATH" ]; then
+            echo "android-js-engine-release.aar not found in workspace-local or hoisted node_modules."
+            find ../.. -path '*/@capacitor/background-runner/android/src/main/libs/*.aar' -print || true
+            exit 1
+          fi
+
+          echo "Using background-runner AAR: $AAR_PATH"
           mkdir -p android/capacitor-cordova-android-plugins/src/main/libs
           mkdir -p android/app/libs
-          cp node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar \
-             android/capacitor-cordova-android-plugins/src/main/libs/
-          cp node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar \
-             android/app/libs/
+          cp "$AAR_PATH" android/capacitor-cordova-android-plugins/src/main/libs/
+          cp "$AAR_PATH" android/app/libs/
 
       - name: Build Android APK (Debug)
         working-directory: apps/web/android

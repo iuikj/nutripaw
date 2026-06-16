@@ -56,6 +56,7 @@ When resolving third-party package files in Vite config, use Node package resolu
 - APK trigger: `git push origin vX.Y.Z`
 - Frontend Docker build: `docker build -f apps/web/Dockerfile apps/web --build-arg VITE_*`
 - Android build path: install dependencies in `apps/web`, run Capacitor in `apps/web`, run Gradle in `apps/web/android`.
+- Background-runner AAR path: resolve from either `apps/web/node_modules/...` or hoisted `node_modules/...`.
 
 ### 3. Contracts
 - Repo variables used by frontend builds:
@@ -67,17 +68,22 @@ When resolving third-party package files in Vite config, use Node package resolu
 - `apps/web/Dockerfile` must declare every Vite build arg that the CD workflow passes, then write it into `.env.production`.
 - `build-android.yml` must pass the same Vite variables as environment variables for `npm run build`.
 - Android signing material stays in GitHub environment secrets; no keystore or decoded signing file is committed.
+- Jobs that read environment-scoped release secrets must declare `environment: pet-food`.
+- GHCR push jobs use `secrets.GHCR_USERNAME` and `secrets.GHCR_TOKEN`; `GITHUB_TOKEN` may not have write access to packages created or linked from earlier repositories.
 
 ### 4. Validation & Error Matrix
 - Missing Vite build arg in `apps/web/Dockerfile` -> production Docker image silently falls back to the Dockerfile default.
 - Unconditional `npx cap add android` when `apps/web/android` is committed -> CI can fail because the platform already exists.
 - `android/gradlew` checked out without executable mode -> Linux runner fails with permission denied.
 - Dependency install location and generated `capacitor.settings.gradle` disagree -> Gradle cannot find Capacitor plugin projects.
+- Using `github.token` for GHCR package push after moving to the monorepo -> Docker build succeeds, then push fails with `permission_denied: write_package`.
+- Hardcoding `apps/web/node_modules/@capacitor/background-runner/.../*.aar` -> APK workflow fails when npm workspaces hoist dependencies to root `node_modules`.
 
 ### 5. Good/Base/Bad Cases
 - Good: tag `v0.2.4` builds Docker images and APK using the same `VITE_*` values from repo variables.
 - Base: workflow dispatch uses the same image/version input and follows the monorepo paths.
 - Bad: old dual-repository checkout assumptions reappear, such as `FRONTEND_REPOSITORY_TOKEN` or `frontend/web-app` paths.
+- Bad: package-push jobs omit `environment: pet-food` and therefore cannot read environment secrets.
 
 ### 6. Tests Required
 - `npm run web:build` must pass after changing frontend Docker/workflow build args.
@@ -108,4 +114,28 @@ When resolving third-party package files in Vite config, use Node package resolu
 - name: Ensure Gradle wrapper is executable
   working-directory: apps/web
   run: chmod +x android/gradlew
+
+- name: Log in to GHCR
+  uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: ${{ secrets.GHCR_USERNAME }}
+    password: ${{ secrets.GHCR_TOKEN }}
+
+- name: Copy background-runner dependencies
+  working-directory: apps/web
+  run: |
+    AAR_PATH=""
+    for candidate in \
+      node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar \
+      ../../node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar
+    do
+      if [ -f "$candidate" ]; then
+        AAR_PATH="$candidate"
+        break
+      fi
+    done
+
+    test -n "$AAR_PATH"
+    cp "$AAR_PATH" android/app/libs/
 ```
