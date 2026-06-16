@@ -1,0 +1,224 @@
+name: CD Production
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Release tag to deploy, for example v1.3.2"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: production-${{ github.ref_name || inputs.image_tag }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAMESPACE: ${{ github.repository_owner }}
+  API_IMAGE_REPO: pet-food-api
+  FRONTEND_IMAGE_REPO: pet-food-frontend
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+    steps:
+      - name: Derive release metadata
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            IMAGE_TAG="${{ inputs.image_tag }}"
+          else
+            IMAGE_TAG="${GITHUB_REF_NAME}"
+          fi
+
+          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+
+  validate:
+    runs-on: ubuntu-latest
+    needs: prepare
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate deploy scripts
+        run: |
+          bash -n deployment/deploy-ghcr.sh
+          bash -n deployment/rollback-ghcr.sh
+
+      - name: Validate compose files
+        run: |
+          export API_IMAGE=ghcr.io/${{ github.repository_owner }}/pet-food-api:test
+          export FRONTEND_IMAGE=ghcr.io/${{ github.repository_owner }}/pet-food-frontend:test
+          docker compose \
+            --project-directory . \
+            -f deployment/docker-compose.prod.yml \
+            -f deployment/docker-compose.cd.yml \
+            --env-file deployment/.env.prod.example \
+            config > /dev/null
+
+  build-api:
+    runs-on: ubuntu-latest
+    needs:
+      - prepare
+      - validate
+    outputs:
+      image_tag: ${{ needs.prepare.outputs.image_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync backend version
+        working-directory: services/api
+        run: |
+          chmod +x scripts/sync-version.sh
+          VERSION="${{ needs.prepare.outputs.image_tag }}"
+          ./scripts/sync-version.sh "$VERSION" backend
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/api
+          file: ./services/api/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/pet-food-api:${{ needs.prepare.outputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/pet-food-api:latest
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    needs:
+      - prepare
+      - validate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync frontend version
+        working-directory: apps/web
+        run: |
+          chmod +x ../../services/api/scripts/sync-version.sh
+          ../../services/api/scripts/sync-version.sh "${{ needs.prepare.outputs.image_tag }}" frontend
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        env:
+          DEFAULT_API_URL: http://${{ secrets.SERVER_HOST || '81.71.128.32' }}/api/v1
+          DEFAULT_AGUI_URL: http://${{ secrets.SERVER_HOST || '81.71.128.32' }}
+        with:
+          context: ./apps/web
+          file: ./apps/web/Dockerfile
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || env.DEFAULT_API_URL }}
+            VITE_ENABLE_SSE=${{ vars.VITE_ENABLE_SSE || 'true' }}
+            VITE_RECONNECT_DELAY=${{ vars.VITE_RECONNECT_DELAY || '3000' }}
+            VITE_AGUI_BASE_URL=${{ vars.VITE_AGUI_BASE_URL || env.DEFAULT_AGUI_URL }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/pet-food-frontend:${{ needs.prepare.outputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/pet-food-frontend:latest
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    needs:
+      - prepare
+      - build-api
+      - build-frontend
+    environment: pet-food
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Debug secrets
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || '22' }}
+          SERVER_APP_DIR: ${{ secrets.SERVER_APP_DIR }}
+        run: |
+          echo "Checking environment variables..."
+          echo "SERVER_HOST: ${SERVER_HOST:-EMPTY}"
+          echo "SERVER_USER: ${SERVER_USER:-EMPTY}"
+          echo "SERVER_PORT: ${SERVER_PORT:-EMPTY}"
+          echo "SERVER_APP_DIR: ${SERVER_APP_DIR:-EMPTY}"
+          echo "SSH_KEY length: ${#SSH_KEY}"
+
+          if [ -z "$SERVER_HOST" ]; then
+            echo "ERROR: SERVER_HOST is empty!"
+            exit 1
+          fi
+
+      - name: Setup SSH key and sync files
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || '22' }}
+          SERVER_APP_DIR: ${{ secrets.SERVER_APP_DIR }}
+          ENV_PROD_FILE: ${{ secrets.ENV_PROD_FILE }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
+
+          # 创建服务器目录
+          ssh -i ~/.ssh/deploy_key -p $SERVER_PORT $SERVER_USER@$SERVER_HOST \
+            "mkdir -p $SERVER_APP_DIR/deployment/nginx"
+
+          # 同步部署文件
+          scp -i ~/.ssh/deploy_key -P $SERVER_PORT \
+            deployment/docker-compose.prod.yml \
+            deployment/docker-compose.cd.yml \
+            deployment/deploy-ghcr.sh \
+            deployment/rollback-ghcr.sh \
+            $SERVER_USER@$SERVER_HOST:$SERVER_APP_DIR/deployment/
+
+          scp -i ~/.ssh/deploy_key -P $SERVER_PORT \
+            deployment/nginx/nginx.conf \
+            $SERVER_USER@$SERVER_HOST:$SERVER_APP_DIR/deployment/nginx/
+
+          # 创建 .env.prod 文件
+          echo "$ENV_PROD_FILE" | ssh -i ~/.ssh/deploy_key -p $SERVER_PORT $SERVER_USER@$SERVER_HOST \
+            "cat > $SERVER_APP_DIR/deployment/.env.prod"
+
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT || 22 }}
+          command_timeout: 30m
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.SERVER_APP_DIR }}"
+            chmod +x deployment/deploy-ghcr.sh deployment/rollback-ghcr.sh
+            export REGISTRY="${{ env.REGISTRY }}"
+            export IMAGE_NAMESPACE="${{ env.IMAGE_NAMESPACE }}"
+            export API_IMAGE_REPO="${{ env.API_IMAGE_REPO }}"
+            export FRONTEND_IMAGE="ghcr.io/${{ github.repository_owner }}/pet-food-frontend:${{ needs.prepare.outputs.image_tag }}"
+            export PULL_FRONTEND_IMAGE="true"
+            export GHCR_USERNAME="${{ secrets.GHCR_USERNAME }}"
+            export GHCR_TOKEN="${{ secrets.GHCR_TOKEN }}"
+            ./deployment/deploy-ghcr.sh "${{ needs.prepare.outputs.image_tag }}"

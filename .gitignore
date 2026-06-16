@@ -1,0 +1,63 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Node
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+
+# Android / Gradle
+.gradle/
+build/
+captures/
+*.apk
+*.aab
+*.keystore
+*.keystore.base64
+*.jks
+*.p12
+
+# Docker / deployment local state
+deployment/.env.prod
+deployment/.cd-state/
+deployment/nginx/ssl/*.pem
+deployment/nginx/ssl/*.key
+
+# Runtime data
+uploads/
+outputs/
+logs/
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.bak

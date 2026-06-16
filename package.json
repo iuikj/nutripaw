@@ -1,0 +1,20 @@
+{
+  "name": "pet-food-monorepo",
+  "private": true,
+  "version": "0.2.4",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "web:dev": "npm --workspace apps/web run dev",
+    "web:build": "npm --workspace apps/web run build",
+    "web:lint": "npm --workspace apps/web run lint",
+    "web:preview": "npm --workspace apps/web run preview",
+    "api:test": "cd services/api && uv run pytest",
+    "api:health-test": "cd services/api && uv run pytest tests/test_health.py -q",
+    "api:dev": "cd services/api && uv run python main.py",
+    "compose:dev": "docker compose -f deployment/docker-compose.dev.yml up -d",
+    "compose:config": "docker compose --project-directory . -f deployment/docker-compose.prod.yml --env-file deployment/.env.prod.example config",
+    "compose:prod": "docker compose --project-directory . -f deployment/docker-compose.prod.yml --env-file deployment/.env.prod up -d --build"
+  }
+}
