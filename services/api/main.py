@@ -15,7 +15,7 @@ import uvicorn
 def main():
     """主函数"""
     print("=" * 60)
-    print("启动宠物饮食计划智能助手 API 服务")
+    print("启动宠膳师 / NutriPaw API 服务")
     print("=" * 60)
     print()
 

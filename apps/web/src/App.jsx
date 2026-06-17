@@ -102,10 +102,10 @@ function SplashScreen() {
 
       {/* App name */}
       <h1 className="text-2xl font-bold font-display text-text-main-light dark:text-text-main-dark mb-1">
-        PetCare
+        NutriPaw
       </h1>
       <p className="text-sm text-text-muted-light dark:text-text-muted-dark mb-8">
-        智能宠物饮食助手
+        AI 宠物膳食规划助手
       </p>
 
       {/* Dot loading indicator */}

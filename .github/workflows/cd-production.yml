@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Release tag to deploy, for example v1.3.2"
+        description: "Release tag to deploy, for example v0.0.1"
         required: true
 
 permissions:
@@ -21,8 +21,8 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAMESPACE: ${{ github.repository_owner }}
-  API_IMAGE_REPO: pet-food-api
-  FRONTEND_IMAGE_REPO: pet-food-frontend
+  API_IMAGE_REPO: nutripaw-api
+  FRONTEND_IMAGE_REPO: nutripaw-web
 
 jobs:
   prepare:
@@ -55,8 +55,8 @@ jobs:
 
       - name: Validate compose files
         run: |
-          export API_IMAGE=ghcr.io/${{ github.repository_owner }}/pet-food-api:test
-          export FRONTEND_IMAGE=ghcr.io/${{ github.repository_owner }}/pet-food-frontend:test
+          export API_IMAGE=ghcr.io/${{ github.repository_owner }}/${{ env.API_IMAGE_REPO }}:test
+          export FRONTEND_IMAGE=ghcr.io/${{ github.repository_owner }}/${{ env.FRONTEND_IMAGE_REPO }}:test
           docker compose \
             --project-directory . \
             -f deployment/docker-compose.prod.yml \
@@ -66,7 +66,7 @@ jobs:
 
   build-api:
     runs-on: ubuntu-latest
-    environment: pet-food
+    environment: nutripaw-production
     needs:
       - prepare
       - validate
@@ -96,12 +96,12 @@ jobs:
           file: ./services/api/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/pet-food-api:${{ needs.prepare.outputs.image_tag }}
-            ghcr.io/${{ github.repository_owner }}/pet-food-api:latest
+            ghcr.io/${{ github.repository_owner }}/${{ env.API_IMAGE_REPO }}:${{ needs.prepare.outputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/${{ env.API_IMAGE_REPO }}:latest
 
   build-frontend:
     runs-on: ubuntu-latest
-    environment: pet-food
+    environment: nutripaw-production
     needs:
       - prepare
       - validate
@@ -137,8 +137,8 @@ jobs:
             VITE_AGUI_BASE_URL=${{ vars.VITE_AGUI_BASE_URL || env.DEFAULT_AGUI_URL }}
             VITE_AGUI_AGENT_NAME=${{ vars.VITE_AGUI_AGENT_NAME || 'v2agent' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/pet-food-frontend:${{ needs.prepare.outputs.image_tag }}
-            ghcr.io/${{ github.repository_owner }}/pet-food-frontend:latest
+            ghcr.io/${{ github.repository_owner }}/${{ env.FRONTEND_IMAGE_REPO }}:${{ needs.prepare.outputs.image_tag }}
+            ghcr.io/${{ github.repository_owner }}/${{ env.FRONTEND_IMAGE_REPO }}:latest
 
   deploy-production:
     runs-on: ubuntu-latest
@@ -146,7 +146,7 @@ jobs:
       - prepare
       - build-api
       - build-frontend
-    environment: pet-food
+    environment: nutripaw-production
     steps:
       - uses: actions/checkout@v4
 
@@ -220,7 +220,7 @@ jobs:
             export REGISTRY="${{ env.REGISTRY }}"
             export IMAGE_NAMESPACE="${{ env.IMAGE_NAMESPACE }}"
             export API_IMAGE_REPO="${{ env.API_IMAGE_REPO }}"
-            export FRONTEND_IMAGE="ghcr.io/${{ github.repository_owner }}/pet-food-frontend:${{ needs.prepare.outputs.image_tag }}"
+            export FRONTEND_IMAGE="ghcr.io/${{ github.repository_owner }}/${{ env.FRONTEND_IMAGE_REPO }}:${{ needs.prepare.outputs.image_tag }}"
             export PULL_FRONTEND_IMAGE="true"
             export GHCR_USERNAME="${{ secrets.GHCR_USERNAME }}"
             export GHCR_TOKEN="${{ secrets.GHCR_TOKEN }}"

@@ -6,12 +6,12 @@ version: '3.8'
 services:
   # PostgreSQL 数据库
   postgres:
-    image: postgres:16-alpine
-    container_name: pet-food-postgres
+    image: postgres:17-alpine
+    container_name: nutripaw-postgres
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: nutripaw
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: pet_food
+      POSTGRES_DB: nutripaw
       POSTGRES_INITDB_ARGS: "-E UTF8 --locale=C"
     ports:
       - "5432:5432"
@@ -23,12 +23,12 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - pet-food-network
+      - nutripaw-network
 
   # Redis 缓存
   redis:
     image: redis:7-alpine
-    container_name: pet-food-redis
+    container_name: nutripaw-redis
     command: redis-server --appendonly yes
     ports:
       - "6379:6379"
@@ -40,14 +40,14 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - pet-food-network
+      - nutripaw-network
 
   # pgAdmin（可选，用于数据库管理）
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: pet-food-pgadmin
+    container_name: nutripaw-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@petfood.com
+      PGADMIN_DEFAULT_EMAIL: admin@nutripaw.local
       PGADMIN_DEFAULT_PASSWORD: admin
       PGADMIN_CONFIG_SERVER_MODE: 'False'
     ports:
@@ -57,14 +57,14 @@ services:
     depends_on:
       - postgres
     networks:
-      - pet-food-network
+      - nutripaw-network
     profiles:
       - admin  # 使用 docker-compose --profile admin 启动
 
   # Redis Commander（可选，用于 Redis 管理）
   redis-commander:
     image: rediscommander/redis-commander:latest
-    container_name: pet-food-redis-commander
+    container_name: nutripaw-redis-commander
     environment:
       - REDIS_HOSTS=local:redis:6379
     ports:
@@ -72,7 +72,7 @@ services:
     depends_on:
       - redis
     networks:
-      - pet-food-network
+      - nutripaw-network
     profiles:
       - admin  # 使用 docker-compose --profile admin 启动
 
@@ -85,5 +85,5 @@ volumes:
     driver: local
 
 networks:
-  pet-food-network:
+  nutripaw-network:
     driver: bridge

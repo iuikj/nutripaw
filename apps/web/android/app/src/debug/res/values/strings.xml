@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">宠物健康管家 Dev</string>
-    <string name="title_activity_main">宠物健康管家 Dev</string>
-    <string name="package_name">com.petcare.app.dev</string>
-    <string name="custom_url_scheme">com.petcare.app.dev</string>
+    <string name="app_name">宠膳师 Dev</string>
+    <string name="title_activity_main">宠膳师 Dev</string>
+    <string name="package_name">com.nutripaw.app.dev</string>
+    <string name="custom_url_scheme">com.nutripaw.app.dev</string>
 </resources>

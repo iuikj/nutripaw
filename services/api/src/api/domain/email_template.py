@@ -38,7 +38,7 @@ class VerificationCodeEmailTemplate(EmailTemplate):
     def __init__(
         self,
         code: str,
-        app_name: str = "宠物饮食计划智能助手",
+        app_name: str = "宠膳师",
         expire_minutes: int = 10
     ):
         self.code = code
@@ -138,7 +138,7 @@ class PasswordResetEmailTemplate(EmailTemplate):
     def __init__(
         self,
         code: str,
-        app_name: str = "宠物饮食计划智能助手",
+        app_name: str = "宠膳师",
         expire_minutes: int = 10
     ):
         self.code = code

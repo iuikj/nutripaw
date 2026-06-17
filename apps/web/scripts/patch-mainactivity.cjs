@@ -2,9 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const mainActivityPath = path.join(__dirname, '../android/app/src/main/java/com/petcare/app/MainActivity.java');
+const mainActivityPath = path.join(__dirname, '../android/app/src/main/java/com/nutripaw/app/MainActivity.java');
 
-const content = `package com.petcare.app;
+const content = `package com.nutripaw.app;
 
 import android.os.Bundle;
 import android.view.View;

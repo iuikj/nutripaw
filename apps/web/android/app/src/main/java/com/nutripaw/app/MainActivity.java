@@ -1,4 +1,4 @@
-package com.petcare.app;
+package com.nutripaw.app;
 
 import android.os.Bundle;
 import android.view.View;

@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.petcare.app"
+    namespace = "com.nutripaw.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.petcare.app"
+        applicationId "com.nutripaw.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode project.hasProperty('appVersionCode') ? appVersionCode.toInteger() : 1
@@ -22,10 +22,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('../petfood-release.keystore')
-            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "petfood2024"
-            keyAlias System.getenv("KEY_ALIAS") ?: "petfood"
-            keyPassword System.getenv("KEY_PASSWORD") ?: "petfood2024"
+            storeFile file('../nutripaw-release.keystore')
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "nutripaw2026"
+            keyAlias System.getenv("KEY_ALIAS") ?: "nutripaw"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "nutripaw2026"
         }
     }
 

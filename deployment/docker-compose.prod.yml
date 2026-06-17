@@ -2,7 +2,7 @@
 # 生产环境 Docker Compose（适配 2C4G，含 MinIO，不含 Milvus）
 # ------------------------------------------------------------
 # 使用:
-#   cd pet-food-monorepo
+#   cd nutripaw-monorepo
 #   docker compose -f deployment/docker-compose.prod.yml \
 #                  --env-file deployment/.env.prod \
 #                  up -d --build
@@ -11,7 +11,7 @@
 #                                 minio 384m / nginx 128m / 余量给系统
 # ============================================================
 
-name: pet-food
+name: nutripaw
 
 services:
 
@@ -21,8 +21,8 @@ services:
     build:
       context: ./services/api
       dockerfile: Dockerfile
-    image: pet-food-api:latest
-    container_name: pet-food-api
+    image: nutripaw-api:latest
+    container_name: nutripaw-api
     restart: unless-stopped
 
     # 构造一份干净的 env，而不是直接 env_file，避免敏感值被 compose 泄漏到日志
@@ -43,7 +43,7 @@ services:
       SECRET_KEY: ${SECRET_KEY}
 
       # 数据库（容器内网地址）
-      DATABASE_URL: postgresql+asyncpg://petfood:${POSTGRES_PASSWORD}@postgres:5432/petfood
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://nutripaw:${POSTGRES_PASSWORD}@postgres:5432/nutripaw}
       DATABASE_ECHO: "false"
 
       # Redis（容器内网地址）
@@ -56,7 +56,7 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
       MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
       MINIO_SECURE: "false"
-      MINIO_BUCKET: ${MINIO_BUCKET:-petfood-bucket}
+      MINIO_BUCKET: ${MINIO_BUCKET:-nutripaw-bucket}
       MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
 
       # CORS / 主机白名单
@@ -100,7 +100,7 @@ services:
       minio:
         condition: service_healthy
 
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 2g
     mem_reservation: 1g
@@ -123,13 +123,13 @@ services:
   # （例如 SET transaction_timeout 是 PG 17 新参数，PG 16 不认）
   postgres:
     image: postgres:17-alpine
-    container_name: pet-food-postgres
+    container_name: nutripaw-postgres
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: petfood
+      POSTGRES_USER: ${POSTGRES_USER:-nutripaw}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: petfood
+      POSTGRES_DB: ${POSTGRES_DB:-nutripaw}
       POSTGRES_INITDB_ARGS: "-E UTF8 --locale=C"
       TZ: Asia/Shanghai
 
@@ -146,13 +146,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 512m
     mem_reservation: 256m
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U petfood -d petfood"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-nutripaw} -d $${POSTGRES_DB:-nutripaw}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -166,7 +166,7 @@ services:
   # ─────────────── Redis ───────────────
   redis:
     image: redis:7-alpine
-    container_name: pet-food-redis
+    container_name: nutripaw-redis
     restart: unless-stopped
 
     # --maxmemory 限内存，--maxmemory-policy 防 OOM
@@ -183,7 +183,7 @@ services:
     volumes:
       - redis_data:/data
 
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 256m
     mem_reservation: 128m
@@ -205,7 +205,7 @@ services:
   # 数据格式完全兼容，可直接 bind mount 本机 data 目录实现零迁移
   minio:
     image: minio/minio:RELEASE.2024-08-17T01-24-54Z
-    container_name: pet-food-minio
+    container_name: nutripaw-minio
     restart: unless-stopped
 
     command: server /data --console-address ":9001"
@@ -228,7 +228,7 @@ services:
       # 在 .env.prod 设置 MINIO_DATA_PATH=D:\DevelopFiles\minio\data
       - ${MINIO_DATA_PATH:-minio_data}:/data
 
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 384m
     mem_reservation: 192m
@@ -250,15 +250,15 @@ services:
   # mc 客户端版本与 server 对齐
   minio-init:
     image: minio/mc:RELEASE.2024-08-17T11-33-50Z
-    container_name: pet-food-minio-init
+    container_name: nutripaw-minio-init
     depends_on:
       minio:
         condition: service_healthy
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_BUCKET: ${MINIO_BUCKET:-petfood-bucket}
+      MINIO_BUCKET: ${MINIO_BUCKET:-nutripaw-bucket}
     entrypoint: >
       /bin/sh -c "
         set -e;
@@ -279,10 +279,10 @@ services:
         VITE_ENABLE_SSE: ${VITE_ENABLE_SSE:-true}
         VITE_RECONNECT_DELAY: ${VITE_RECONNECT_DELAY:-3000}
         VITE_AGUI_BASE_URL: ${VITE_AGUI_BASE_URL:-http://localhost}
-    image: pet-food-frontend:latest
-    container_name: pet-food-frontend
+    image: nutripaw-web:latest
+    container_name: nutripaw-web
     restart: unless-stopped
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 128m
 
@@ -295,7 +295,7 @@ services:
   # ─────────────── Nginx 反向代理（对外入口）───────────────
   nginx:
     image: nginx:1.27-alpine
-    container_name: pet-food-nginx
+    container_name: nutripaw-nginx
     restart: unless-stopped
 
     ports:
@@ -312,7 +312,7 @@ services:
       - api
       - frontend
 
-    networks: [pet-food-network]
+    networks: [nutripaw-network]
 
     mem_limit: 128m
 
@@ -335,5 +335,5 @@ volumes:
   nginx_logs:
 
 networks:
-  pet-food-network:
+  nutripaw-network:
     driver: bridge

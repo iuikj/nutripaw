@@ -8,8 +8,8 @@ import { Capacitor } from '@capacitor/core';
 import { CapacitorCalendar } from '@ebarooni/capacitor-calendar';
 
 /** localStorage 键，缓存用户的首选日历 ID 和名称 */
-const PREFERRED_CALENDAR_KEY = 'petcare_preferred_calendar_id';
-const PREFERRED_CALENDAR_TITLE_KEY = 'petcare_preferred_calendar_title';
+const PREFERRED_CALENDAR_KEY = 'nutripaw_preferred_calendar_id';
+const PREFERRED_CALENDAR_TITLE_KEY = 'nutripaw_preferred_calendar_title';
 
 /**
  * 将日期字符串 + 可选时间字符串转为 Unix 毫秒时间戳
@@ -138,7 +138,7 @@ export function clearPreferredCalendar() {
  * 生成单个待办的 .ics 内容
  */
 function generateIcsContent(todo) {
-  const uid = `${todo.id}@petcare`;
+  const uid = `${todo.id}@nutripaw`;
   const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
   let dtStart, dtEnd;
@@ -162,7 +162,7 @@ function generateIcsContent(todo) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//PetCare//TodoExport//CN',
+    'PRODID:-//NutriPaw//TodoExport//CN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -316,7 +316,7 @@ export function exportTodosAsIcs(todos) {
   if (todos.length === 0) return;
 
   const events = todos.map((todo) => {
-    const uid = `${todo.id}@petcare`;
+    const uid = `${todo.id}@nutripaw`;
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const petNote = todo.pet_name ? `（${todo.pet_name}）` : '';
 
@@ -350,7 +350,7 @@ export function exportTodosAsIcs(todos) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//PetCare//TodoExport//CN',
+    'PRODID:-//NutriPaw//TodoExport//CN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events,
@@ -361,7 +361,7 @@ export function exportTodosAsIcs(todos) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'petcare-todos.ics';
+  a.download = 'nutripaw-todos.ics';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

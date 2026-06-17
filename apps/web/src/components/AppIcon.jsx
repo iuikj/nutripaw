@@ -22,7 +22,7 @@ export default function AppIcon({ size = 'md', className = '' }) {
     <div className={`inline-flex items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-primary/80 shadow-lg ${sizeClasses[size]} ${className}`}>
       <img
         src={appIconSrc}
-        alt="宠物饮食助手"
+        alt="宠膳师"
         className="w-full h-full object-cover rounded-3xl"
       />
     </div>

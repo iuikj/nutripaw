@@ -24,7 +24,7 @@ if [ -z "$TARGET_TAG" ]; then
     fi
 
     echo
-    read -r -p "Enter the API tag to deploy again (for example v1.3.2): " TARGET_TAG
+    read -r -p "Enter the API tag to deploy again (for example v0.0.1): " TARGET_TAG
 fi
 
 if [ -z "$TARGET_TAG" ]; then

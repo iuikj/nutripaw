@@ -6,7 +6,7 @@ import type { UserInfo, TokenData, AuthResponse } from '../../api/types';
 export const mockUser: UserInfo = {
   id: 'mock-user-001',
   username: 'demo_user',
-  email: 'demo@petcare.com',
+  email: 'demo@nutripaw.app',
   nickname: '宠物美食家',
   phone: '13800138000',
   avatar_url: undefined,

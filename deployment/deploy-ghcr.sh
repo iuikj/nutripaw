@@ -18,8 +18,8 @@ DEPLOY_HISTORY_FILE="$STATE_DIR/deploy-history.log"
 IMAGE_TAG="${1:-${IMAGE_TAG:-}}"
 REGISTRY="${REGISTRY:-ghcr.io}"
 IMAGE_NAMESPACE="${IMAGE_NAMESPACE:-iuikj}"
-API_IMAGE_REPO="${API_IMAGE_REPO:-pet-food-api}"
-FRONTEND_IMAGE="${FRONTEND_IMAGE:-pet-food-frontend:latest}"
+API_IMAGE_REPO="${API_IMAGE_REPO:-nutripaw-api}"
+FRONTEND_IMAGE="${FRONTEND_IMAGE:-nutripaw-web:latest}"
 PULL_FRONTEND_IMAGE="${PULL_FRONTEND_IMAGE:-true}"
 GHCR_USERNAME="${GHCR_USERNAME:-}"
 GHCR_TOKEN="${GHCR_TOKEN:-}"
@@ -125,9 +125,9 @@ deploy_stack() {
 
     # nginx.conf 是 bind mount，文件内容变了但 compose 不会 recreate 容器
     # → 必须显式 reload，否则新 location（如 /langgraph）不生效
-    if docker exec pet-food-nginx nginx -t > /dev/null 2>&1; then
+    if docker exec nutripaw-nginx nginx -t > /dev/null 2>&1; then
         log "Reloading nginx to pick up nginx.conf changes"
-        docker exec pet-food-nginx nginx -s reload \
+        docker exec nutripaw-nginx nginx -s reload \
             && log "Nginx reload succeeded" \
             || log "WARNING: Nginx reload failed; container may still serve stale config"
     else

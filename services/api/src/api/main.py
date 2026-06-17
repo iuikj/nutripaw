@@ -97,8 +97,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Pet Food Diet Plan Assistant API",
-    description="Backend API for diet plan generation, meals, pets, tasks, and analysis.",
+    title="NutriPaw API",
+    description="Backend API for NutriPaw diet plan generation, meals, pets, tasks, and analysis.",
     version=__version__,
     docs_url="/docs" if settings.is_dev else None,
     redoc_url="/redoc" if settings.is_dev else None,
@@ -136,10 +136,10 @@ setup_exception_handlers(app)
 async def root():
     return {
         "code": 0,
-        "message": "Pet Food Diet Plan Assistant API is running",
+        "message": "NutriPaw API is running",
         "data": {
-            "name": "Pet Food Diet Plan Assistant",
-            "version": "1.0.0",
+            "name": "NutriPaw",
+            "version": __version__,
             "status": "running",
             "docs": {
                 "swagger": f"http://{settings.api_host}:{settings.api_port}/docs",

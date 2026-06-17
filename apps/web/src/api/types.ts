@@ -1,5 +1,5 @@
 /**
- * Pet-Food API 类型定义
+ * NutriPaw API 类型定义
  * 基于后端 docs/frontend/README.md
  */
 

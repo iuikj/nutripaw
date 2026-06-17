@@ -280,10 +280,10 @@ class FakeMinioStorage:
         return True
 
     def build_object_reference(self, object_name: str) -> str:
-        return f"minio://petfood-bucket/{object_name}"
+        return f"minio://nutripaw-bucket/{object_name}"
 
     def extract_object_name(self, file_reference):
-        prefix = "minio://petfood-bucket/"
+        prefix = "minio://nutripaw-bucket/"
         if not file_reference or not file_reference.startswith(prefix):
             return None
         return file_reference.removeprefix(prefix)
@@ -292,7 +292,7 @@ class FakeMinioStorage:
         object_name = self.extract_object_name(file_reference)
         if object_name:
             host_prefix = request_host or "minio.test"
-            return f"https://{host_prefix}/petfood-bucket/{object_name}"
+            return f"https://{host_prefix}/nutripaw-bucket/{object_name}"
         return file_reference
 
     def download_file(self, object_name: str):
@@ -404,7 +404,7 @@ class TestMinioPresignEndpoint:
         storage = minio_storage_module.MinioManager(config=config)
         file_url = storage.get_file_url("avatars/pets/demo.png", request_host="10.16.48.216")
 
-        assert file_url == "http://10.16.48.216:9000/petfood-bucket/avatars/pets/demo.png"
+        assert file_url == "http://10.16.48.216:9000/nutripaw-bucket/avatars/pets/demo.png"
 
     def test_get_file_url_prefers_public_endpoint(self, monkeypatch):
         monkeypatch.setattr(minio_storage_module, "Minio", FakePresignMinioClient)
@@ -417,4 +417,4 @@ class TestMinioPresignEndpoint:
         storage = minio_storage_module.MinioManager(config=config)
         file_url = storage.get_file_url("avatars/pets/demo.png", request_host="10.16.48.216")
 
-        assert file_url == "https://cdn.example.com:9443/petfood-bucket/avatars/pets/demo.png"
+        assert file_url == "https://cdn.example.com:9443/nutripaw-bucket/avatars/pets/demo.png"

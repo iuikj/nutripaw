@@ -17,7 +17,7 @@ class TestHealthEndpoints:
         data = response.json()
         assert data["code"] == 0
         assert "data" in data
-        assert data["data"]["name"] == "Pet Food Diet Plan Assistant"
+        assert data["data"]["name"] == "NutriPaw"
 
     async def test_health_check(self, client: AsyncClient):
         """测试基础健康检查"""

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# 宠物饮食助手 - 本机/生产一键部署脚本
+# 宠膳师 / NutriPaw - 本机/生产一键部署脚本
 # ------------------------------------------------------------
 # 用法:
 #   ./deployment/deploy.sh up         # 构建并启动
@@ -74,7 +74,7 @@ cmd_up() {
     echo "    API 文档     : http://localhost/docs"
     echo "    健康检查     : http://localhost/health"
     echo "    MinIO 控制台 : http://localhost:9001"
-    echo "    PostgreSQL   : 内网仅 (docker compose exec postgres psql -U petfood)"
+    echo "    PostgreSQL   : 内网仅 (docker compose exec postgres psql -U nutripaw)"
     echo
     echo "查看日志: $0 logs"
 }

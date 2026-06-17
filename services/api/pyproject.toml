@@ -1,7 +1,7 @@
 [project]
-name = "pet-food"
-version = "0.2.4"
-description = "基于 LangGraph 多智能体系统的宠物饮食计划智能助手"
+name = "nutripaw-api"
+version = "0.0.1"
+description = "宠膳师 / NutriPaw：基于 LangGraph 多智能体系统的 AI 宠物膳食规划助手"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

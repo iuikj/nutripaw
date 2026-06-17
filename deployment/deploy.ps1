@@ -1,5 +1,5 @@
 # ============================================================
-# Pet Food Assistant - Windows PowerShell deployment helper
+# NutriPaw Assistant - Windows PowerShell deployment helper
 # ------------------------------------------------------------
 # Usage:
 #   .\deployment\deploy.ps1 up
@@ -120,7 +120,7 @@ switch ($Action) {
         # Verify core services are actually running (not crashing on loop)
         $failed = @()
         foreach ($svc in @('postgres', 'redis', 'minio', 'api', 'frontend', 'nginx')) {
-            $state = docker inspect -f '{{.State.Status}}' "pet-food-$svc" 2>$null
+            $state = docker inspect -f '{{.State.Status}}' "nutripaw-$svc" 2>$null
             if ($LASTEXITCODE -ne 0 -or $state -ne 'running') {
                 $failed += "$svc (state=$state)"
             }

@@ -83,7 +83,7 @@ class VerificationServiceFactory:
             smtp_username=settings.smtp_username,
             smtp_password=settings.smtp_password,
             from_email=settings.smtp_from_email,
-            from_name="宠物饮食计划智能助手",
+            from_name="宠膳师",
             use_tls=settings.smtp_use_tls
         )
 

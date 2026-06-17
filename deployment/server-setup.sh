@@ -1,13 +1,13 @@
 #!/bin/bash
 # ============================================================
-# Pet Food CD 服务器准备脚本（GitHub Actions 版本）
+# NutriPaw CD 服务器准备脚本（GitHub Actions 版本）
 # 使用方式：在服务器上执行 bash server-setup.sh
 # ============================================================
 
 set -e
 
 echo "=========================================="
-echo "🚀 Pet Food GitHub Actions CD 服务器准备"
+echo "🚀 NutriPaw GitHub Actions CD 服务器准备"
 echo "=========================================="
 echo ""
 
@@ -25,7 +25,7 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # 配置变量
-PROJECT_DIR="/opt/petfood/pet-food-monorepo"
+PROJECT_DIR="/opt/nutripaw/nutripaw-monorepo"
 DEPLOYMENT_DIR="$PROJECT_DIR/deployment"
 STATE_DIR="$DEPLOYMENT_DIR/.cd-state"
 
@@ -62,22 +62,22 @@ echo ""
 echo "步骤 3/5: 清理旧的 Webhook 服务"
 echo "----------------------------------------"
 
-if systemctl is-active --quiet petfood-webhook; then
+if systemctl is-active --quiet nutripaw-webhook; then
     echo "停止 webhook 服务..."
-    systemctl stop petfood-webhook
+    systemctl stop nutripaw-webhook
     echo -e "${GREEN}✓${NC} Webhook 服务已停止"
 fi
 
-if systemctl is-enabled --quiet petfood-webhook 2>/dev/null; then
+if systemctl is-enabled --quiet nutripaw-webhook 2>/dev/null; then
     echo "禁用 webhook 服务..."
-    systemctl disable petfood-webhook
+    systemctl disable nutripaw-webhook
     echo -e "${GREEN}✓${NC} Webhook 服务已禁用"
 fi
 
-if [ -d "/opt/petfood-cd" ]; then
-    echo -e "${YELLOW}⚠${NC} 旧的 webhook 目录仍存在: /opt/petfood-cd"
+if [ -d "/opt/nutripaw-cd" ]; then
+    echo -e "${YELLOW}⚠${NC} 旧的 webhook 目录仍存在: /opt/nutripaw-cd"
     echo "   建议保留一段时间后手动删除："
-    echo "   sudo rm -rf /opt/petfood-cd"
+    echo "   sudo rm -rf /opt/nutripaw-cd"
 fi
 
 echo -e "${GREEN}✓${NC} Webhook 清理完成"
@@ -137,7 +137,7 @@ fi
 # 检查现有容器
 echo ""
 echo "当前运行的容器："
-docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep -E "pet-food|postgres|redis|minio|nginx" || echo "  (无相关容器)"
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep -E "nutripaw|postgres|redis|minio|nginx" || echo "  (无相关容器)"
 
 # 完成
 echo ""
@@ -151,7 +151,7 @@ echo "1. 确保 .env.prod 文件已上传到："
 echo "   $DEPLOYMENT_DIR/.env.prod"
 echo ""
 echo "2. 在 GitHub 仓库配置 Secrets："
-echo "   https://github.com/iuikj/pet-food/settings/secrets/actions"
+echo "   https://github.com/iuikj/nutripaw-monorepo/settings/secrets/actions"
 echo ""
 echo "   必需的 Secrets："
 echo "   - SERVER_HOST: 81.71.128.32"

@@ -5,4 +5,4 @@ services:
 
   frontend:
     build: null
-    image: ${FRONTEND_IMAGE:-pet-food-frontend:latest}
+    image: ${FRONTEND_IMAGE:-nutripaw-web:latest}

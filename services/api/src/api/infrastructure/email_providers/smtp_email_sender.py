@@ -24,7 +24,7 @@ class SMTPEmailSender(IEmailSender):
         smtp_username: str,
         smtp_password: str,
         from_email: str,
-        from_name: str = "宠物饮食计划智能助手",
+        from_name: str = "宠膳师",
         use_tls: bool = True
     ):
         self.smtp_host = smtp_host

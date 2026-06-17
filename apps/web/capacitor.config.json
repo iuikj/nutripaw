@@ -1,6 +1,6 @@
 {
-  "appId": "com.petcare.app",
-  "appName": "宠物健康管家",
+  "appId": "com.nutripaw.app",
+  "appName": "宠膳师",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
@@ -35,6 +35,6 @@
     }
   },
   "hooks": {
-    "capacitor:sync:after": "node scripts/patch-mainactivity.js"
+    "capacitor:sync:after": "node scripts/patch-mainactivity.cjs"
   }
 }
