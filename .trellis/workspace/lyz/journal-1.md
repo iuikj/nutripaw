@@ -12,3 +12,218 @@
 - Replaced generated frontend placeholder specs with source-backed rules for structure, components, hooks, state, quality, and type safety.
 - Added backend specs for FastAPI route/service boundaries, API envelopes, environment contracts, AG-UI coupling, and verification commands.
 - Marked `00-bootstrap-guidelines` completed after filling real specs.
+
+
+## Session 1: Monorepo CD and APK workflow validation
+
+**Date**: 2026-06-17
+**Task**: Monorepo CD and APK workflow validation
+**Package**: web-app
+**Branch**: `main`
+
+### Summary
+
+Adapted tag-based CD and Android APK release workflows for the monorepo, configured GHCR/environment secret usage, fixed workspace-hoisted Android AAR lookup, removed local Gradle Java home, validated v0.2.6 APK/CD, and recorded server registry speed findings.
+
+### Main Changes
+
+# Monorepo CD/APK Adaptation Session Report
+
+Date: 2026-06-17
+Task: `06-16-monorepo-cd-workflow-adaptation`
+Repository: `iuikj/pet-food-monorepo`
+
+## Scope
+
+This session adapted the proven split-repository release flow to the new monorepo layout while keeping the same release trigger, package names, GitHub environment, and deployment model.
+
+The release trigger remains tag-based: `v*.*.*`.
+
+## Issues Found And Resolved
+
+### GHCR push permission failed from the new repository
+
+The first monorepo release test, `v0.2.4`, failed in `CD Production` while pushing both API and frontend images:
+
+```text
+denied: permission_denied: write_package
+```
+
+Root cause:
+
+- The old workflow relied on the repository `GITHUB_TOKEN`.
+- In the new monorepo, that token did not have the needed write relationship to the existing GHCR packages.
+
+Fix:
+
+- Added the `pet-food` GitHub environment to image build jobs.
+- Changed GHCR login to use environment secrets `GHCR_USERNAME` and `GHCR_TOKEN`.
+- Kept image names unchanged:
+  - `ghcr.io/iuikj/pet-food-api`
+  - `ghcr.io/iuikj/pet-food-frontend`
+
+Validation:
+
+- `v0.2.5` and `v0.2.6` both pushed images successfully.
+
+### Android background-runner AAR lookup assumed a non-monorepo node_modules layout
+
+The first APK test, `v0.2.4`, failed in `Copy background-runner dependencies` because the workflow looked only under `apps/web/node_modules`.
+
+Root cause:
+
+- `npm ci` in the workspace can hoist dependencies to the monorepo root `node_modules`.
+- The AAR was present under the hoisted path, not under `apps/web/node_modules`.
+
+Fix:
+
+- Updated `.github/workflows/build-android.yml` to search both:
+  - `apps/web/node_modules/...`
+  - root `node_modules/...` via `../../node_modules/...` from `apps/web`
+- Added a diagnostic `find` fallback if the AAR cannot be found.
+
+Validation:
+
+- `v0.2.5` and `v0.2.6` logs show the workflow used:
+
+```text
+../../node_modules/@capacitor/background-runner/android/src/main/libs/android-js-engine-release.aar
+```
+
+### A local Windows JDK path was committed into Android Gradle settings
+
+The second APK test, `v0.2.5`, passed the AAR copy step but failed in `Build Android APK (Debug)`:
+
+```text
+Value 'C:\Program Files\Eclipse Adoptium\jdk-21.0.9.10-hotspot' given for org.gradle.java.home Gradle property is invalid
+```
+
+Root cause:
+
+- `apps/web/android/gradle.properties` contained a machine-specific Windows `org.gradle.java.home`.
+- GitHub runners use Linux, so the path was invalid.
+
+Fix:
+
+- Removed `org.gradle.java.home` from the committed Gradle properties.
+- Let GitHub Actions `actions/setup-java` provide `JAVA_HOME`.
+
+Validation:
+
+- `v0.2.6` APK workflow completed successfully with GitHub runner Java:
+
+```text
+JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.11-10/x64
+```
+
+### Server-side image pull speed was investigated
+
+After `v0.2.5`, deployment succeeded but took about 29 minutes. The server is a Tencent Cloud host.
+
+Findings:
+
+- The deployment script already prefers the mirror registry `ghcr.1ms.run`, then falls back to direct `ghcr.io`.
+- Direct `ghcr.io` access from the server was extremely slow during the test.
+- A 32MB range download from the same API image layer showed:
+  - `ghcr.io`: timed out after 60 seconds with only about 1.2-1.7MB downloaded.
+  - `ghcr.1ms.run`: completed 32MB in about 3.6-6.9 seconds.
+
+Decision:
+
+- Keep `USE_MIRROR=true` and the default `MIRROR_REGISTRY=ghcr.1ms.run`.
+- Do not switch production deploys to direct `ghcr.io`.
+
+Additional observation:
+
+- The production API and `/health` endpoint were healthy.
+- The frontend container healthcheck reported `unhealthy` because its internal healthcheck could not connect. This did not block nginx or API health, but it is a separate cleanup candidate.
+
+## Release Validation Timeline
+
+### `v0.2.4`
+
+- `CD Production`: failed.
+- `Build Android APK`: failed.
+- Main failures:
+  - GHCR package push permission.
+  - Android AAR lookup path.
+
+### `v0.2.5`
+
+- `CD Production`: succeeded.
+- `Build Android APK`: failed.
+- Main APK failure:
+  - committed local Windows `org.gradle.java.home`.
+
+### `v0.2.6`
+
+- `CD Production`: succeeded.
+- `Build Android APK`: succeeded.
+- APK workflow produced:
+  - Debug APK artifact.
+  - Release APK artifact.
+  - GitHub Release assets:
+    - `app-debug.apk`
+    - `app-release.apk`
+
+Release URL:
+
+```text
+https://github.com/iuikj/pet-food-monorepo/releases/tag/v0.2.6
+```
+
+## Local Verification Performed
+
+- `npm run web:build`
+- Docker Compose production/CD config validation with API and frontend image variables
+- `uv run python -m compileall -q src tests`
+- `uv run pytest --collect-only -q`
+- `uv run pytest tests/test_health.py -q`
+- `apps/web/android/gradlew.bat --version`
+- `git diff --check`
+
+Known exception:
+
+- `npm run web:lint` was not used as a gating check because the frontend spec records pre-existing lint debt.
+
+## Commits
+
+- `43f73a7 fix: adapt release workflows for monorepo`
+- `4a98cb4 fix: use release secrets and workspace aar path`
+- `6c1c2b8 fix: remove local gradle java home`
+
+## Trellis Spec Updates
+
+Updated `.trellis/spec/web-app/frontend/quality-guidelines.md` with the release workflow lessons:
+
+- CD jobs that push existing GHCR packages must use the `pet-food` environment and its GHCR credentials.
+- Android workflow must support workspace-hoisted `@capacitor/background-runner` AARs.
+- Android Gradle properties must not commit machine-specific `org.gradle.java.home`.
+
+## Residual Risks And Follow-ups
+
+- GitHub Actions emitted a Node.js 20 deprecation warning for several third-party actions. This is not currently failing the workflow, but should be watched as GitHub runner defaults move to Node.js 24.
+- Frontend container healthcheck is unhealthy on the server even though nginx/API health is OK. Investigate the frontend image healthcheck command/port in a separate task if container health status matters for monitoring.
+- API Docker image is large enough that first pulls can be slow even through a mirror. Future optimization could reduce image size or add layer caching, but it is not required for correctness.
+
+
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `43f73a7` | (see git log) |
+| `4a98cb4` | (see git log) |
+| `6c1c2b8` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
