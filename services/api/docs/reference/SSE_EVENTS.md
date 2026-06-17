@@ -284,6 +284,6 @@ proxy_send_timeout 300s;
 
 ## 相关文档
 
-- [前端对接指南](../frontend/README.md)
+- [前端对接指南](../../../../apps/web/README.md)
 - [混合架构设计](./HYBRID_ARCHITECTURE.md)
 - [错误码说明](./ERROR_CODES.md)

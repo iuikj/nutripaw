@@ -370,5 +370,5 @@ export function useApiError() {
 
 ## 相关文档
 
-- [前端对接指南](../frontend/README.md)
+- [前端对接指南](../../../../apps/web/README.md)
 - [SSE 事件说明](./SSE_EVENTS.md)

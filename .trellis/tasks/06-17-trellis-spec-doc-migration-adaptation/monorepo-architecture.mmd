@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph Repo["nutripaw-monorepo"]
+    Root["root package.json\nworkspace scripts\nsingle v0.0.1 release tag"]
+    Web["apps/web\nVite + React + Capacitor\nAG-UI client"]
+    API["services/api\nFastAPI + LangGraph v2\nREST /api/v1 + /langgraph"]
+    Deploy["deployment\nCompose + nginx + deploy scripts"]
+    CI[".github/workflows\nCD Production + Android APK"]
+    Specs[".trellis/spec\nweb-app + api + shared guides"]
+  end
+
+  User["Browser / Android WebView"] --> Nginx["nginx public entry\n/ + /api + /langgraph"]
+  Nginx --> FrontendRuntime["frontend container\nstatic SPA"]
+  Nginx --> API
+  API --> Postgres["PostgreSQL"]
+  API --> Redis["Redis"]
+  API --> MinIO["MinIO"]
+  API --> LLM["LLM/search providers"]
+
+  Root --> Web
+  Root --> API
+  Deploy --> Nginx
+  CI --> GHCR["GHCR images\nnutripaw-api + nutripaw-web"]
+  CI --> APK["GitHub Release APK"]
+  CI --> Deploy
+  Specs -.-> Web
+  Specs -.-> API

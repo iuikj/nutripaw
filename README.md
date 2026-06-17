@@ -1,6 +1,6 @@
-# Pet Food Monorepo
+# NutriPaw Monorepo
 
-This repository contains the product code for the pet food planning assistant.
+This repository contains the product code for `宠膳师 / NutriPaw`, an AI pet diet planning assistant.
 
 ## Layout
 

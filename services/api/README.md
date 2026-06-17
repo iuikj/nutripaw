@@ -1,6 +1,6 @@
-# 宠物饮食计划智能助手 API
+# 宠膳师 / NutriPaw API
 
-> 基于 LangGraph 多智能体架构的宠物饮食计划生成服务，提供 RESTful API 和流式输出支持。
+> 基于 LangGraph 多智能体架构的 AI 宠物膳食规划服务，提供 RESTful API 和流式输出支持。
 
 [![Python](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/release/python-3120/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com/)
@@ -8,7 +8,7 @@
 
 ---
 
-## version : 0.2.4
+## version : 0.0.1
 
 ## ✨ 功能特性
 
@@ -91,7 +91,7 @@ python main.py
 ## 📁 项目结构
 
 ```
-pet-food/
+services/api/
 ├── src/
 │   ├── agent/                          # LangGraph 多智能体系统
 │   │   ├── common/                     # ★ 共享层（v0/v1 共用）
@@ -103,12 +103,12 @@ pet-food/
 │   │   │   ├── stream_events.py       #   进度事件系统
 │   │   │   └── tools.py               #   共享工具
 │   │   ├── v0/                        # V0 串行架构（备用）
-│   │   ├── v1/                        # V1 Map-Reduce 并行架构（当前活跃）
+│   │   ├── v1/                        # V1 Map-Reduce 并行架构（参考 / 回退）
 │   │   │   ├── graph.py               #   主图拓扑（Send API fan-out）
 │   │   │   ├── node.py                #   节点逻辑
 │   │   │   ├── models.py              #   CoordinationGuide 模型
 │   │   │   └── week_agent/            #   周计划子图
-│   │   └── v2/                        # V2 CopilotKit/AG-UI 集成架构
+│   │   └── v2/                        # V2 CopilotKit/AG-UI 集成架构（当前默认）
 │   ├── api/                            # FastAPI 应用层
 │   │   ├── main.py                     # 应用入口
 │   │   ├── config.py                   # 配置管理
@@ -229,5 +229,5 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ## 📧 联系方式
 
-- 项目地址: [https://github.com/your-org/pet-food](https://github.com/your-org/pet-food)
-- 问题反馈: [Issues](https://github.com/your-org/pet-food/issues)
+- 项目地址: [https://github.com/iuikj/nutripaw-monorepo](https://github.com/iuikj/nutripaw-monorepo)
+- 问题反馈: [Issues](https://github.com/iuikj/nutripaw-monorepo/issues)

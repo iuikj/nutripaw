@@ -48,8 +48,8 @@ From `apps/web`:
 
 ## Android coexistence
 
-The Android `release` build stays on the production package name `com.petcare.app`.
-The local `debug` build now uses `com.petcare.app.dev` with launcher label `宠物健康管家 Dev`,
+The Android `release` build stays on the production package name `com.nutripaw.app`.
+The local `debug` build now uses `com.nutripaw.app.dev` with launcher label `宠膳师 Dev`,
 so it can be installed side by side with the production app from GitHub Workflow.
 
 Common commands:

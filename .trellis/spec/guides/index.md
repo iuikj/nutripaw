@@ -55,10 +55,20 @@ These guides help you **ask the right questions before coding**.
 
 ```bash
 # Search for the value you're about to change
-grep -r "value_to_change" .
+rg "value_to_change"
 ```
 
 This single habit prevents most "forgot to update X" bugs.
+
+### Extension: File Move / Rename / Archive
+
+When relocating or archiving any file, search all references before moving it:
+
+```bash
+rg "OLD_FILENAME|old/path" -g "*.md" -g "*.py" -g "*.js" -g "*.ts" -g "*.jsx" -g "*.tsx" -g "*.yml" -g "*.yaml"
+```
+
+Then either move the file and update every reference in the same change, or defer the move until references are accounted for. A single stale Markdown link, workflow path, Docker context, or import can break quietly.
 
 ---
 

@@ -1,4 +1,4 @@
-# 宠物饮食计划智能助手 - 文档中心
+# 宠膳师 / NutriPaw - 文档中心
 
 > 后端 API 文档导航
 
@@ -11,8 +11,8 @@
 | **新加入的开发者** | [开发指南](DEVELOPMENT.md) → [系统架构](architecture/README.md) |
 | **后端开发** | [系统架构](architecture/README.md) → [Agent 业务逻辑](architecture/AGENT_BUSINESS_LOGIC.md) |
 | **前端对接** | [错误码说明](reference/ERROR_CODES.md) → [SSE 事件说明](reference/SSE_EVENTS.md) |
-| **系统部署** | [部署文档](../deployment/README.md) |
-| **问题排查** | [错误码说明](reference/ERROR_CODES.md) → [故障排查手册](../deployment/docs/04-故障排查/故障排查手册.md) |
+| **系统部署** | [部署文档](../../../deployment/README.md) |
+| **问题排查** | [错误码说明](reference/ERROR_CODES.md) → [故障排查](../../../deployment/docs/TROUBLESHOOTING.md) |
 
 ---
 
@@ -38,13 +38,13 @@
 | 文档 | 说明 |
 |------|------|
 | [开发指南](DEVELOPMENT.md) | 环境搭建、测试策略、数据库迁移、编码规范 |
-| [部署文档](../deployment/README.md) | Docker 部署、GitHub Actions CD、运维手册、故障排查 |
+| [部署文档](../../../deployment/README.md) | Docker 部署、GitHub Actions CD、运维手册、故障排查 |
 
 ---
 
 ## 项目概述
 
-宠物饮食计划智能助手是一个基于 **LangGraph 多智能体** 的系统，为宠物（猫、狗等）生成定制化的月度营养饮食计划。
+宠膳师 / NutriPaw 是一个基于 **LangGraph 多智能体** 的系统，为宠物（猫、狗等）生成定制化的月度营养饮食计划。
 
 ### 核心功能
 
@@ -67,19 +67,19 @@ RAG:    Milvus 混合检索 (dense + sparse + BM25)
 
 ## 版本信息
 
-- **项目版本**: 0.2.4
+- **项目版本**: 0.0.1
 - **最后更新**: 2026-05
 - **API 版本**: v1
 
 ---
 
-## 模块级文档
+## AI 开发上下文
 
-除本目录外，各源码模块还配有 `CLAUDE.md`（面向 AI 辅助开发）：
+本 monorepo 使用根目录 `AGENTS.md` 与 Trellis spec 作为 AI 辅助开发上下文：
 
-| 模块 | 路径 |
+| 入口 | 路径 |
 |------|------|
-| 根级 | [../CLAUDE.md](../CLAUDE.md) |
-| Agent | [../src/agent/CLAUDE.md](../src/agent/CLAUDE.md) |
-| RAG | [../src/rag/CLAUDE.md](../src/rag/CLAUDE.md) |
-| Utils | [../src/utils/CLAUDE.md](../src/utils/CLAUDE.md) |
+| 根级协作规则 | [AGENTS.md](../../../AGENTS.md) |
+| 后端 Trellis spec | [.trellis/spec/api/backend](../../../.trellis/spec/api/backend/index.md) |
+| 前端 Trellis spec | [.trellis/spec/web-app/frontend](../../../.trellis/spec/web-app/frontend/index.md) |
+| 共享思考指南 | [.trellis/spec/guides](../../../.trellis/spec/guides/index.md) |

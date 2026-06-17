@@ -1,6 +1,6 @@
 # 系统架构
 
-> 宠物饮食计划智能助手的整体系统架构设计
+> 宠膳师 / NutriPaw 的整体系统架构设计
 
 ---
 
@@ -8,11 +8,11 @@
 
 | 版本 | 状态 | 架构 | 图名 |
 |------|------|------|------|
-| **V1** | ✅ 当前活跃 | Map-Reduce 并行（Send API fan-out） | `pet_food_v1` |
-| V2 | 🧪 实验 | CopilotKit / AG-UI 协议集成 | — |
-| V0 | 📚 参考 | 串行循环调度（4 agent） | `pet_food` |
+| **V2** | ✅ 当前活跃 | CopilotKit / AG-UI + deep-agent 图 | `v2agent` (`/langgraph`) |
+| V1 | 📚 参考 / 回退 | Map-Reduce 并行（Send API fan-out） | `nutripaw_v1` |
+| V0 | 📚 参考 | 串行循环调度（4 agent） | `nutripaw_v0` |
 
-**本文档的架构图和时序图基于 V0 架构绘制，作为参考。V1 架构详解见 [Agent 业务逻辑](AGENT_BUSINESS_LOGIC.md) 的 V1 章节和根级 [CLAUDE.md](../../CLAUDE.md)。**
+**当前 FastAPI 运行时默认使用 V2：`settings.diet_plan_agent_version = "v2"`，并在启动时把 `v2agent` 挂载到 `/langgraph`。本文档下方保留的 V0/V1 架构图作为演进参考；当前 monorepo 约束以 [Agent 业务逻辑](AGENT_BUSINESS_LOGIC.md) 和 [后端 Trellis spec](../../../../.trellis/spec/api/backend/index.md) 为准。**
 
 ### V0 → V1 核心变化
 
@@ -22,6 +22,17 @@
 | 周计划生成 | 6 个子任务串行（②→③→④→⑤→⑥） | 4 个 `week_agent` 并行执行 |
 | 研究阶段 | 混合在子任务中 | 独立 `CoordinationGuide`（4 周差异化分配策略） |
 | 共享代码 | 无，v0 自包含 | `common/` 共享层（v0 桥接 re-export） |
+
+---
+
+## V2 当前 AG-UI 运行时
+
+V2 是当前应用默认路径，负责 CopilotKit / AG-UI 流式生成体验。
+
+- `src/api/main.py` 启动时编译 `src/agent/v2/graph.py`，并通过 `ag_ui_langgraph.add_langgraph_fastapi_endpoint` 暴露 `/langgraph`。
+- 前端 `apps/web/src/hooks/useAGUIPlanRunner.js` 默认读取 `VITE_AGUI_AGENT_NAME`，未配置时使用 `v2agent`。
+- REST 饮食计划服务仍由 `settings.diet_plan_agent_version` 控制，默认值为 `v2`。
+- `langgraph.json` 同时注册 `nutripaw_v0`、`nutripaw_v1`、`nutripaw_v2`、`week_agent`、`plan_agent`，用于 Studio/调试和历史架构对照。
 
 ---
 
@@ -124,9 +135,9 @@ graph TB
 
 ---
 
-## V1 多智能体系统（当前架构）
+## V1 多智能体系统（参考 / 回退架构）
 
-V1 基于 LangGraph **Send API** 实现 Map-Reduce 并行编排。详见 [Agent 业务逻辑深度解析](AGENT_BUSINESS_LOGIC.md)。
+V1 基于 LangGraph **Send API** 实现 Map-Reduce 并行编排。它仍是理解业务分解和历史演进的重要参考，详见 [Agent 业务逻辑深度解析](AGENT_BUSINESS_LOGIC.md)。
 
 ```
 Phase 1: 研究阶段 (串行)
@@ -329,6 +340,6 @@ erDiagram
 
 ## 相关文档
 
-- [Agent 业务逻辑深度解析](AGENT_BUSINESS_LOGIC.md) — 多智能体角色分工、数据转化链路、状态管理（V0 视角，业务规则适用 V1）
+- [Agent 业务逻辑深度解析](AGENT_BUSINESS_LOGIC.md) — 多智能体角色分工、数据转化链路、状态管理（V0 视角，业务规则适用 V1/V2）
 - [开发指南](../DEVELOPMENT.md)
-- [根级 CLAUDE.md](../../CLAUDE.md) — V1 Map-Reduce 架构的完整说明
+- [后端 Trellis spec](../../../../.trellis/spec/api/backend/index.md) — 当前 monorepo 后端开发约束

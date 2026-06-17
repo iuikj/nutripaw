@@ -30,6 +30,12 @@ This layer covers the Vite + React + Capacitor app in `apps/web`.
 | [Component Guidelines](./component-guidelines.md) | Building UI components or pages |
 | [Hook Guidelines](./hook-guidelines.md) | Adding hooks or data-fetching logic |
 | [State Management](./state-management.md) | Touching providers or shared state |
+| [AG-UI Workflow](./agui-workflow.md) | Changing `/planning/detailed`, `useAGUIPlanRunner`, event parsing, widgets, or frontend/backend AG-UI contracts |
+| [Tailwind CSS v4 Styling](./styling-tailwind-v4.md) | Editing `src/index.css`, tokens, utilities, animations, or Tailwind/Vite integration |
+| [Capacitor Guidelines](./capacitor-guidelines.md) | Mobile WebView behavior, Android packaging, APK builds, Gradle, or local phone debugging |
+| [Vite Build-Time Env](./vite-build-time-env.md) | Adding `VITE_*` variables or editing Docker/compose/workflow env injection |
+| [Asset Rules](./asset-rules.md) | Touching static assets, app icons, icon fonts, Android resources, or the CopilotKit CSS shim |
+| [Error Handling](./error-handling.md) | Changing API error display, provider errors, auth refresh behavior, or AG-UI error states |
 | [Quality Guidelines](./quality-guidelines.md) | Before verification or commits |
 | [Type Safety](./type-safety.md) | Editing TS API/mock files or structured JS data |
 

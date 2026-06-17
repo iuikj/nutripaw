@@ -30,6 +30,15 @@ This layer covers the FastAPI + LangGraph backend in `services/api`.
 | --- | --- |
 | [Directory Structure](./directory-structure.md) | Adding/moving backend files |
 | [API Contracts](./api-contracts.md) | Editing routes, response envelopes, frontend-facing behavior |
+| [AG-UI LangGraph](./agui-langgraph.md) | Changing `/langgraph`, `agui_agent.py`, V2 graph/middleware, event streaming, context injection, or view types |
+| [AG-UI Pitfalls](./agui-pitfalls.md) | Debugging adapter, context, recursion, tool warning, or frontend widget drift issues |
+| [AG-UI Event Replay](./agui-event-replay.md) | Changing Redis Stream event replay, plan event subscriptions, or stream payload contracts |
+| [AG-UI Reconnect State Rebuild](./agui-reconnect-state-rebuild.md) | Changing thread ids, checkpoints, temporary plan confirmation, or reconnect behavior |
+| [AG-UI Nginx Deployment](./agui-nginx-deployment.md) | Editing nginx `/langgraph` routing or debugging deployed AG-UI streaming |
+| [Database Guidelines](./database-guidelines.md) | Editing SQLAlchemy models, Alembic, Redis, MinIO, or persistence behavior |
+| [Error Handling](./error-handling.md) | Changing API errors, middleware, auth failures, or response envelopes |
+| [Logging Guidelines](./logging-guidelines.md) | Changing request logs, app logs, deployment logs, or streaming diagnostics |
+| [Release Tagging](./release-tagging.md) | Cutting releases or editing tag-triggered CD/APK workflow behavior |
 | [Quality Guidelines](./quality-guidelines.md) | Before verification or commits |
 
 ## Quality Check

@@ -1,6 +1,6 @@
 # 开发指南
 
-> 宠物饮食计划智能助手后端 — 开发环境搭建、测试、数据库迁移与编码规范
+> 宠膳师 / NutriPaw 后端 — 开发环境搭建、测试、数据库迁移与编码规范
 
 ---
 
@@ -31,7 +31,7 @@
 ### 1. 克隆并安装依赖
 
 ```bash
-cd pet-food
+cd services/api
 
 # 创建虚拟环境（推荐 uv）
 uv venv
@@ -54,7 +54,7 @@ cp .env.example .env
 |------|------|----------|
 | `DASHSCOPE_API_KEY` | 主 LLM（阿里云 DashScope） | [DashScope 控制台](https://dashscope.console.aliyun.com/) |
 | `TAVILIY_API_KEY` | 互联网搜索 | [Tavily](https://tavily.com/) |
-| `DATABASE_URL` | PostgreSQL 连接 | `postgresql+asyncpg://postgres:postgres@localhost:5432/pet_food` |
+| `DATABASE_URL` | PostgreSQL 连接 | `postgresql+asyncpg://nutripaw:nutripaw@localhost:5432/nutripaw` |
 | `REDIS_URL` | Redis 连接 | `redis://localhost:6379/0` |
 | `JWT_SECRET_KEY` | JWT 签名 | `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 
@@ -63,8 +63,10 @@ cp .env.example .env
 ### 3. 启动基础设施
 
 ```bash
-# 启动 PostgreSQL + Redis
-docker-compose -f deployment/docker-compose.dev.yml up -d
+# 从 monorepo 根目录启动 PostgreSQL + Redis
+cd ../..
+npm run compose:dev
+cd services/api
 
 # 运行数据库迁移
 alembic upgrade head
@@ -88,13 +90,13 @@ uvicorn src.api.main:app --reload --host 0.0.0.0 --port 8000
 ## 项目结构
 
 ```
-pet-food/
+services/api/
 ├── src/
 │   ├── agent/                    # LangGraph 多智能体核心
 │   │   ├── common/               #   v0/v1/v2 共享层
 │   │   ├── v0/                   #   V0 串行架构（备用）
-│   │   ├── v1/                   #   V1 Map-Reduce 并行架构（当前活跃）
-│   │   └── v2/                   #   V2 CopilotKit/AG-UI 集成
+│   │   ├── v1/                   #   V1 Map-Reduce 并行架构（参考 / 回退）
+│   │   └── v2/                   #   V2 CopilotKit/AG-UI 集成（当前默认）
 │   ├── api/                      # FastAPI 应用层
 │   │   ├── routes/               #   路由（auth/plans/tasks/pets/meals/calendar/analysis）
 │   │   ├── services/             #   业务服务
@@ -107,7 +109,6 @@ pet-food/
 ├── tests/                        # 测试（pytest + pytest-asyncio）
 ├── alembic/                      # 数据库迁移
 │   └── versions/                 #   迁移文件
-├── deployment/                   # 部署配置
 ├── scripts/                      # 数据导入 / 批处理脚本
 ├── pyproject.toml                # 项目元数据与依赖
 ├── langgraph.json                # LangGraph 图注册
@@ -134,8 +135,10 @@ pet-food/
 ### 典型开发循环
 
 ```bash
-# 1. 启动基础设施
-docker-compose -f deployment/docker-compose.dev.yml up -d
+# 1. 从 monorepo 根目录启动基础设施
+cd ../..
+npm run compose:dev
+cd services/api
 
 # 2. 确保数据库处于最新版本
 alembic upgrade head
@@ -158,9 +161,13 @@ alembic revision --autogenerate -m "描述变更"
 langgraph dev
 ```
 
-本项目的 `langgraph.json` 注册了两个图：
-- `pet_food`：v0 串行架构（参考）
-- `pet_food_v1`：v1 Map-Reduce 并行架构（默认调试目标）
+本项目的 `langgraph.json` 注册了多个图：
+- `nutripaw_v0`：v0 串行架构（参考）
+- `nutripaw_v1`：v1 Map-Reduce 并行架构（参考 / 回退）
+- `nutripaw_v2`：v2 当前默认业务图
+- `week_agent` / `plan_agent`：v2 子图调试入口
+
+当前 FastAPI 运行时会把 V2 图以 `v2agent` 暴露到 `/langgraph`，前端 AG-UI 默认也连接 `v2agent`。
 
 ### 模型配置
 
@@ -332,7 +339,7 @@ print(graph.get_graph().draw_ascii())
 
 ```bash
 # 连接开发数据库
-psql -h localhost -U postgres -d pet_food
+psql -h localhost -U nutripaw -d nutripaw
 
 # 查看当前迁移版本
 alembic current
@@ -380,5 +387,5 @@ $env:PYTHONUTF8='1'; uv run alembic upgrade head
 
 - [系统架构](architecture/README.md)
 - [Agent 业务逻辑](architecture/AGENT_BUSINESS_LOGIC.md)
-- [部署文档](../deployment/README.md)
-- [根级 CLAUDE.md](../CLAUDE.md)（AI 辅助开发完整参考）
+- [部署文档](../../../deployment/README.md)
+- [根级 AGENTS.md](../../../AGENTS.md) 与 [后端 Trellis spec](../../../.trellis/spec/api/backend/index.md)

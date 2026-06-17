@@ -1,6 +1,6 @@
-# Pet Food Deployment
+# NutriPaw Deployment
 
-This directory is the deployment entrypoint for the monorepo.
+This directory is the deployment entrypoint for the NutriPaw monorepo.
 
 ## Files
 

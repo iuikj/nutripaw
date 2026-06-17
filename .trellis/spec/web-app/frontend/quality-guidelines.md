@@ -69,7 +69,7 @@ When resolving third-party package files in Vite config, use Node package resolu
 - `apps/web/Dockerfile` must declare every Vite build arg that the CD workflow passes, then write it into `.env.production`.
 - `build-android.yml` must pass the same Vite variables as environment variables for `npm run build`.
 - Android signing material stays in GitHub environment secrets; no keystore or decoded signing file is committed.
-- Jobs that read environment-scoped release secrets must declare `environment: pet-food`.
+- Jobs that read environment-scoped release secrets must declare `environment: nutripaw-production`.
 - GHCR push jobs use `secrets.GHCR_USERNAME` and `secrets.GHCR_TOKEN`; `GITHUB_TOKEN` may not have write access to packages created or linked from earlier repositories.
 - Project `apps/web/android/gradle.properties` must not contain absolute local JDK paths such as `org.gradle.java.home=C:\...`.
 
@@ -83,10 +83,10 @@ When resolving third-party package files in Vite config, use Node package resolu
 - Committing a Windows `org.gradle.java.home` in `apps/web/android/gradle.properties` -> Ubuntu runner fails before `assembleDebug` with `Java home supplied is invalid`.
 
 ### 5. Good/Base/Bad Cases
-- Good: tag `v0.2.4` builds Docker images and APK using the same `VITE_*` values from repo variables.
+- Good: tag `v0.0.1` builds Docker images and APK using the same `VITE_*` values from repo variables.
 - Base: workflow dispatch uses the same image/version input and follows the monorepo paths.
 - Bad: old dual-repository checkout assumptions reappear, such as `FRONTEND_REPOSITORY_TOKEN` or `frontend/web-app` paths.
-- Bad: package-push jobs omit `environment: pet-food` and therefore cannot read environment secrets.
+- Bad: package-push jobs omit `environment: nutripaw-production` and therefore cannot read environment secrets.
 - Bad: local Android Studio or JDK paths are committed into project-level Gradle config.
 
 ### 6. Tests Required

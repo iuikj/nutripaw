@@ -2,6 +2,16 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 格式。
 
+## [0.0.1] — 2026-06
+
+### 新增
+- 首个 NutriPaw monorepo 产品化版本，统一 `宠膳师 / NutriPaw` 命名。
+- Tag 驱动的 Docker CD 与 Android APK 构建流程。
+
+### 变更
+- 前后端包名、部署镜像、Android 包名、MinIO bucket 和发布文档迁移到 `nutripaw` 命名。
+- 版本基线重置为 `0.0.1`，后续发布从 `v0.0.1` 开始。
+
 ## [0.2.4] — 2026-05
 
 ### 新增
