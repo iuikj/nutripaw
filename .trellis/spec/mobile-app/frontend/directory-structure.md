@@ -10,7 +10,7 @@
 ## Local Patterns
 
 - Use Dart pub workspaces with local path dependencies; do not introduce Melos until package orchestration needs exceed pub workspace support.
-- Keep generated files beside their source files (`*.g.dart`, `*.freezed.dart`) and regenerate them with `dart run build_runner build --delete-conflicting-outputs`.
+- Keep generated files beside their source files (`*.g.dart`, `*.freezed.dart`) and regenerate them with `dart run build_runner build`.
 - Route app shell tabs through `go_router`; finish the current shell/auth pass on
   `ShellRoute`, then upgrade to `StatefulShellRoute.indexedStack` before main
   tab page parity so tab stacks preserve state.

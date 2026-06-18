@@ -3,7 +3,7 @@
   "name": "flutter-toolchain-widget-previewer",
   "title": "Flutter toolchain and widget previewer setup",
   "description": "Upgrade Flutter toolchain for Widget Previewer support and add project preview wrapper conventions before main tab page parity.",
-  "status": "planning",
+  "status": "in_progress",
   "dev_type": null,
   "scope": null,
   "package": "mobile-app",

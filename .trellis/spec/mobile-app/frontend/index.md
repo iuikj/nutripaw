@@ -5,7 +5,7 @@ This layer covers the Flutter Android app in `apps/mobile` plus the shared Dart 
 ## Package Facts
 
 - Package path: `apps/mobile`
-- Runtime: Flutter 3.32, Dart 3.8, Android only for the first release; upgrade for Widget Previewer is tracked as a separate pre-main-tabs task
+- Runtime: Flutter 3.44.2 stable, Dart 3.12.2, Android only for the first release
 - State/routing: Riverpod `ViewModel` naming, feature-first MVVM boundaries, `go_router`, and `StatefulShellRoute.indexedStack` for bottom tabs before main tab page parity
 - Shared packages: `packages/mobile_api`, `packages/mobile_core`, `packages/mobile_design_system`
 - API contract: FastAPI backend at `services/api`, REST base `/api/v1`, AG-UI host root `/langgraph`
@@ -34,12 +34,14 @@ Run from the monorepo root:
 ```powershell
 flutter pub get
 cd packages/mobile_api
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 cd ../..
 flutter analyze
 flutter test apps/mobile
 flutter test packages/mobile_api
 flutter test packages/mobile_core
 flutter test packages/mobile_design_system
+cd apps/mobile
 flutter build apk --debug
+cd ../..
 ```

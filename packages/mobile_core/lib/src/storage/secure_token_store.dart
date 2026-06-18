@@ -1,10 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AuthTokens {
-  const AuthTokens({
-    required this.accessToken,
-    required this.refreshToken,
-  });
+  const AuthTokens({required this.accessToken, required this.refreshToken});
 
   final String accessToken;
   final String refreshToken;
@@ -13,7 +10,9 @@ class AuthTokens {
 class SecureTokenStore {
   const SecureTokenStore({
     FlutterSecureStorage storage = const FlutterSecureStorage(),
-  }) : _storage = storage;
+  }) : this._(storage);
+
+  const SecureTokenStore._(this._storage);
 
   static const accessTokenKey = 'access_token';
   static const refreshTokenKey = 'refresh_token';

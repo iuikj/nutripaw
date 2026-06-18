@@ -6,7 +6,7 @@ Upgrade the Flutter development toolchain enough to use Flutter Widget Previewer
 
 ## Requirements
 
-- Upgrade Flutter/Dart toolchain to a Widget Previewer-capable version.
+- Upgrade Flutter/Dart toolchain to the latest stable Widget Previewer-capable version.
 - Update mobile frontend spec runtime notes after the upgrade.
 - Validate workspace dependency compatibility after the toolchain change.
 - Add a project-owned preview wrapper for pure UI components, e.g. `NutriPreviewApp`, that supplies theme, directionality, Material context, and stable mobile constraints.
@@ -16,17 +16,17 @@ Upgrade the Flutter development toolchain enough to use Flutter Widget Previewer
 
 ## Acceptance Criteria
 
-- [ ] `flutter --version` reflects the upgraded version expected by the spec.
-- [ ] `flutter widget-preview start` can run from the relevant Flutter package root.
-- [ ] At least one NutriPaw component renders through Widget Previewer.
-- [ ] `/design-system` remains available as a normal app route.
-- [ ] No native plugin, secure storage, WebView, or live network dependency is required by preview targets.
-- [ ] Quality checks pass after the upgrade.
+- [x] `flutter --version` reflects the upgraded version expected by the spec.
+- [x] `flutter widget-preview start` can run from the relevant Flutter package root.
+- [x] At least one NutriPaw component renders through Widget Previewer.
+- [x] `/design-system` remains available as a normal app route.
+- [x] No native plugin, secure storage, WebView, or live network dependency is required by preview targets.
+- [x] Quality checks pass after the upgrade.
 
 ## Definition of Done
 
 - `flutter pub get` passes.
-- `dart run build_runner build --delete-conflicting-outputs` passes in `packages/mobile_api`.
+- `dart run build_runner build` passes in `packages/mobile_api`.
 - `flutter analyze` passes.
 - `flutter test apps/mobile` passes.
 - `flutter test packages/mobile_api` passes.
@@ -53,3 +53,10 @@ Upgrade the Flutter development toolchain enough to use Flutter Widget Previewer
 - Relevant skill: `flutter-add-widget-preview`.
 - Relevant spec: `.trellis/spec/mobile-app/frontend/architecture-guidelines.md`.
 - Relevant spec: `.trellis/spec/mobile-app/frontend/quality-guidelines.md`.
+- Toolchain target selected during implementation: Flutter 3.44.2 stable with
+  Dart 3.12.2.
+- Android debug builds use Gradle 8.14.3, Android Gradle Plugin 8.11.1, and
+  Kotlin Gradle Plugin 2.2.20.
+- `apps/mobile/android/gradle.properties` disables Kotlin incremental
+  compilation and uses in-process compiler execution to avoid Windows
+  cross-drive Kotlin daemon cache path errors.

@@ -155,14 +155,17 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
           ),
         if (widget.showMockControls) ...[
           const SizedBox(height: NutriPawSpacing.lg),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Mock auth'),
-            subtitle: const Text(
-              'Uses local secure mock tokens until backend auth endpoints land.',
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Mock auth'),
+              subtitle: const Text(
+                'Uses local secure mock tokens until backend auth endpoints land.',
+              ),
+              value: auth.mockMode,
+              onChanged: controller.setMockMode,
             ),
-            value: auth.mockMode,
-            onChanged: controller.setMockMode,
           ),
         ],
       ],

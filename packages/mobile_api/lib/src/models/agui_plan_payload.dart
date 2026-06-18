@@ -6,7 +6,7 @@ part 'agui_plan_payload.freezed.dart';
 part 'agui_plan_payload.g.dart';
 
 @freezed
-class AguiPlanPayload with _$AguiPlanPayload {
+abstract class AguiPlanPayload with _$AguiPlanPayload {
   const factory AguiPlanPayload({
     @JsonKey(name: 'pet_id') String? petId,
     @JsonKey(name: 'pet_type') String? petType,

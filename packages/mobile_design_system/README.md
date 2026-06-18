@@ -26,6 +26,19 @@ interaction primitives.
 Source behavior and intentional Flutter deviations are recorded in
 `NutriPrimitiveCatalog` and `NutriSharedComponentCatalog`.
 
+## Widget Previews
+
+Pure design-system widgets can be previewed with Flutter Widget Previewer.
+
+```powershell
+cd packages/mobile_design_system
+flutter widget-preview start
+```
+
+Preview targets should use `NutriPreviewApp` through the public
+`nutriPreviewWrapper` and `nutriPreviewTheme` callbacks so they get the
+NutriPaw Material theme and stable mobile-width constraints.
+
 ## Usage
 
 ```dart

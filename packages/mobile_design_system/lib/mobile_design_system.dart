@@ -8,6 +8,7 @@ export 'src/nutripaw_field.dart';
 export 'src/nutripaw_markdown.dart';
 export 'src/nutripaw_menu.dart';
 export 'src/nutripaw_picker.dart';
+export 'src/nutripaw_preview.dart';
 export 'src/nutripaw_primitive_catalog.dart';
 export 'src/nutripaw_product_components.dart';
 export 'src/nutripaw_sheet.dart';

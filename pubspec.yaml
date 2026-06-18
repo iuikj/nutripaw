@@ -2,7 +2,8 @@ name: nutripaw_workspace
 publish_to: none
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.12.2
+  flutter: ">=3.44.2"
 
 workspace:
   - apps/mobile

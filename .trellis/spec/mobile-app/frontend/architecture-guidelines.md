@@ -331,17 +331,25 @@ Text(NutriFormatters.weightKg(weight));
 ### 2. Signatures
 
 ```dart
+import 'package:flutter/widget_previews.dart';
+
 @Preview(name: 'Primary Button', group: 'Buttons')
 Widget primaryButtonPreview() {
-  return NutriPreviewApp(child: NutriButton(onPressed: () {}, child: Text('Save')));
+  return NutriPreviewApp(
+    child: NutriButton(onPressed: () {}, child: const Text('Save')),
+  );
 }
 ```
 
 ### 3. Contracts
 
-- Upgrade Flutter and enable Widget Previewer in a dedicated pre-main-tabs task, not inside shell/auth parity.
+- Use Flutter 3.44.2 stable / Dart 3.12.2 or newer stable releases for Widget Previewer support.
+- Keep Widget Previewer setup in the dedicated pre-main-tabs task, not inside shell/auth parity.
 - Use VS Code + Dart/Flutter extensions as the recommended day-to-day IDE; Android Studio remains useful for SDK/emulator management.
 - Pure design-system widgets should get `@Preview` once the toolchain supports it.
+- Preview targets use `package:flutter/widget_previews.dart` and the public
+  `nutriPreviewWrapper` / `nutriPreviewTheme` callbacks from
+  `mobile_design_system`.
 - Keep `/design-system` as the runtime gallery and fallback Storybook-like surface.
 - Previews must not directly depend on native plugins, secure storage, WebView, or live network calls.
 

@@ -116,6 +116,25 @@ void main() {
     expect(find.text('x2'), findsOneWidget);
   });
 
+  testWidgets('preview wrapper supplies a themed Material surface', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const NutriPreviewApp(
+        child: NutriButton(onPressed: null, child: Text('Preview button')),
+      ),
+    );
+
+    expect(find.text('Preview button'), findsOneWidget);
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(NutriButton),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(material.color, isNotNull);
+  });
+
   testWidgets('shared product components render stable states', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

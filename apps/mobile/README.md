@@ -19,7 +19,7 @@ Run from the repository root:
 ```powershell
 flutter pub get
 cd packages/mobile_api
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 cd ../..
 flutter analyze
 flutter test apps/mobile

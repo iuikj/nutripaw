@@ -6,7 +6,7 @@ part 'task_status_dto.freezed.dart';
 part 'task_status_dto.g.dart';
 
 @freezed
-class TaskStatusDto with _$TaskStatusDto {
+abstract class TaskStatusDto with _$TaskStatusDto {
   const factory TaskStatusDto({
     required String id,
     @JsonKey(name: 'task_type') required String taskType,

@@ -4,13 +4,13 @@ version: 0.0.1
 publish_to: none
 
 environment:
-  sdk: ^3.8.1
-  flutter: ">=1.17.0"
+  sdk: ^3.12.2
+  flutter: ">=3.44.2"
 
 resolution: workspace
 
 dependencies:
-  flex_color_scheme: ^8.2.0
+  flex_color_scheme: ^8.4.0
   flutter:
     sdk: flutter
   flutter_markdown: ^0.7.7+1

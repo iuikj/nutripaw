@@ -6,8 +6,8 @@ part of 'task_status_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$TaskStatusDtoImpl _$$TaskStatusDtoImplFromJson(Map<String, dynamic> json) =>
-    _$TaskStatusDtoImpl(
+_TaskStatusDto _$TaskStatusDtoFromJson(Map<String, dynamic> json) =>
+    _TaskStatusDto(
       id: json['id'] as String,
       taskType: json['task_type'] as String,
       status: json['status'] as String,
@@ -16,7 +16,7 @@ _$TaskStatusDtoImpl _$$TaskStatusDtoImplFromJson(Map<String, dynamic> json) =>
       errorMessage: json['error_message'] as String?,
     );
 
-Map<String, dynamic> _$$TaskStatusDtoImplToJson(_$TaskStatusDtoImpl instance) =>
+Map<String, dynamic> _$TaskStatusDtoToJson(_TaskStatusDto instance) =>
     <String, dynamic>{
       'id': instance.id,
       'task_type': instance.taskType,
