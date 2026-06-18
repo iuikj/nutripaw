@@ -364,3 +364,36 @@ Upgraded Flutter to 3.44.2 stable/Dart 3.12.2, added mobile design system Widget
 ### Next Steps
 
 - None - task complete
+
+
+## Session 6: Flutter main tab pages parity
+
+**Date**: 2026-06-18
+**Task**: Flutter main tab pages parity
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented native Flutter parity for Home, Calendar, Recipes, Create Plan, Plan Summary, and Profile tabs with indexed-stack routing, API/domain boundaries, page ViewModels, shared NutriPaw components, parity artifacts, tests, and debug APK validation.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ae12ee2` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
