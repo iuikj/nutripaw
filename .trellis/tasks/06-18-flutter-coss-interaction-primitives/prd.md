@@ -34,14 +34,20 @@ Build Flutter equivalents for the COSS/Base UI interaction layer used by the exi
 
 ## Acceptance Criteria
 
-- [ ] `mobile_design_system` exposes documented primitives for sheets/drawers, toast, dialog, collapsible, fields, menus, skeletons, and key pickers.
-- [ ] Each primitive has a short usage example or test/demo screen in `apps/mobile`.
-- [ ] Toast service supports top stacked/collapsible behavior or a documented Flutter-equivalent interaction with repeated-message handling.
-- [ ] Drawer/sheet primitive supports safe-area bottom spacing, scroll containment, Android back close, busy-state back swallowing, and keyboard-aware layouts.
-- [ ] Dialog primitive supports destructive confirmation and async pending behavior.
-- [ ] Field primitives preserve label, helper/error text, icons, disabled/loading states, and full-width mobile layout.
-- [ ] Primitives are used by later page parity tasks instead of raw one-off Material widgets.
-- [ ] Primitive examples cover both normal and constrained mobile states: keyboard open, Android back, busy submit, long content, dark mode, and repeated toast messages.
+- [x] `mobile_design_system` exposes documented primitives for sheets/drawers, toast, dialog, collapsible, fields, menus, skeletons, and key pickers.
+- [x] Each primitive has a short usage example or test/demo screen in `apps/mobile`.
+- [x] Toast service supports top stacked/collapsible behavior or a documented Flutter-equivalent interaction with repeated-message handling.
+- [x] Drawer/sheet primitive supports safe-area bottom spacing, scroll containment, Android back close, busy-state back swallowing, and keyboard-aware layouts.
+- [x] Dialog primitive supports destructive confirmation and async pending behavior.
+- [x] Field primitives preserve label, helper/error text, icons, disabled/loading states, and full-width mobile layout.
+- [x] Primitives are used by later page parity tasks instead of raw one-off Material widgets.
+- [x] Primitive examples cover both normal and constrained mobile states: keyboard open, Android back, busy submit, long content, dark mode, and repeated toast messages.
+
+## Completion Notes
+
+- Verified `NutriPrimitiveCatalog` documents source web behavior and Flutter deviations for sheets, toasts, dialogs, disclosure, fields, menus, pickers, skeletons, and Markdown.
+- Verified `/design-system` and widget tests cover normal and constrained primitive behavior, including repeated toasts, busy sheet back handling, keyboard insets, async dialogs, wheel pickers, and Markdown links.
+- Quality gate passed on 2026-06-18 with `flutter pub get`, `dart run build_runner build` in `packages/mobile_api`, `flutter analyze`, all mobile package tests, and `flutter build apk --debug`.
 
 ## Out of Scope
 

@@ -24,6 +24,11 @@ flutter build apk --debug
 cd ../..
 ```
 
+Run Flutter quality commands serially on Windows. Flutter 3.44 native assets can
+race when multiple `flutter test` / `flutter analyze` processes share the
+workspace `build/unit_test_assets/NativeAssetsManifest.json`, causing a
+`PathExistsException` even though the app code is valid.
+
 ## Testing Boundaries
 
 - New design-system component -> widget test for rendering and primary
@@ -103,6 +108,9 @@ cd ../..
 - Kotlin incremental compilation is disabled because Windows builds can emit
   daemon cache path errors when Pub Cache and the Android project live on
   different drive roots.
+- Parallel Flutter quality commands on Windows can collide while copying native
+  asset manifests; rerun the failed command serially before treating it as a
+  test or analyzer failure.
 - These settings are app-level build contracts, not runtime feature flags.
 
 ### 4. Validation & Error Matrix
