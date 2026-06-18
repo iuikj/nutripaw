@@ -330,3 +330,37 @@ Added NutriMarkdown and design-system primitives, implemented Flutter shell/auth
 ### Next Steps
 
 - None - task complete
+
+
+## Session 5: Flutter toolchain widget previewer
+
+**Date**: 2026-06-18
+**Task**: Flutter toolchain widget previewer
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Upgraded Flutter to 3.44.2 stable/Dart 3.12.2, added mobile design system Widget Previewer wrapper and preview target, updated Android Gradle/Kotlin toolchain, regenerated API code, synced specs, and verified analyze/tests/APK/preview.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `8f1e581` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
