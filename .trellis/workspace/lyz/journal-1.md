@@ -227,3 +227,37 @@ Updated `.trellis/spec/web-app/frontend/quality-guidelines.md` with the release 
 ### Next Steps
 
 - None - task complete
+
+
+## Session 2: Flutter Android scaffold
+
+**Date**: 2026-06-18
+**Task**: Flutter Android scaffold
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Added the Android-only Flutter app scaffold, shared mobile packages, debug APK CI, mobile-app Trellis specs, and verified analyze, tests, and APK build.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `712388c` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
