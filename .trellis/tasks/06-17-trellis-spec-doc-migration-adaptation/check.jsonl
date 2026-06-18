@@ -1,1 +1,4 @@
-{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file": ".trellis/spec/web-app/frontend/index.md", "reason": "Verified the migrated frontend spec set is linked from the package index and includes its quality-check guidance."}
+{"file": ".trellis/spec/api/backend/index.md", "reason": "Verified the migrated backend spec set is linked from the package index and includes release-tagging quality guidance."}
+{"file": ".trellis/spec/api/backend/release-tagging.md", "reason": "Checked the monorepo release contract for v0.0.1, GHCR credentials, and GitHub environment requirements."}
+{"file": ".trellis/spec/web-app/frontend/quality-guidelines.md", "reason": "Checked frontend release workflow validation expectations for GHCR, Vite variables, Android AAR lookup, and Gradle Java home."}

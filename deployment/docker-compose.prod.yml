@@ -2,7 +2,7 @@
 # 生产环境 Docker Compose（适配 2C4G，含 MinIO，不含 Milvus）
 # ------------------------------------------------------------
 # 使用:
-#   cd nutripaw-monorepo
+#   cd nutripaw
 #   docker compose -f deployment/docker-compose.prod.yml \
 #                  --env-file deployment/.env.prod \
 #                  up -d --build

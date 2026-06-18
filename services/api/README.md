@@ -229,5 +229,5 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ## 📧 联系方式
 
-- 项目地址: [https://github.com/iuikj/nutripaw-monorepo](https://github.com/iuikj/nutripaw-monorepo)
-- 问题反馈: [Issues](https://github.com/iuikj/nutripaw-monorepo/issues)
+- 项目地址: [https://github.com/iuikj/nutripaw](https://github.com/iuikj/nutripaw)
+- 问题反馈: [Issues](https://github.com/iuikj/nutripaw/issues)

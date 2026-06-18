@@ -25,7 +25,7 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 # 配置变量
-PROJECT_DIR="/opt/nutripaw/nutripaw-monorepo"
+PROJECT_DIR="/opt/nutripaw"
 DEPLOYMENT_DIR="$PROJECT_DIR/deployment"
 STATE_DIR="$DEPLOYMENT_DIR/.cd-state"
 
@@ -151,7 +151,7 @@ echo "1. 确保 .env.prod 文件已上传到："
 echo "   $DEPLOYMENT_DIR/.env.prod"
 echo ""
 echo "2. 在 GitHub 仓库配置 Secrets："
-echo "   https://github.com/iuikj/nutripaw-monorepo/settings/secrets/actions"
+echo "   https://github.com/iuikj/nutripaw/settings/secrets/actions"
 echo ""
 echo "   必需的 Secrets："
 echo "   - SERVER_HOST: 81.71.128.32"

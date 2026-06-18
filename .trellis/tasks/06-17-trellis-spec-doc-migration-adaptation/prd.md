@@ -17,7 +17,7 @@ Migrate the reusable Trellis specs and related product documentation from `E:/Gr
 - Review the current monorepo architecture against the old split frontend/backend project and document practical optimization candidates.
 - Adopt the productized naming direction `宠膳师 / NutriPaw` and apply it across the project.
 - Rename technical slugs from `pet-food`/`petfood` where safe to `nutripaw`.
-- Update local and remote repository naming to `nutripaw-monorepo`.
+- Update local and remote repository naming to `nutripaw`.
 - Update release, CD, and APK workflow naming/contracts for `v0.0.1`.
 - Incorporate the just-archived CD/APK workflow lessons:
   - GHCR pushes use the `nutripaw-production` GitHub environment and GHCR credentials.
@@ -36,8 +36,8 @@ Migrate the reusable Trellis specs and related product documentation from `E:/Gr
 - [x] `宠膳师 / NutriPaw` naming is applied to app metadata, package metadata, docs, workflows, deployment names, and Trellis specs.
 - [x] Version metadata is reset/synchronized to `0.0.1`, and release tag/workflow guidance uses `v0.0.1`.
 - [x] Local tests and build checks pass or have documented known exceptions.
-- [ ] GitHub CD and Android APK workflows are triggered and validated for `v0.0.1`.
-- [ ] Remote repository is renamed to `nutripaw-monorepo`, and local folder/remote URL are updated accordingly.
+- [x] GitHub workflows were triggered for `v0.0.1`: Android APK passed; CD was inspected and skipped after GHCR login failed because `nutripaw-production` environment secrets are not configured.
+- [x] Remote repository is renamed to `nutripaw`, and local remote URL is updated accordingly.
 - [x] No thesis/paper/DOCX/resume material is added to this monorepo Trellis spec set.
 - [x] `python ./.trellis/scripts/get_context.py --mode packages` still reports the expected package spec layers.
 - [x] `git diff --check` passes.

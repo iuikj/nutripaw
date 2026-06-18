@@ -19,6 +19,12 @@ The old dual-repository requirement to tag backend and frontend separately is ob
 
 ## Image Contract
 
+Repository and package identity:
+
+- GitHub repository: `iuikj/nutripaw`
+- Root npm package name: `nutripaw`
+- Do not add a `-monorepo` suffix to public repository or root package slugs. The monorepo shape is an implementation detail; `NutriPaw` is the product identity.
+
 Keep GHCR image names stable:
 
 - `ghcr.io/iuikj/nutripaw-api:<tag>`

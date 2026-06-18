@@ -18,7 +18,7 @@ I do not recommend introducing Nx/Turborepo or a broad shared-package refactor r
 - Product/release identity:
   - display name: `宠膳师`
   - English/technical brand: `NutriPaw`
-  - slug/repository target: `nutripaw-monorepo`
+  - slug/repository target: `nutripaw`
   - Android app id: `com.nutripaw.app`
   - GHCR images: `nutripaw-api`, `nutripaw-web`
   - GitHub environment: `nutripaw-production`
@@ -160,8 +160,8 @@ Applied naming map:
 | --- | --- |
 | App display name | `宠膳师` |
 | English brand | `NutriPaw` |
-| Repository slug | `nutripaw-monorepo` |
-| Root package name | `nutripaw-monorepo` |
+| Repository slug | `nutripaw` |
+| Root package name | `nutripaw` |
 | API package/project | `nutripaw-api` |
 | GHCR images | `nutripaw-api`, `nutripaw-web` |
 | Android app ID | `com.nutripaw.app` |
@@ -181,8 +181,7 @@ Trademark/domain checks were not performed in this task.
 
 ## Remaining Release Validation
 
-- Rename the GitHub repository from `iuikj/pet-food-monorepo` to `iuikj/nutripaw-monorepo`.
-- Ensure the `nutripaw-production` GitHub environment contains the same deployment, GHCR, Android signing, and Vite variables/secrets that the workflows require.
-- Push `v0.0.1`.
-- Validate `CD Production` and `Build Android APK` on GitHub Actions.
-- Rename the local folder to `E:/nutripaw-monorepo` after remote validation so the active workspace does not move underneath unfinished commands.
+- GitHub repository rename is done: `iuikj/nutripaw`.
+- `v0.0.1` workflow validation is partially complete: `Build Android APK` passed, while `CD Production` reached GHCR login and failed because the `nutripaw-production` environment currently has no GHCR/server secrets configured.
+- Configure the `nutripaw-production` GitHub environment with deployment, GHCR, Android signing, and Vite variables/secrets before rerunning CD.
+- Rename the local folder to `E:/nutripaw` after remote validation so the active workspace does not move underneath unfinished commands.
