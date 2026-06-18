@@ -154,3 +154,62 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```
+
+## Scenario: Widget Tests Around Native Plugin Services
+
+### 1. Scope / Trigger
+- Trigger: adding Flutter pages or ViewModels that call native-plugin services
+  such as `flutter_local_notifications`, WebView, secure storage, image
+  picker, or platform calendar APIs.
+
+### 2. Signatures
+- Plugin service should expose a test seam, for example:
+  ```dart
+  static void debugSetEnabledForTests(bool value) {
+    _enabled = value;
+  }
+  ```
+- Widget tests disable the service in `setUpAll()` before pumping app routes.
+
+### 3. Contracts
+- Page and ViewModel tests may verify route, state, dialog, and handoff
+  behavior without invoking a real platform channel.
+- Production code still initializes and calls the plugin service normally.
+- The disabled test path must be a no-op, not a fake success payload that hides
+  route or state bugs.
+
+### 4. Validation & Error Matrix
+- Plugin call in widget test hangs or throws `MissingPluginException` -> add a
+  test seam or inject a fake service.
+- Test leaves timers or streams pending -> cancel the ViewModel command or
+  choose the destructive dialog action before the test ends.
+- Plugin notification tap route is changed -> keep at least one app/widget test
+  for the native route target and cover device behavior in APK smoke testing.
+
+### 5. Good/Base/Bad Cases
+- Good: `PlanGenerationNotifications.debugSetEnabledForTests(false)` lets the
+  `/planning` widget test assert the cancel dialog without opening notification
+  platform channels.
+- Base: a ViewModel unit test injects a fake service and asserts the command was
+  requested.
+- Bad: a widget test pumps a page that calls `FlutterLocalNotificationsPlugin`
+  directly and then relies on `pumpAndSettle()` to finish.
+
+### 6. Tests Required
+- Page route tests assert visible route chrome and back/cancel behavior.
+- ViewModel tests assert task state transitions and pending timer cleanup when
+  generation loops are added or changed.
+- Android plugin behavior still requires `flutter build apk --debug`; device
+  smoke testing is required for permission prompts and notification tap
+  deep-links.
+
+### 7. Wrong vs Correct
+#### Wrong
+```dart
+await FlutterLocalNotificationsPlugin().show(...);
+```
+
+#### Correct
+```dart
+await PlanGenerationNotifications.showCompletion(planId: planId);
+```

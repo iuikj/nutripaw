@@ -3,7 +3,7 @@
   "name": "flutter-legacy-planning-flow-parity",
   "title": "Flutter legacy planning flow parity",
   "description": "Replicate the legacy non-AG-UI planning/loading flow in Flutter: /planning progress UI, SSE task lifecycle, cancel behavior, notifications, resume/polling fallback, and summary handoff.",
-  "status": "planning",
+  "status": "in_progress",
   "dev_type": null,
   "scope": null,
   "package": "mobile-app",

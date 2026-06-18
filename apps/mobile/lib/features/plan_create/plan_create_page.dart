@@ -6,6 +6,7 @@ import 'package:mobile_design_system/mobile_design_system.dart';
 import '../../auth/auth_controller.dart';
 import '../../shared/nutri_shell.dart';
 import '../main_tabs/main_tab_widgets.dart';
+import '../plan_generation/plan_generation_view_model.dart';
 import 'plan_create_state.dart';
 import 'plan_create_view_model.dart';
 
@@ -181,7 +182,19 @@ class _CreatePlanContentState extends ConsumerState<_CreatePlanContent> {
               fullWidth: true,
               variant: NutriButtonVariant.outline,
               icon: Icons.hourglass_top_rounded,
-              onPressed: () => context.go('/planning'),
+              onPressed: pet == null
+                  ? null
+                  : () {
+                      ref
+                          .read(planGenerationViewModelProvider.notifier)
+                          .prepareFromPlanCreate(
+                            pet: pet,
+                            specialRequirements: state.specialRequirements,
+                          );
+                      ref.read(planShellStatusProvider.notifier).state =
+                          PlanShellStatus.generating;
+                      context.go('/planning');
+                    },
               child: const Text('Use legacy preview flow'),
             ),
           ],

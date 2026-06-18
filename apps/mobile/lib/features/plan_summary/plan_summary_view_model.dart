@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app_providers.dart';
 import '../../auth/auth_controller.dart';
 import '../main_tabs/main_tab_demo_data.dart';
+import '../plan_generation/plan_generation_view_model.dart';
 import 'plan_summary_state.dart';
 
 final planSummaryViewModelProvider =
@@ -17,6 +18,10 @@ class PlanSummaryViewModel
   @override
   Future<PlanSummaryState> build(String? arg) async {
     final auth = ref.watch(authControllerProvider);
+    final generatedPlan = ref.watch(planGenerationViewModelProvider).result;
+    if ((arg == null || arg.isEmpty) && generatedPlan != null) {
+      return PlanSummaryState(planId: null, plan: generatedPlan);
+    }
     if (arg == null || arg.isEmpty || !auth.isAuthenticated || auth.mockMode) {
       return PlanSummaryState(
         planId: arg,

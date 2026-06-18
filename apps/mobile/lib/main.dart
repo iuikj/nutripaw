@@ -17,6 +17,7 @@ import 'features/agui_webview/agui_webview_page.dart';
 import 'features/calendar/calendar_page.dart';
 import 'features/home/home_page.dart';
 import 'features/plan_create/plan_create_page.dart';
+import 'features/plan_generation/plan_generation_page.dart';
 import 'features/plan_summary/plan_summary_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/recipes/recipes_page.dart';
@@ -129,12 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           title: 'Planning',
           contextLabel: 'Sign in to continue the current generation run.',
           target: '/planning',
-          child: _PlaceholderPage(
-            title: 'Planning',
-            subtitle:
-                'Legacy generation progress will land in its page parity pass.',
-            icon: Icons.hourglass_top_rounded,
-          ),
+          child: PlanGenerationPage(),
         ),
       ),
       GoRoute(
@@ -263,47 +259,4 @@ String _authContextForTarget(String target) {
     return 'Sign in to manage pet profiles and account settings.';
   }
   return 'Sign in to continue.';
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return NutriScaffold(
-      scrollable: false,
-      header: NutriHeader(title: title),
-      body: Center(
-        child: NutriPawCard(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 48, color: theme.colorScheme.primary),
-                const SizedBox(height: 16),
-                Text(title, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

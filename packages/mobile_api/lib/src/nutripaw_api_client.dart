@@ -1,12 +1,41 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
 import 'api_envelope.dart';
 import 'main_tab_models.dart';
 import 'models/task_status_dto.dart';
 import 'rest_client.dart';
 
 class NutriPawApiClient {
-  const NutriPawApiClient(this._restClient);
+  const NutriPawApiClient(this._restClient, {this.streamingDio});
 
   final NutriPawRestClient _restClient;
+  final Dio? streamingDio;
+
+  Stream<Map<String, dynamic>> createPlanStream(
+    Map<String, dynamic> data, {
+    CancelToken? cancelToken,
+  }) {
+    return _openSseStream(
+      '/plans/stream',
+      method: 'POST',
+      data: data,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Stream<Map<String, dynamic>> resumePlanStream(
+    String taskId, {
+    CancelToken? cancelToken,
+  }) {
+    return _openSseStream(
+      '/plans/stream',
+      queryParameters: {'task_id': taskId},
+      cancelToken: cancelToken,
+    );
+  }
 
   Future<TaskStatusDto> getTask(String taskId) async {
     final envelope = ApiEnvelope.fromJson<TaskStatusDto>(
@@ -14,6 +43,31 @@ class NutriPawApiClient {
       (value) => TaskStatusDto.fromJson(value as Map<String, dynamic>),
     );
     return _requireData(envelope);
+  }
+
+  Future<dynamic> getTaskResult(String taskId) async {
+    final dio = _requireDio();
+    final response = await dio.get<dynamic>('/tasks/$taskId/result');
+    final envelope = ApiEnvelope.fromJson<dynamic>(
+      _readEnvelope(response),
+      (value) => value,
+    );
+    if (!envelope.isSuccess) {
+      throw ApiEnvelopeException(envelope.message, code: envelope.code);
+    }
+    return envelope.data;
+  }
+
+  Future<void> cancelTask(String taskId) async {
+    final dio = _requireDio();
+    final response = await dio.delete<dynamic>('/tasks/$taskId');
+    final envelope = ApiEnvelope.fromJson<dynamic>(
+      _readEnvelope(response),
+      (value) => value,
+    );
+    if (!envelope.isSuccess) {
+      throw ApiEnvelopeException(envelope.message, code: envelope.code);
+    }
   }
 
   Future<AppUser> getMe() async {
@@ -307,5 +361,64 @@ class NutriPawApiClient {
       return Map<String, dynamic>.from(data);
     }
     throw const ApiEnvelopeException('Response is not a JSON object');
+  }
+
+  Dio _requireDio() {
+    final dio = streamingDio;
+    if (dio == null) {
+      throw const ApiEnvelopeException(
+        'Streaming requires a Dio-backed client',
+      );
+    }
+    return dio;
+  }
+
+  Stream<Map<String, dynamic>> _openSseStream(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? data,
+    CancelToken? cancelToken,
+  }) async* {
+    final dio = _requireDio();
+    final response = await dio.request<ResponseBody>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      cancelToken: cancelToken,
+      options: Options(
+        method: method,
+        responseType: ResponseType.stream,
+        headers: const {'Accept': 'text/event-stream'},
+      ),
+    );
+
+    final body = response.data;
+    if (body == null) {
+      throw const ApiEnvelopeException('No stream body returned');
+    }
+
+    var buffer = '';
+    await for (final chunk in body.stream) {
+      buffer += utf8.decode(chunk, allowMalformed: true);
+      final lines = buffer.split('\n');
+      buffer = lines.removeLast();
+      for (final line in lines) {
+        final trimmed = line.trimRight();
+        if (!trimmed.startsWith('data: ')) {
+          continue;
+        }
+        final payload = trimmed.substring(6).trim();
+        if (payload.isEmpty || payload == '[DONE]') {
+          continue;
+        }
+        final decoded = jsonDecode(payload);
+        if (decoded is Map<String, dynamic>) {
+          yield decoded;
+        } else if (decoded is Map) {
+          yield decoded.map((key, value) => MapEntry(key.toString(), value));
+        }
+      }
+    }
   }
 }

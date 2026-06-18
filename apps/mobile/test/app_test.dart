@@ -4,9 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_core/mobile_core.dart';
 import 'package:nutripaw_mobile/auth/auth_controller.dart';
+import 'package:nutripaw_mobile/features/main_tabs/main_tab_demo_data.dart';
+import 'package:nutripaw_mobile/features/plan_generation/plan_generation_notifications.dart';
+import 'package:nutripaw_mobile/features/plan_generation/plan_generation_view_model.dart';
 import 'package:nutripaw_mobile/main.dart';
 
 void main() {
+  setUpAll(() {
+    PlanGenerationNotifications.debugSetEnabledForTests(false);
+  });
+
   testWidgets('shows native home tab content', (tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
@@ -127,6 +134,46 @@ void main() {
 
     expect(find.text('Plan Summary'), findsWidgets);
     expect(find.text('4 week balanced nutrition plan'), findsOneWidget);
+  });
+
+  testWidgets('legacy planning route starts preview and confirms back', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.text('Today nutrition and care'));
+    final container = ProviderScope.containerOf(context);
+    container
+        .read(planGenerationViewModelProvider.notifier)
+        .prepareFromPlanCreate(
+          pet: demoPets().first,
+          specialRequirements: 'Avoid beef',
+        );
+    GoRouter.of(context).go('/planning');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Generating plan'), findsOneWidget);
+    expect(find.text('Legacy nutrition preview flow'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+
+    expect(find.text('Cancel generation?'), findsOneWidget);
+    expect(find.text('Keep waiting'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Leave').last);
+    await tester.pump(const Duration(milliseconds: 600));
   });
 }
 
