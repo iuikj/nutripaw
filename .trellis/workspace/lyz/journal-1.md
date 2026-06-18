@@ -397,3 +397,36 @@ Implemented native Flutter parity for Home, Calendar, Recipes, Create Plan, Plan
 ### Next Steps
 
 - None - task complete
+
+
+## Session 7: AG-UI WebView handoff audit fix
+
+**Date**: 2026-06-18
+**Task**: AG-UI WebView handoff audit fix
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Completion audit found the detailed planning route still rendered a placeholder; replaced it with a minimal WebView island loading MobileEnvironment.detailedPlanningUri and re-ran analyze, app widget tests, and debug APK build.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `e5dabba` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
