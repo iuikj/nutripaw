@@ -464,3 +464,37 @@ Verified and closed the Flutter COSS-equivalent interaction primitives task, doc
 ### Next Steps
 
 - None - task complete
+
+
+## Session 9: Close Flutter shared page components
+
+**Date**: 2026-06-18
+**Task**: Close Flutter shared page components
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Verified and closed the Flutter shared page component parity task, documented inventory coverage, deferred weight trend and authenticated image surfaces to their owning page/data tasks, and archived the completed Trellis task.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `f9c0b7a` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
