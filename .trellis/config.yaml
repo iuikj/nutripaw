@@ -93,6 +93,8 @@ max_journal_lines: 2000
 packages:
   web-app:
     path: apps/web
+  mobile-app:
+    path: apps/mobile
   api:
     path: services/api
 default_package: web-app

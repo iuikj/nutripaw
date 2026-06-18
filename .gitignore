@@ -38,6 +38,13 @@ captures/
 *.jks
 *.p12
 
+# Flutter / Dart / Pub
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+
 # Docker / deployment local state
 deployment/.env.prod
 deployment/.cd-state/

@@ -1,0 +1,31 @@
+{
+  "id": "flutter-android-client",
+  "name": "flutter-android-client",
+  "title": "新增 Flutter Android 客户端",
+  "description": "Add a standalone Flutter Android client under apps/mobile with shared Dart packages, using the existing FastAPI backend and a WebView island for AG-UI detailed plan generation.",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": "mobile-app",
+  "priority": "P1",
+  "creator": "lyz",
+  "assignee": "lyz",
+  "createdAt": "2026-06-17",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "06-17-design-and-page-inventory",
+    "06-17-flutter-scaffold",
+    "06-17-webview-agui-bridge",
+    "06-17-native-page-migration-plan"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

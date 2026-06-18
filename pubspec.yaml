@@ -1,0 +1,14 @@
+name: nutripaw_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.8.1
+
+workspace:
+  - apps/mobile
+  - packages/mobile_api
+  - packages/mobile_core
+  - packages/mobile_design_system
+
+flutter:
+  uses-material-design: true

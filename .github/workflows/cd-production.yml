@@ -1,9 +1,6 @@
 name: CD Production
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       image_tag:
