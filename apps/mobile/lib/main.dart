@@ -13,6 +13,7 @@ import 'auth/auth_drawer_host.dart';
 import 'auth/auth_gate.dart';
 import 'auth/login_page.dart';
 import 'design_system_demo_page.dart';
+import 'features/agui_webview/agui_webview_page.dart';
 import 'features/calendar/calendar_page.dart';
 import 'features/home/home_page.dart';
 import 'features/plan_create/plan_create_page.dart';
@@ -142,12 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           title: 'Detailed Plan WebView',
           contextLabel: 'Sign in to run detailed AG-UI planning.',
           target: '/planning/detailed',
-          child: _PlaceholderPage(
-            title: 'Detailed Plan WebView',
-            subtitle:
-                'Bridge implementation is tracked by the AG-UI WebView task.',
-            icon: Icons.web_asset_rounded,
-          ),
+          child: AguiWebViewPage(),
         ),
       ),
     ],
