@@ -1,3 +1,5 @@
+enum NutriSharedComponentStatus { implemented, deferred }
+
 class NutriSharedComponentSpec {
   const NutriSharedComponentSpec({
     required this.name,
@@ -5,6 +7,8 @@ class NutriSharedComponentSpec {
     required this.consumers,
     required this.states,
     required this.tokenNotes,
+    this.status = NutriSharedComponentStatus.implemented,
+    this.deferredReason,
   });
 
   final String name;
@@ -12,6 +16,8 @@ class NutriSharedComponentSpec {
   final List<String> consumers;
   final List<String> states;
   final String tokenNotes;
+  final NutriSharedComponentStatus status;
+  final String? deferredReason;
 }
 
 abstract final class NutriSharedComponentCatalog {
@@ -26,6 +32,25 @@ abstract final class NutriSharedComponentCatalog {
     ],
     tokenNotes:
         'Uses background/surface tokens, compact spacing, rounded top bottom-nav surface.',
+  );
+
+  static const pageBlocks = NutriSharedComponentSpec(
+    name:
+        'NutriPawCard, NutriBadge, NutriSeparator, NutriListRow, NutriInlineAlert',
+    webSources: [
+      'Shared card/list/status surfaces',
+      'ErrorAlert.jsx',
+      'shadcn badge/separator equivalents',
+    ],
+    consumers: ['All main tab pages', 'auth gate', 'restricted previews'],
+    states: [
+      'normal',
+      'selected/status variants',
+      'tap/disabled list rows',
+      'inline info/warning/error alerts',
+    ],
+    tokenNotes:
+        'Uses r16/r20 surfaces, hairline borders, semantic status colors, and compact row padding.',
   );
 
   static const metrics = NutriSharedComponentSpec(
@@ -101,5 +126,55 @@ abstract final class NutriSharedComponentCatalog {
     tokenNotes: 'Delegates overlays and fields to COSS-equivalent primitives.',
   );
 
-  static const all = [shell, metrics, pets, meals, ingredients, forms];
+  static const loading = NutriSharedComponentSpec(
+    name:
+        'NutriSkeleton, NutriSkeletonText, NutriAvatarRowSkeleton, NutriLoadingSpinner',
+    webSources: ['Skeleton.jsx', 'spinner.jsx', 'AvatarRowSkeleton usage'],
+    consumers: ['Home', 'Calendar', 'Recipes', 'Plan create', 'Profile'],
+    states: ['page skeleton', 'text skeleton', 'avatar row', 'compact spinner'],
+    tokenNotes:
+        'Uses shimmer with reduced-motion support and app surface/background contrast.',
+  );
+
+  static const weightTrendVisuals = NutriSharedComponentSpec(
+    name: 'Weight trend chart/list helper surfaces',
+    webSources: ['WeightTrend.jsx', 'DashboardDaily.jsx weight snapshot'],
+    consumers: ['weight trend page', 'daily dashboard'],
+    states: [
+      'empty chart',
+      'one-record chart',
+      'history list',
+      'delete record',
+    ],
+    tokenNotes:
+        'Will reuse metric cards, list rows, and NutriPaw chart colors once fl_chart lands.',
+    status: NutriSharedComponentStatus.deferred,
+    deferredReason:
+        'Chart package integration and weight-history repository wiring belong to the weight trend page parity task.',
+  );
+
+  static const remoteImages = NutriSharedComponentSpec(
+    name: 'Secure remote image wrappers',
+    webSources: ['SecureImage.jsx', 'PetCard.jsx avatar image slots'],
+    consumers: ['Profile', 'pet edit', 'ingredient library'],
+    states: ['loading image', 'authenticated image', 'fallback icon', 'error'],
+    tokenNotes:
+        'Current PetAvatar and IngredientIcon accept ImageProvider slots; authenticated headers/cache policy is deferred.',
+    status: NutriSharedComponentStatus.deferred,
+    deferredReason:
+        'Authenticated image loading needs the mobile API token/cache policy before it can be standardized.',
+  );
+
+  static const all = [
+    shell,
+    pageBlocks,
+    metrics,
+    pets,
+    meals,
+    ingredients,
+    forms,
+    loading,
+    weightTrendVisuals,
+    remoteImages,
+  ];
 }

@@ -24,7 +24,9 @@ interaction primitives.
   shared page components.
 
 Source behavior and intentional Flutter deviations are recorded in
-`NutriPrimitiveCatalog` and `NutriSharedComponentCatalog`.
+`NutriPrimitiveCatalog` and `NutriSharedComponentCatalog`. Shared component
+entries also mark `implemented` versus `deferred` work with a reason, so page
+parity tasks can reuse ready surfaces without rediscovering known gaps.
 
 ## Widget Previews
 

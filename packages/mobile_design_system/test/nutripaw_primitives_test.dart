@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_design_system/mobile_design_system.dart';
@@ -17,11 +19,19 @@ void main() {
   });
 
   test('shared component catalog records page consumers', () {
-    expect(NutriSharedComponentCatalog.all, hasLength(6));
+    expect(NutriSharedComponentCatalog.all, hasLength(10));
     expect(NutriSharedComponentCatalog.pets.consumers, contains('Home'));
     expect(
       NutriSharedComponentCatalog.meals.webSources,
       contains('MealCard.jsx'),
+    );
+    expect(
+      NutriSharedComponentCatalog.weightTrendVisuals.status,
+      NutriSharedComponentStatus.deferred,
+    );
+    expect(
+      NutriSharedComponentCatalog.weightTrendVisuals.deferredReason,
+      contains('weight trend page parity'),
     );
   });
 
@@ -44,6 +54,24 @@ void main() {
 
     expect(find.text('Pet name'), findsOneWidget);
     expect(find.text('Name is required'), findsOneWidget);
+  });
+
+  testWidgets('loading fields disable input and show spinner', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: NutriTextField(label: 'Pet name', loading: true),
+          ),
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.enabled, isFalse);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('OTP field distributes pasted digits', (tester) async {
@@ -114,6 +142,204 @@ void main() {
 
     expect(find.text('Saved meal'), findsOneWidget);
     expect(find.text('x2'), findsOneWidget);
+  });
+
+  testWidgets('busy sheet swallows Android back', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () {
+                    showNutriSheet<void>(
+                      context: context,
+                      title: 'Busy sheet',
+                      busy: true,
+                      builder: (_) => const Text('Submitting'),
+                    );
+                  },
+                  child: const Text('Open sheet'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Busy sheet'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Busy sheet'), findsOneWidget);
+    expect(find.text('Submitting'), findsOneWidget);
+  });
+
+  testWidgets('sheet applies keyboard view inset padding', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(390, 844),
+            viewInsets: EdgeInsets.only(bottom: 240),
+            viewPadding: EdgeInsets.only(bottom: 24),
+          ),
+          child: const Material(
+            child: NutriSheet(
+              title: 'Keyboard sheet',
+              child: NutriTextField(label: 'Weight'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final animatedPadding = tester.widget<AnimatedPadding>(
+      find.byType(AnimatedPadding),
+    );
+    expect(animatedPadding.padding, const EdgeInsets.only(bottom: 240));
+  });
+
+  testWidgets('confirm dialog blocks pop while pending', (tester) async {
+    final completer = Completer<bool>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () {
+                    showNutriConfirmDialog(
+                      context: context,
+                      title: 'Delete draft?',
+                      message: 'This cannot be undone.',
+                      confirmLabel: 'Delete',
+                      destructive: true,
+                      onConfirm: () => completer.future,
+                    );
+                  },
+                  child: const Text('Open dialog'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open dialog'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Delete draft?'), findsOneWidget);
+
+    completer.complete(true);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete draft?'), findsNothing);
+  });
+
+  testWidgets('action sheet selects an enabled action and closes', (
+    tester,
+  ) async {
+    String? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () {
+                    showNutriActionSheet(
+                      context: context,
+                      title: 'Pet actions',
+                      actions: [
+                        NutriActionItem(
+                          label: 'Rename',
+                          onSelected: () => selected = 'rename',
+                        ),
+                        NutriActionItem(
+                          label: 'Delete',
+                          destructive: true,
+                          onSelected: () => selected = 'delete',
+                        ),
+                      ],
+                    );
+                  },
+                  child: const Text('Open actions'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+
+    expect(selected, 'rename');
+    expect(find.text('Pet actions'), findsNothing);
+  });
+
+  testWidgets('wheel picker returns the initial option when confirmed', (
+    tester,
+  ) async {
+    int? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () async {
+                    selected = await showNutriWheelPicker<int>(
+                      context: context,
+                      title: 'Calories',
+                      initialValue: 200,
+                      options: const [
+                        NutriPickerOption(value: 100, label: '100 kcal'),
+                        NutriPickerOption(value: 200, label: '200 kcal'),
+                      ],
+                    );
+                  },
+                  child: const Text('Open picker'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open picker'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(selected, 200);
   });
 
   testWidgets('preview wrapper supplies a themed Material surface', (

@@ -71,10 +71,28 @@ class _DesignSystemDemoPageState extends State<DesignSystemDemoPage> {
                   child: const Text('Toast'),
                 ),
                 NutriButton(
+                  variant: NutriButtonVariant.outline,
+                  icon: Icons.repeat_rounded,
+                  onPressed: _showRepeatedToast,
+                  child: const Text('Repeated'),
+                ),
+                NutriButton(
+                  variant: NutriButtonVariant.outline,
+                  icon: Icons.sync_rounded,
+                  onPressed: _showLoadingToast,
+                  child: const Text('Loading'),
+                ),
+                NutriButton(
                   variant: NutriButtonVariant.secondary,
                   icon: Icons.vertical_align_bottom_rounded,
                   onPressed: _showSheet,
                   child: const Text('Sheet'),
+                ),
+                NutriButton(
+                  variant: NutriButtonVariant.secondary,
+                  icon: Icons.lock_clock_rounded,
+                  onPressed: _showBusySheet,
+                  child: const Text('Busy sheet'),
                 ),
                 NutriButton(
                   variant: NutriButtonVariant.outline,
@@ -336,7 +354,28 @@ Momo needs **gentle protein** with steady fiber.
                 const NutriSeparator(),
                 const SizedBox(height: 10),
                 for (final spec in NutriSharedComponentCatalog.all) ...[
-                  Text(spec.name, style: theme.textTheme.labelLarge),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          spec.name,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      NutriBadge(
+                        label:
+                            spec.status == NutriSharedComponentStatus.deferred
+                            ? 'Deferred'
+                            : 'Ready',
+                        variant:
+                            spec.status == NutriSharedComponentStatus.deferred
+                            ? NutriBadgeVariant.warning
+                            : NutriBadgeVariant.success,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 3),
                   Text(
                     spec.consumers.join(', '),
@@ -344,6 +383,15 @@ Momo needs **gentle protein** with steady fiber.
                       color: NutriPawColors.textMutedFor(theme.brightness),
                     ),
                   ),
+                  if (spec.deferredReason != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      spec.deferredReason!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: NutriPawColors.textMutedFor(theme.brightness),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                 ],
               ],
@@ -360,6 +408,42 @@ Momo needs **gentle protein** with steady fiber.
       'Saved meal changes',
       variant: NutriToastVariant.success,
       id: 'demo-save-toast',
+    );
+  }
+
+  void _showRepeatedToast() {
+    NutriToast.show(
+      context,
+      'Saved meal changes',
+      variant: NutriToastVariant.success,
+      id: 'demo-repeat-toast',
+    );
+    NutriToast.show(
+      context,
+      'Saved meal changes',
+      variant: NutriToastVariant.success,
+      id: 'demo-repeat-toast',
+    );
+  }
+
+  Future<void> _showLoadingToast() async {
+    final controller = NutriToast.of(context);
+    final id = controller.show(
+      'Syncing plan draft',
+      title: 'Syncing',
+      variant: NutriToastVariant.loading,
+      id: 'demo-loading-toast',
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) {
+      return;
+    }
+    controller.dismiss(id);
+    NutriToast.show(
+      context,
+      'Plan draft synced',
+      variant: NutriToastVariant.success,
+      id: 'demo-loading-toast-complete',
     );
   }
 
@@ -430,6 +514,31 @@ Momo needs **gentle protein** with steady fiber.
             NutriTextarea(
               label: 'Note',
               hintText: 'Energy, appetite, or other context',
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showBusySheet() {
+    showNutriSheet<void>(
+      context: context,
+      title: 'Submitting changes',
+      subtitle: 'Back, drag, and barrier dismiss are swallowed while busy.',
+      busy: true,
+      builder: (context) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const NutriInlineAlert(
+              message: 'The submit button can still close this demo sheet.',
+              variant: NutriBadgeVariant.info,
+            ),
+            const SizedBox(height: 14),
+            NutriButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Finish demo submit'),
             ),
           ],
         );
