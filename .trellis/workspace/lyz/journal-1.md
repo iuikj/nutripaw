@@ -532,3 +532,37 @@ Implemented the Flutter AG-UI WebView bridge with secure token and pending paylo
 ### Next Steps
 
 - None - task complete
+
+
+## Session 11: Finalize NutriPaw spec migration
+
+**Date**: 2026-06-18
+**Task**: Finalize NutriPaw spec migration
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Finalized the reusable Trellis spec/doc migration task by renaming the GitHub repository and project slug to iuikj/nutripaw, updating current docs and release specs, documenting the v0.0.1 APK success and CD GHCR-secret blocker, validating compose config and reference cleanup, and archiving the task.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `b6359bc` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
