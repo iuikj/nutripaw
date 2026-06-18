@@ -26,6 +26,19 @@ Rules:
 - Treat a missing or malformed payload as a recoverable UI error, not a crash.
 - Keep route-level startup logic in `AGUIPlanRun.jsx`; keep event aggregation in `useAGUIPlanRunner.js`.
 
+Flutter WebView bridge:
+
+- `AGUIPlanRun.jsx` may run inside the Flutter Android WebView. In that mode,
+  Flutter injects `localStorage.access_token`, `localStorage.refresh_token`, and
+  `sessionStorage.pending_agui_plan_payload` before the detailed route loads.
+- Web-to-Flutter callbacks go through optional
+  `window.NutriPawBridge.postMessage(JSON.stringify({ type, payload, timestamp }))`.
+  Supported bridge types are `started`, `completed`, `failed`, `cancelled`,
+  `back`, and `navigate_summary`.
+- `completed` / `navigate_summary` payloads must include a real backend
+  `plan_id` or `id` when one exists. Do not send `threadId` as `plan_id`; the
+  Flutter shell verifies backend state before native summary navigation.
+
 ## Agent And Context Contract
 
 - Agent name comes from `VITE_AGUI_AGENT_NAME`, defaulting to `v2agent`.

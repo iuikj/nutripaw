@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { BackgroundMode } from '@anuradev/capacitor-background-mode';
@@ -13,11 +13,13 @@ import PlanRunHeader from '../components/agui-plan/PlanRunHeader';
 import TimelineFeed from '../components/agui-plan/TimelineFeed';
 import TaskQueueCompact from '../components/agui-plan/TaskQueueCompact';
 import { createClientId } from '../utils/id';
+import { postFlutterBridgeEvent } from '../utils/flutterBridge';
 import { Square, RotateCcw, TriangleAlert } from 'lucide-react';
 
 const AGUI_BASE_URL = import.meta.env.VITE_AGUI_BASE_URL
     || import.meta.env.VITE_API_BASE_URL?.replace(/\/api\/v1\/?$/, '')
     || 'http://localhost:8000';
+const PENDING_AGUI_PAYLOAD_KEY = 'pending_agui_plan_payload';
 
 /**
  * /planning/detailed — v2 任务式生成主战场。
@@ -63,15 +65,18 @@ function RunInner({ setForwardedProps, threadId }) {
 
     const [showCancelConfirm, setShowCancelConfirm] = useState(false);
     const [staleStreamStartedAt, setStaleStreamStartedAt] = useState(null);
+    const startedPostedRef = useRef(false);
+    const completedPostedRef = useRef(false);
+    const failedPostedRef = useRef(null);
     const [pendingPayload] = useState(() => {
-        const raw = sessionStorage.getItem('pending_agui_plan_payload');
+        const raw = sessionStorage.getItem(PENDING_AGUI_PAYLOAD_KEY);
         if (!raw) return null;
         try {
             const parsed = JSON.parse(raw);
             return parsed?.pet_information ? parsed : null;
         } catch (e) {
             console.warn('[AGUIPlanRun] invalid pending payload', e);
-            sessionStorage.removeItem('pending_agui_plan_payload');
+            sessionStorage.removeItem(PENDING_AGUI_PAYLOAD_KEY);
             return null;
         }
     });
@@ -86,6 +91,16 @@ function RunInner({ setForwardedProps, threadId }) {
         if (!pendingPayload || hasStarted) return;
         start(pendingPayload);
     }, [pendingPayload, hasStarted, start]);
+
+    useEffect(() => {
+        if (!pendingPayload || !hasStarted || startedPostedRef.current) return;
+        startedPostedRef.current = true;
+        sessionStorage.removeItem(PENDING_AGUI_PAYLOAD_KEY);
+        postFlutterBridgeEvent('started', {
+            thread_id: threadId,
+            pet_id: pendingPayload.pet_id,
+        });
+    }, [pendingPayload, hasStarted, threadId]);
 
     const isStreamStale = Boolean(
         staleStreamStartedAt &&
@@ -142,20 +157,43 @@ function RunInner({ setForwardedProps, threadId }) {
     // 完成后注入 PlanGenerationContext（不再自动 navigate）
     useEffect(() => {
         if (!completedDetail) return;
+        if (completedPostedRef.current) return;
+        completedPostedRef.current = true;
         const t = setTimeout(() => {
             void completeWithAguiResult(completedDetail, {
                 completedPlanId: completedDetail.plan_id || threadId,
+            }).then(() => {
+                postFlutterBridgeEvent('completed', {
+                    thread_id: threadId,
+                    plan_id: completedDetail.plan_id || completedDetail.id || null,
+                    detail: completedDetail,
+                });
             }).catch((e) => {
                 console.error('[AGUIPlanRun] result handoff failed', e);
+                postFlutterBridgeEvent('failed', {
+                    thread_id: threadId,
+                    plan_id: completedDetail.plan_id || completedDetail.id || null,
+                    message: e?.message || 'AG-UI result handoff failed',
+                });
             });
         }, 400);
         return () => clearTimeout(t);
     }, [completedDetail, completeWithAguiResult, threadId]);
 
+    useEffect(() => {
+        if (!error || failedPostedRef.current === error) return;
+        failedPostedRef.current = error;
+        postFlutterBridgeEvent('failed', {
+            thread_id: threadId,
+            message: error,
+        });
+    }, [error, threadId]);
+
     const handleBack = () => {
         if (isRunning) {
             setShowCancelConfirm(true);
         } else {
+            postFlutterBridgeEvent('back', { thread_id: threadId });
             navigate('/plan/create', { replace: true });
         }
     };
@@ -163,12 +201,16 @@ function RunInner({ setForwardedProps, threadId }) {
     const confirmCancel = () => {
         setShowCancelConfirm(false);
         cancel();
-        sessionStorage.removeItem('pending_agui_plan_payload');
+        sessionStorage.removeItem(PENDING_AGUI_PAYLOAD_KEY);
+        postFlutterBridgeEvent('cancelled', { thread_id: threadId });
         navigate('/plan/create', { replace: true });
     };
 
     const retry = () => {
         setStaleStreamStartedAt(null);
+        startedPostedRef.current = false;
+        failedPostedRef.current = null;
+        completedPostedRef.current = false;
         reset();
         start(pendingPayload);
     };

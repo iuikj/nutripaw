@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { savePendingSave } from '../../utils/storage';
+import { postFlutterBridgeEvent } from '../../utils/flutterBridge';
 
 export default function PlanCompletionCard({ detail, threadId, petName }) {
     const navigate = useNavigate();
@@ -30,11 +31,16 @@ export default function PlanCompletionCard({ detail, threadId, petName }) {
         if (!planId) return;
         savePendingSave({ planId, mode: 'agui' });
         sessionStorage.removeItem('pending_agui_plan_payload');
+        postFlutterBridgeEvent('navigate_summary', {
+            plan_id: detail?.plan_id || detail?.id || null,
+            fallback_id: planId,
+            thread_id: threadId,
+        });
         navigate('/plan/summary', { replace: true });
     };
 
     return (
-        <motion.div
+        <Motion.div
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28, delay: 0.2 }}
@@ -76,6 +82,6 @@ export default function PlanCompletionCard({ detail, threadId, petName }) {
                     </span>
                 )}
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile_api/mobile_api.dart';
 
 import '../../app_providers.dart';
 import '../../auth/auth_controller.dart';
+import '../agui_webview/agui_webview_bridge_state.dart';
 import '../main_tabs/main_tab_demo_data.dart';
 import 'plan_create_state.dart';
 
@@ -57,11 +59,13 @@ class CreatePlanViewModel extends AsyncNotifier<CreatePlanState> {
     final auth = ref.read(authControllerProvider);
     if (!auth.isAuthenticated || auth.mockMode) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
+      _prepareBridgeHandoff(pet, current.specialRequirements);
       state = AsyncData(current.copyWith(isPreparing: false));
       return true;
     }
     try {
-      await ref.read(apiClientProvider).getPet(pet.id);
+      final hydratedPet = await ref.read(apiClientProvider).getPet(pet.id);
+      _prepareBridgeHandoff(hydratedPet, current.specialRequirements);
       state = AsyncData(current.copyWith(isPreparing: false));
       return true;
     } catch (_) {
@@ -73,6 +77,17 @@ class CreatePlanViewModel extends AsyncNotifier<CreatePlanState> {
       );
       return false;
     }
+  }
+
+  void _prepareBridgeHandoff(Pet pet, String specialRequirements) {
+    ref
+        .read(aguiWebViewBridgeProvider.notifier)
+        .prepare(
+          AguiWebViewHandoff.fromPet(
+            pet: pet,
+            specialRequirements: specialRequirements,
+          ),
+        );
   }
 
   CreatePlanState _preview({String? errorMessage}) {

@@ -23,11 +23,11 @@ Embed the existing AG-UI detailed plan generation experience as a trusted WebVie
 
 ## Acceptance Criteria
 
-- [ ] Flutter can open the detailed plan WebView with valid token and payload injection.
-- [ ] The existing web page can start the AG-UI run from injected payload.
-- [ ] Flutter receives completion/error/back callbacks.
-- [ ] Flutter reloads plan/task state after WebView completion.
-- [ ] Navigation to untrusted origins is blocked.
+- [x] Flutter can open the detailed plan WebView with valid token and payload injection.
+- [x] The existing web page can start the AG-UI run from injected payload.
+- [x] Flutter receives completion/error/back callbacks.
+- [x] Flutter reloads plan/task state after WebView completion.
+- [x] Navigation to untrusted origins is blocked.
 
 ## Out of Scope
 
