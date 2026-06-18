@@ -498,3 +498,37 @@ Verified and closed the Flutter shared page component parity task, documented in
 ### Next Steps
 
 - None - task complete
+
+
+## Session 10: AG-UI WebView bridge for Flutter
+
+**Date**: 2026-06-18
+**Task**: AG-UI WebView bridge for Flutter
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented the Flutter AG-UI WebView bridge with secure token and pending payload injection, trusted-origin navigation blocking, WebView-to-Flutter callbacks, backend plan refresh before native completion, bridge docs/spec updates, and validation coverage.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ee72327` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
