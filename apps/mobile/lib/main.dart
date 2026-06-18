@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_api/mobile_api.dart';
 import 'package:mobile_core/mobile_core.dart';
 import 'package:mobile_design_system/mobile_design_system.dart';
+
+export 'app_providers.dart';
+
+import 'app_providers.dart';
+import 'app_navigation.dart';
+import 'auth/auth_controller.dart';
+import 'auth/auth_drawer_host.dart';
+import 'auth/auth_gate.dart';
+import 'auth/login_page.dart';
+import 'design_system_demo_page.dart';
+import 'shared/nutri_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,33 +21,15 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [
-        mobileEnvironmentProvider.overrideWithValue(environment),
-      ],
+      overrides: [mobileEnvironmentProvider.overrideWithValue(environment)],
       child: const NutriPawMobileApp(),
     ),
   );
 }
 
-final mobileEnvironmentProvider = Provider<MobileEnvironment>(
-  (ref) => throw UnimplementedError('MobileEnvironment must be provided'),
-);
-
-final tokenStoreProvider = Provider<SecureTokenStore>(
-  (ref) => const SecureTokenStore(),
-);
-
-final apiClientProvider = Provider<NutriPawApiClient>((ref) {
-  final dio = DioFactory(
-    environment: ref.watch(mobileEnvironmentProvider),
-    tokenStore: ref.watch(tokenStoreProvider),
-  ).create();
-
-  return NutriPawApiClient(NutriPawRestClient(dio));
-});
-
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/',
     routes: [
       ShellRoute(
@@ -45,34 +37,111 @@ final routerProvider = Provider<GoRouter>((ref) {
           return _TabShell(child: child);
         },
         routes: [
+          GoRoute(path: '/', builder: (context, state) => const _HomePage()),
           GoRoute(
-            path: '/',
-            builder: (context, state) => const _HomePage(),
-          ),
-          GoRoute(
-            path: '/pets',
-            builder: (context, state) => const _PlaceholderPage(
-              title: 'Pets',
-              subtitle: 'Pet profiles will land here after the page inventory.',
-              icon: Icons.pets_rounded,
+            path: '/calendar',
+            builder: (context, state) => const PreviewableRoute(
+              title: 'Calendar',
+              contextLabel: 'Sign in to view feeding schedules and todos.',
+              target: '/calendar',
+              child: _PlaceholderPage(
+                title: 'Calendar',
+                subtitle:
+                    'Monthly meals and todos will land in the page parity pass.',
+                icon: Icons.calendar_month_rounded,
+              ),
             ),
           ),
           GoRoute(
-            path: '/plans',
-            builder: (context, state) => const _PlaceholderPage(
-              title: 'Plans',
-              subtitle: 'Plan summaries stay native; detailed generation uses a WebView island.',
-              icon: Icons.restaurant_menu_rounded,
+            path: '/plan/create',
+            builder: (context, state) => const PreviewableRoute(
+              title: 'Create Plan',
+              contextLabel: 'Sign in to continue creating a nutrition plan.',
+              target: '/plan/create',
+              child: _PlaceholderPage(
+                title: 'Create Plan',
+                subtitle:
+                    'Plan creation will reuse shared fields, pickers, and pet selectors.',
+                icon: Icons.add_circle_rounded,
+              ),
             ),
+          ),
+          GoRoute(
+            path: '/plan/summary',
+            builder: (context, state) => const PreviewableRoute(
+              title: 'Plan Summary',
+              contextLabel: 'Sign in to view saved plan results.',
+              target: '/plan/summary',
+              child: _PlaceholderPage(
+                title: 'Plan Summary',
+                subtitle:
+                    'Plan summaries stay native; detailed generation uses a WebView island.',
+                icon: Icons.fact_check_rounded,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/recipes',
+            builder: (context, state) => const PreviewableRoute(
+              title: 'Recipes',
+              contextLabel: 'Sign in to manage diet plans and ingredients.',
+              target: '/recipes',
+              child: _PlaceholderPage(
+                title: 'Recipes',
+                subtitle:
+                    'Ingredients and saved plans will use shared cards and filters.',
+                icon: Icons.restaurant_menu_rounded,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const PreviewableRoute(
+              title: 'Profile',
+              contextLabel:
+                  'Sign in to manage pet profiles and account settings.',
+              target: '/profile',
+              child: _PlaceholderPage(
+                title: 'Profile',
+                subtitle:
+                    'Profile, pets, and settings will reuse product cards.',
+                icon: Icons.person_rounded,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/design-system',
+            builder: (context, state) => const DesignSystemDemoPage(),
           ),
         ],
       ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/planning',
+        builder: (context, state) => const ProtectedRoute(
+          title: 'Planning',
+          contextLabel: 'Sign in to continue the current generation run.',
+          target: '/planning',
+          child: _PlaceholderPage(
+            title: 'Planning',
+            subtitle:
+                'Legacy generation progress will land in its page parity pass.',
+            icon: Icons.hourglass_top_rounded,
+          ),
+        ),
+      ),
       GoRoute(
         path: '/planning/detailed',
-        builder: (context, state) => const _PlaceholderPage(
+        builder: (context, state) => const ProtectedRoute(
           title: 'Detailed Plan WebView',
-          subtitle: 'Bridge implementation is tracked by the AG-UI WebView task.',
-          icon: Icons.web_asset_rounded,
+          contextLabel: 'Sign in to run detailed AG-UI planning.',
+          target: '/planning/detailed',
+          child: _PlaceholderPage(
+            title: 'Detailed Plan WebView',
+            subtitle:
+                'Bridge implementation is tracked by the AG-UI WebView task.',
+            icon: Icons.web_asset_rounded,
+          ),
         ),
       ),
     ],
@@ -84,41 +153,110 @@ class NutriPawMobileApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'NutriPaw',
       theme: NutriPawTheme.light(),
       darkTheme: NutriPawTheme.dark(),
-      routerConfig: ref.watch(routerProvider),
+      builder: (context, child) {
+        return NutriToastHost(
+          child: AuthDrawerHost(
+            router: router,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
+      routerConfig: router,
     );
   }
 }
 
-class _TabShell extends StatelessWidget {
+class _TabShell extends ConsumerWidget {
   const _TabShell({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.path;
     final tabs = const [
-      _TabDestination('/', 'Home', Icons.home_rounded),
-      _TabDestination('/pets', 'Pets', Icons.pets_rounded),
-      _TabDestination('/plans', 'Plans', Icons.restaurant_menu_rounded),
+      NutriBottomNavItem(path: '/', label: 'Home', icon: Icons.home_rounded),
+      NutriBottomNavItem(
+        path: '/calendar',
+        label: 'Calendar',
+        icon: Icons.calendar_month_rounded,
+      ),
+      NutriBottomNavItem(
+        path: '/plan/create',
+        label: 'Plan',
+        icon: Icons.auto_awesome_rounded,
+        activePaths: ['/plan/create', '/plan/summary', '/planning'],
+      ),
+      NutriBottomNavItem(
+        path: '/recipes',
+        label: 'Recipes',
+        icon: Icons.restaurant_menu_rounded,
+      ),
+      NutriBottomNavItem(
+        path: '/profile',
+        label: 'Profile',
+        icon: Icons.person_rounded,
+      ),
     ];
 
     return Scaffold(
       body: SafeArea(child: child),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tabs.indexWhere((tab) => tab.path == location).clamp(0, 2),
-        onDestinationSelected: (index) => context.go(tabs[index].path),
-        destinations: [
-          for (final tab in tabs)
-            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
-        ],
+      bottomNavigationBar: NutriBottomNav(
+        items: tabs,
+        currentPath: location,
+        onSelected: (item) {
+          final target = item.label == 'Plan' ? _planTarget(ref) : item.path;
+          if (target == '/') {
+            context.go(target);
+            return;
+          }
+          final auth = ref.read(authControllerProvider);
+          if (!auth.isAuthenticated) {
+            ref
+                .read(authControllerProvider.notifier)
+                .promptAuth(
+                  target: target,
+                  contextLabel: _authContextForTarget(target),
+                );
+            return;
+          }
+          context.go(target);
+        },
       ),
     );
   }
+}
+
+String _planTarget(WidgetRef ref) {
+  return switch (ref.read(planShellStatusProvider)) {
+    PlanShellStatus.idle => '/plan/create',
+    PlanShellStatus.generating => '/planning',
+    PlanShellStatus.completed => '/plan/summary',
+  };
+}
+
+String _authContextForTarget(String target) {
+  if (target.startsWith('/calendar')) {
+    return 'Sign in to view feeding schedules and todos.';
+  }
+  if (target.startsWith('/recipes')) {
+    return 'Sign in to manage diet plans and ingredients.';
+  }
+  if (target.startsWith('/plan/summary')) {
+    return 'Sign in to view saved plan results.';
+  }
+  if (target.startsWith('/plan') || target.startsWith('/planning')) {
+    return 'Sign in to continue creating a nutrition plan.';
+  }
+  if (target.startsWith('/profile')) {
+    return 'Sign in to manage pet profiles and account settings.';
+  }
+  return 'Sign in to continue.';
 }
 
 class _HomePage extends ConsumerWidget {
@@ -160,6 +298,22 @@ class _HomePage extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        NutriPawCard(
+          child: Row(
+            children: [
+              Icon(Icons.widgets_rounded, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              const Expanded(child: Text('Design system primitives')),
+              NutriButton(
+                variant: NutriButtonVariant.outline,
+                size: NutriButtonSize.small,
+                onPressed: () => context.go('/design-system'),
+                child: const Text('Open'),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -180,12 +334,13 @@ class _PlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return NutriScaffold(
+      scrollable: false,
+      header: NutriHeader(title: title),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: NutriPawCard(
+        child: NutriPawCard(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -205,12 +360,4 @@ class _PlaceholderPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _TabDestination {
-  const _TabDestination(this.path, this.label, this.icon);
-
-  final String path;
-  final String label;
-  final IconData icon;
 }

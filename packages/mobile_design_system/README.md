@@ -1,39 +1,53 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# NutriPaw Mobile Design System
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Shared Flutter design-system package for the NutriPaw Android client. It owns
+product tokens, Material 3 theme setup, and project-owned wrappers for mobile
+interaction primitives.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+## Primitives
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+- `NutriSheet` / `showNutriSheet`: safe-area, keyboard-aware bottom sheets.
+- `NutriToastHost` / `NutriToast`: top stacked semantic toast service.
+- `NutriConfirmDialog`: alert/confirm dialog with destructive and pending states.
+- `NutriDisclosure`: collapsible content sections.
+- `NutriField`, `NutriTextField`, `NutriTextarea`, `NutriSelect`, `NutriOtpField`:
+  full-width field composition with labels, helper/error text, icons, and loading state.
+- `NutriActionMenuButton` / `NutriActionList`: mobile action-sheet menu behavior.
+- `showNutriDatePicker`, `showNutriNumberPicker`, `showNutriWeightPicker`: project-owned picker wrappers.
+- `NutriSkeleton`, `NutriSkeletonText`, `NutriAvatarRowSkeleton`, `NutriLoadingSpinner`: loading surfaces.
+- `NutriMetricCard`, `NutriProgressBar`, `NutriProgressRing`, `NutriListRow`,
+  `NutriInlineAlert`, `NutriStepIndicator`, `NutriTagSelect`, `NutriChipInput`:
+  repeated page-building blocks.
+- `NutriPetAvatar`, `NutriPetCard`, `showNutriPetSelectorSheet`,
+  `NutriMealCard`, `NutriIngredientCard`, `NutriIngredientFilterBar`,
+  `showNutriWeightRecordSheet`, `showNutriPlanMealDetailSheet`: product-level
+  shared page components.
 
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+Source behavior and intentional Flutter deviations are recorded in
+`NutriPrimitiveCatalog` and `NutriSharedComponentCatalog`.
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+MaterialApp(
+  theme: NutriPawTheme.light(),
+  darkTheme: NutriPawTheme.dark(),
+  builder: (context, child) {
+    return NutriToastHost(child: child ?? const SizedBox.shrink());
+  },
+  home: Builder(
+    builder: (context) {
+      return NutriButton(
+        onPressed: () {
+          NutriToast.show(
+            context,
+            'Saved successfully',
+            variant: NutriToastVariant.success,
+          );
+        },
+        child: const Text('Save'),
+      );
+    },
+  ),
+);
 ```
-
-## Additional information
-
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.

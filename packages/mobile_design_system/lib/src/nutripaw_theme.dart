@@ -23,27 +23,33 @@ abstract final class NutriPawTheme {
       useMaterial3: true,
     );
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: NutriPawColors.primary,
-      brightness: brightness,
-    ).copyWith(
-      primary: NutriPawColors.primary,
-      secondary: NutriPawColors.secondary,
-      tertiary: NutriPawColors.accentBlue,
-      surface: isDark ? NutriPawColors.surfaceDark : NutriPawColors.surfaceLight,
-      error: NutriPawColors.destructive,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: NutriPawColors.primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: NutriPawColors.primary,
+          secondary: NutriPawColors.secondary,
+          tertiary: NutriPawColors.accentBlue,
+          surface: isDark
+              ? NutriPawColors.surfaceDark
+              : NutriPawColors.surfaceLight,
+          error: NutriPawColors.destructive,
+        );
 
     final base = theme.copyWith(
       brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor:
-          isDark ? NutriPawColors.backgroundDark : NutriPawColors.backgroundLight,
+      scaffoldBackgroundColor: isDark
+          ? NutriPawColors.backgroundDark
+          : NutriPawColors.backgroundLight,
       textTheme: theme.textTheme.apply(
-        bodyColor:
-            isDark ? NutriPawColors.textMainDark : NutriPawColors.textMainLight,
-        displayColor:
-            isDark ? NutriPawColors.textMainDark : NutriPawColors.textMainLight,
+        bodyColor: isDark
+            ? NutriPawColors.textMainDark
+            : NutriPawColors.textMainLight,
+        displayColor: isDark
+            ? NutriPawColors.textMainDark
+            : NutriPawColors.textMainLight,
       ),
     );
 
@@ -69,5 +75,52 @@ abstract final class NutriPawRadius {
   static const sm = 8.0;
   static const md = 12.0;
   static const lg = 16.0;
+  static const card = 20.0;
   static const xl = 24.0;
+  static const xxl = 32.0;
+  static const pill = 999.0;
+}
+
+abstract final class NutriPawSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const xxl = 24.0;
+}
+
+abstract final class NutriPawMotion {
+  static const press = Duration(milliseconds: 100);
+  static const control = Duration(milliseconds: 180);
+  static const sheet = Duration(milliseconds: 300);
+  static const progress = Duration(milliseconds: 500);
+}
+
+abstract final class NutriPawShadows {
+  static List<BoxShadow> soft(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.05),
+        blurRadius: 20,
+        offset: const Offset(0, 4),
+      ),
+    ];
+  }
+
+  static List<BoxShadow> medium(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.10),
+        blurRadius: 24,
+        offset: const Offset(0, 8),
+      ),
+    ];
+  }
+
+  static List<BoxShadow> glow(Color color) {
+    return [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 15)];
+  }
 }
