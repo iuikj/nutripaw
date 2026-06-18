@@ -261,3 +261,37 @@ Added the Android-only Flutter app scaffold, shared mobile packages, debug APK C
 ### Next Steps
 
 - None - task complete
+
+
+## Session 3: Design/page inventory for Flutter migration
+
+**Date**: 2026-06-18
+**Task**: Design/page inventory for Flutter migration
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Completed the Flutter migration inventory task with route/page dependency mapping, shared component and design-token inventory, pub.dev package research, PRD acceptance updates, and task archive.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `9a7cef3` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
