@@ -3,7 +3,7 @@
   "name": "design-and-page-inventory",
   "title": "Design and page inventory for Flutter migration",
   "description": "Extract existing web pages, components, interactions, logic chains, design tokens, typography, radius, colors, motion, and native constraints into a migration inventory.",
-  "status": "planning",
+  "status": "in_progress",
   "dev_type": null,
   "scope": null,
   "package": "web-app",
@@ -20,7 +20,11 @@
   "subtasks": [],
   "children": [],
   "parent": "06-17-flutter-android-client",
-  "relatedFiles": [],
-  "notes": "",
+  "relatedFiles": [
+    ".trellis/tasks/06-17-design-and-page-inventory/page-inventory.md",
+    ".trellis/tasks/06-17-design-and-page-inventory/component-design-token-inventory.md",
+    ".trellis/tasks/06-17-design-and-page-inventory/research/flutter-package-candidates.md"
+  ],
+  "notes": "Inventory artifacts map the current React/Capacitor route shell, page dependencies, shared components, design tokens, native capability constraints, AG-UI WebView island boundary, and Flutter package candidates for the follow-up native migration tasks.",
   "meta": {}
 }

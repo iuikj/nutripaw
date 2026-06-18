@@ -32,11 +32,11 @@ Extract the current web frontend's pages, components, interactions, logic chains
 
 ## Acceptance Criteria
 
-- [ ] A page inventory document exists under this task.
-- [ ] A component/design token inventory document exists under this task.
-- [ ] API and state dependencies are mapped per page.
-- [ ] AG-UI detailed generation is explicitly marked as WebView-first.
-- [ ] Design rules are precise enough to implement `mobile_design_system`.
+- [x] A page inventory document exists under this task.
+- [x] A component/design token inventory document exists under this task.
+- [x] API and state dependencies are mapped per page.
+- [x] AG-UI detailed generation is explicitly marked as WebView-first.
+- [x] Design rules are precise enough to implement `mobile_design_system`.
 
 ## Out of Scope
 
