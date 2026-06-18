@@ -430,3 +430,37 @@ Completion audit found the detailed planning route still rendered a placeholder;
 ### Next Steps
 
 - None - task complete
+
+
+## Session 8: Close Flutter interaction primitives
+
+**Date**: 2026-06-18
+**Task**: Close Flutter interaction primitives
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Verified and closed the Flutter COSS-equivalent interaction primitives task, documented full acceptance coverage, captured the Windows Flutter native assets parallel-command gotcha, and archived the completed Trellis task.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `07d1469` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
