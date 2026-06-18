@@ -566,3 +566,37 @@ Finalized the reusable Trellis spec/doc migration task by renaming the GitHub re
 ### Next Steps
 
 - None - task complete
+
+
+## Session 12: Flutter legacy planning flow parity
+
+**Date**: 2026-06-18
+**Task**: Flutter legacy planning flow parity
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented the native Flutter legacy /planning generation flow with SSE/resume/polling state, cancel/back handling, summary handoff, notifications, persistence, tests, and mobile spec update.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `d5ec1d4` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
