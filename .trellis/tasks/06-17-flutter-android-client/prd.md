@@ -42,6 +42,8 @@ Add a standalone Flutter Android client for `宠膳师 / NutriPaw` while keeping
 - [ ] A WebView bridge task exists for AG-UI detailed generation.
 - [ ] A design and page inventory task exists for extracting existing pages, components, interactions, logic chains, and design rules from `apps/web`.
 - [ ] A native page migration plan task exists for prioritizing Flutter-native page work.
+- [ ] A COSS-equivalent interaction primitive task exists for drawers/sheets, toasts, dialogs, collapsibles, fields, menus, pickers, skeletons, Android back, and keyboard-safe behavior.
+- [ ] A native base-page parity task exists and includes shared page components, shell/auth, main tab pages, secondary flows, and the legacy `/planning` generation flow.
 - [ ] The parent task records the agreed architecture, technology stack, and staged migration boundaries.
 - [ ] Later implementation can proceed without re-asking the same stack and structure questions.
 
@@ -70,6 +72,8 @@ The Flutter client will be a long-lived peer client, not a wrapper replacement f
 - `06-17-webview-agui-bridge`: implement AG-UI WebView island, token/payload injection, and JS channel callbacks.
 - `06-17-design-and-page-inventory`: extract existing web pages, components, interaction logic, API flow, and design language.
 - `06-17-native-page-migration-plan`: prioritize native Flutter page migration and define parity criteria.
+- `06-18-flutter-coss-interaction-primitives`: build Flutter equivalents for the COSS/Base UI interaction layer used by pages.
+- `06-18-flutter-native-base-page-parity`: implement native Flutter parity for base pages, split into shell/auth, shared page components, main tabs, secondary flows, and the legacy planning flow.
 
 ## Out of Scope
 
@@ -78,6 +82,7 @@ The Flutter client will be a long-lived peer client, not a wrapper replacement f
 - Flutter Web/Desktop support.
 - Full native AG-UI timeline/fanout/widget rewrite in the scaffold phase.
 - System calendar write integration in the first native capability set.
+- Loose redesign of existing base pages; native pages should reproduce current structure, positions, and interaction logic unless a later product decision changes the design.
 - Release signing and production Play distribution in the first APK workflow.
 
 ## Technical Notes

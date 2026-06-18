@@ -295,3 +295,38 @@ Completed the Flutter migration inventory task with route/page dependency mappin
 ### Next Steps
 
 - None - task complete
+
+
+## Session 4: Flutter Markdown and shell auth parity
+
+**Date**: 2026-06-18
+**Task**: Flutter Markdown and shell auth parity
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Added NutriMarkdown and design-system primitives, implemented Flutter shell/auth parity, verified Flutter checks and debug APK build, and recorded native parity planning tasks/specs.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `c8f1912` | (see git log) |
+| `3f222d7` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

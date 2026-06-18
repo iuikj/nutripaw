@@ -8,7 +8,7 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 3
+- **Total Sessions**: 4
 - **Last Active**: 2026-06-18
 <!-- @@@/auto:current-status -->
 
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~297 | Active |
+| `journal-1.md` | ~332 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 4 | 2026-06-18 | Flutter Markdown and shell auth parity | `c8f1912`, `3f222d7` | `codex/flutter-scaffold` |
 | 3 | 2026-06-18 | Design/page inventory for Flutter migration | `9a7cef3` | `codex/flutter-scaffold` |
 | 2 | 2026-06-18 | Flutter Android scaffold | `712388c` | `codex/flutter-scaffold` |
 | 1 | 2026-06-17 | Monorepo CD and APK workflow validation | `43f73a7`, `4a98cb4`, `6c1c2b8` | `main` |

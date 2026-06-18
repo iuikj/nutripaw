@@ -22,7 +22,9 @@
     "06-17-design-and-page-inventory",
     "06-17-flutter-scaffold",
     "06-17-webview-agui-bridge",
-    "06-17-native-page-migration-plan"
+    "06-17-native-page-migration-plan",
+    "06-18-flutter-coss-interaction-primitives",
+    "06-18-flutter-native-base-page-parity"
   ],
   "parent": null,
   "relatedFiles": [],
