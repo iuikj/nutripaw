@@ -34,12 +34,20 @@ Replicate the shared product-level components that NutriPaw pages are built from
 
 ## Acceptance Criteria
 
-- [ ] Shared component inventory is implemented or explicitly marked deferred with a reason.
-- [ ] Each shared component has a demo/test route or focused widget test where practical.
-- [ ] Reused components are consumed by page parity tasks rather than duplicated inside pages.
-- [ ] Components preserve NutriPaw spacing, radius, typography, colors, shadows, dark mode, and mobile density from the web inventory.
-- [ ] Overlay-like components delegate to the COSS-equivalent primitives and preserve Android back/keyboard-safe behavior.
-- [ ] Visual comparison notes exist for Android mobile viewports before page tasks are marked complete.
+- [x] Shared component inventory is implemented or explicitly marked deferred with a reason.
+- [x] Each shared component has a demo/test route or focused widget test where practical.
+- [x] Reused components are consumed by page parity tasks rather than duplicated inside pages.
+- [x] Components preserve NutriPaw spacing, radius, typography, colors, shadows, dark mode, and mobile density from the web inventory.
+- [x] Overlay-like components delegate to the COSS-equivalent primitives and preserve Android back/keyboard-safe behavior.
+- [x] Visual comparison notes exist for Android mobile viewports before page tasks are marked complete.
+
+## Completion Notes
+
+- Verified `NutriSharedComponentCatalog` records implemented versus deferred shared components, web sources, consumers, state slots, and token notes.
+- Deferred items are scoped to later page/data tasks: weight trend chart/list helpers wait for weight trend parity and chart/repository wiring; authenticated remote images wait for mobile API token/cache policy.
+- Verified `/design-system`, widget previews, and focused widget tests cover shell/header/bottom nav, page blocks, metric cards, pet/meal/ingredient surfaces, weight record and plan detail sheets, forms, loading, and inline alerts.
+- Verified current native pages consume shared components instead of page-local duplicates across Home, Calendar, Recipes, Plan create, Plan summary, Profile, auth, and AG-UI preview surfaces.
+- Android mobile visual comparison is anchored to `/design-system` and the debug APK; page-specific screenshot comparisons remain owned by each page parity task before that page is marked complete.
 
 ## Out of Scope
 
