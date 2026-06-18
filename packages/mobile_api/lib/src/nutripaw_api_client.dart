@@ -1,4 +1,5 @@
 import 'api_envelope.dart';
+import 'main_tab_models.dart';
 import 'models/task_status_dto.dart';
 import 'rest_client.dart';
 
@@ -15,6 +16,116 @@ class NutriPawApiClient {
     return _requireData(envelope);
   }
 
+  Future<AppUser> getMe() async {
+    return _dataFromResponse<AppUser>(
+      await _restClient.getMe(),
+      (value) => AppUser.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<List<Pet>> listPets({bool isActive = true}) async {
+    final data = await _mapData(await _restClient.listPets(isActive));
+    return _items(data).map(Pet.fromJson).toList();
+  }
+
+  Future<Pet> getPet(String petId) async {
+    return _dataFromResponse<Pet>(
+      await _restClient.getPet(petId),
+      (value) => Pet.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<void> deletePet(String petId) async {
+    await _mapData(await _restClient.deletePet(petId));
+  }
+
+  Future<TodayMeals> getTodayMeals(String petId) async {
+    return _dataFromResponse<TodayMeals>(
+      await _restClient.getTodayMeals(petId),
+      (value) => TodayMeals.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<TodayMeals> getMealsByDate(String petId, String targetDate) async {
+    return _dataFromResponse<TodayMeals>(
+      await _restClient.getMealsByDate(petId, targetDate),
+      (value) => TodayMeals.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<void> completeMeal(String mealId, {String? notes}) async {
+    await _mapData(
+      await _restClient.completeMeal(mealId, {
+        if (notes?.isNotEmpty == true) 'notes': notes,
+      }),
+    );
+  }
+
+  Future<void> uncompleteMeal(String mealId) async {
+    await _mapData(await _restClient.uncompleteMeal(mealId));
+  }
+
+  Future<MonthlyCalendar> getMonthlyCalendar(
+    String petId, {
+    required int year,
+    required int month,
+  }) async {
+    return _dataFromResponse<MonthlyCalendar>(
+      await _restClient.getMonthlyCalendar(petId, year, month),
+      (value) => MonthlyCalendar.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<List<TodoItem>> getTodos({
+    String? dateStart,
+    String? dateEnd,
+    String? petId,
+    bool? isCompleted,
+  }) async {
+    final data = await _mapData(
+      await _restClient.getTodos(dateStart, dateEnd, petId, isCompleted),
+    );
+    return _items(data).map(TodoItem.fromJson).toList();
+  }
+
+  Future<TodoItem> createTodo(TodoDraft draft) async {
+    return _dataFromResponse<TodoItem>(
+      await _restClient.createTodo(draft.toJson()),
+      (value) => TodoItem.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<TodoItem> updateTodo(String todoId, TodoDraft draft) async {
+    return _dataFromResponse<TodoItem>(
+      await _restClient.updateTodo(todoId, draft.toJson()),
+      (value) => TodoItem.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<void> deleteTodo(String todoId) async {
+    await _mapData(await _restClient.deleteTodo(todoId));
+  }
+
+  Future<void> completeTodo(String todoId) async {
+    await _mapData(await _restClient.completeTodo(todoId));
+  }
+
+  Future<void> uncompleteTodo(String todoId) async {
+    await _mapData(await _restClient.uncompleteTodo(todoId));
+  }
+
+  Future<List<DietPlanSummary>> getPlans() async {
+    final data = await _mapData(await _restClient.getPlans());
+    return _items(data).map(DietPlanSummary.fromJson).toList();
+  }
+
+  Future<DietPlanDetail> getPlan(String planId) async {
+    return _dataFromResponse<DietPlanDetail>(
+      await _restClient.getPlan(planId),
+      (value) => DietPlanDetail.fromJson(_asMap(value)),
+    );
+  }
+
   Future<String> confirmPlan(String planId) async {
     final envelope = ApiEnvelope.fromJson<Map<String, dynamic>>(
       _readEnvelope(await _restClient.confirmPlan(planId)),
@@ -22,6 +133,138 @@ class NutriPawApiClient {
     );
     final data = _requireData(envelope);
     return data['plan_id'] as String? ?? planId;
+  }
+
+  Future<ApplyPlanResult> applyPlan(String planId) async {
+    return _dataFromResponse<ApplyPlanResult>(
+      await _restClient.applyPlan(planId),
+      (value) => ApplyPlanResult.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<void> deletePlan(String planId) async {
+    await _mapData(await _restClient.deletePlan(planId));
+  }
+
+  Future<List<Ingredient>> getIngredients({
+    String? keyword,
+    String? category,
+    String? subCategory,
+    String? scope,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    final data = await _mapData(
+      await _restClient.getIngredients(
+        keyword,
+        category,
+        subCategory,
+        scope,
+        limit,
+        offset,
+      ),
+    );
+    return _items(data).map(Ingredient.fromJson).toList();
+  }
+
+  Future<List<String>> getIngredientCategories() async {
+    final data = await _requireAnyData(
+      await _restClient.getIngredientCategories(),
+    );
+    if (data is List) {
+      return data
+          .map(_asMap)
+          .map((item) => item['category']?.toString() ?? '')
+          .where((item) => item.isNotEmpty)
+          .toSet()
+          .toList();
+    }
+    return const [];
+  }
+
+  Future<Ingredient> createIngredient(IngredientDraft draft) async {
+    return _dataFromResponse<Ingredient>(
+      await _restClient.createIngredient(draft.toJson()),
+      (value) => Ingredient.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<Ingredient> updateIngredient(
+    String ingredientId,
+    IngredientDraft draft,
+  ) async {
+    return _dataFromResponse<Ingredient>(
+      await _restClient.updateIngredient(ingredientId, draft.toJson()),
+      (value) => Ingredient.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<void> deleteIngredient(String ingredientId) async {
+    await _mapData(await _restClient.deleteIngredient(ingredientId));
+  }
+
+  Future<WeightRecord> recordWeight({
+    required String petId,
+    required double weight,
+    String? recordedDate,
+    String? notes,
+  }) async {
+    return _dataFromResponse<WeightRecord>(
+      await _restClient.recordWeight({
+        'pet_id': petId,
+        'weight': weight,
+        if (recordedDate?.isNotEmpty == true) 'recorded_date': recordedDate,
+        if (notes?.isNotEmpty == true) 'notes': notes,
+      }),
+      (value) => WeightRecord.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<List<WeightRecord>> getWeightHistory(
+    String petId, {
+    int days = 30,
+  }) async {
+    final data = await _requireAnyData(
+      await _restClient.getWeightHistory(petId, days),
+    );
+    if (data is List) {
+      return data.map(_asMap).map(WeightRecord.fromJson).toList();
+    }
+    return const [];
+  }
+
+  Future<WeightRecord?> getLatestWeight(String petId) async {
+    final data = await _requireAnyData(
+      await _restClient.getLatestWeight(petId),
+    );
+    if (data == null) {
+      return null;
+    }
+    return WeightRecord.fromJson(_asMap(data));
+  }
+
+  Future<T> _dataFromResponse<T>(
+    dynamic response,
+    T Function(dynamic value) convert,
+  ) async {
+    final envelope = ApiEnvelope.fromJson<T>(_readEnvelope(response), convert);
+    return _requireData(envelope);
+  }
+
+  Future<Map<String, dynamic>> _mapData(dynamic response) async {
+    final data = await _requireAnyData(response);
+    return _asMap(data);
+  }
+
+  Future<dynamic> _requireAnyData(dynamic response) async {
+    final envelope = ApiEnvelope.fromJson<dynamic>(
+      _readEnvelope(response),
+      (value) => value,
+    );
+    if (!envelope.isSuccess) {
+      throw ApiEnvelopeException(envelope.message, code: envelope.code);
+    }
+    return envelope.data;
   }
 
   T _requireData<T>(ApiEnvelope<T> envelope) {
@@ -35,6 +278,24 @@ class NutriPawApiClient {
     }
 
     return data;
+  }
+
+  List<Map<String, dynamic>> _items(Map<String, dynamic> data) {
+    final rawItems = data['items'];
+    if (rawItems is! List) {
+      return const [];
+    }
+    return rawItems.map(_asMap).toList();
+  }
+
+  Map<String, dynamic> _asMap(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.map((key, value) => MapEntry(key.toString(), value));
+    }
+    return const {};
   }
 
   Map<String, dynamic> _readEnvelope(dynamic response) {

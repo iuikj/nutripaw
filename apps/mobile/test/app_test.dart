@@ -7,12 +7,14 @@ import 'package:nutripaw_mobile/auth/auth_controller.dart';
 import 'package:nutripaw_mobile/main.dart';
 
 void main() {
-  testWidgets('shows scaffold home content', (tester) async {
+  testWidgets('shows native home tab content', (tester) async {
     await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('NutriPaw'), findsOneWidget);
-    expect(find.text('API base'), findsOneWidget);
-    expect(find.text('AG-UI handoff'), findsOneWidget);
+    expect(find.text('Today nutrition and care'), findsOneWidget);
+    expect(find.text('Nutrition progress'), findsOneWidget);
+    expect(find.text('Momo'), findsWidgets);
   });
 
   testWidgets('protected tab opens auth drawer then continues target', (
@@ -36,10 +38,10 @@ void main() {
     await tester.tap(signInButton);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      find.text('Monthly meals and todos will land in the page parity pass.'),
-      findsOneWidget,
-    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meals, todos, and care reminders'), findsOneWidget);
+    expect(find.text('Todos'), findsWidgets);
   });
 
   testWidgets('protected deep link renders restricted prompt', (tester) async {
@@ -102,7 +104,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('API base'), findsOneWidget);
+    expect(find.text('Today nutrition and care'), findsOneWidget);
   });
 
   testWidgets('plan action follows completed status route', (tester) async {
@@ -120,21 +122,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plan'));
+    await tester.tap(find.text('Plan').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Plan Summary'), findsWidgets);
-    expect(
-      find.text(
-        'Plan summaries stay native; detailed generation uses a WebView island.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('4 week balanced nutrition plan'), findsOneWidget);
   });
 }
 
 void _goTo(WidgetTester tester, String path) {
-  GoRouter.of(tester.element(find.text('API base'))).go(path);
+  GoRouter.of(tester.element(find.text('Today nutrition and care'))).go(path);
 }
 
 ProviderScope _testApp({

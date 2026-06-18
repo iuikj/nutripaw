@@ -46,16 +46,16 @@ Replicate the primary NutriPaw tab pages in native Flutter with matching layout,
 
 ## Acceptance Criteria
 
-- [ ] Each page has a parity checklist comparing Flutter with the web route.
-- [ ] Toolchain/Widget Previewer setup is complete before page parity starts.
-- [ ] Bottom tab shell uses `StatefulShellRoute.indexedStack`.
-- [ ] Home matches pet selection, date/calendar preview, meal cards, weight entry, plan CTA, loading/error/empty behavior.
-- [ ] Calendar matches monthly calendar, todo CRUD sheet, todo completion, export/import entry behavior with deferred native calendar write clearly marked where needed.
-- [ ] Recipes matches saved plans and ingredient library tabs, filters, sheets, cards, and mutation toasts.
-- [ ] Create Plan matches pet selection, requirements input, no-pet state, AG-UI payload preparation, and WebView handoff.
-- [ ] Plan Summary matches route plan loading, generated plan rendering, save/apply behavior, empty/error states.
-- [ ] Profile matches user card, pet cards/actions, theme/logout/delete flows, and empty pets state.
-- [ ] No route is left as scaffold placeholder copy or a generic Material page.
+- [x] Each page has a parity checklist comparing Flutter with the web route.
+- [x] Toolchain/Widget Previewer setup is complete before page parity starts.
+- [x] Bottom tab shell uses `StatefulShellRoute.indexedStack`.
+- [x] Home matches pet selection, date/calendar preview, meal cards, weight entry, plan CTA, loading/error/empty behavior.
+- [x] Calendar matches monthly calendar, todo CRUD sheet, todo completion, export/import entry behavior with deferred native calendar write clearly marked where needed.
+- [x] Recipes matches saved plans and ingredient library tabs, filters, sheets, cards, and mutation toasts.
+- [x] Create Plan matches pet selection, requirements input, no-pet state, AG-UI payload preparation, and WebView handoff.
+- [x] Plan Summary matches route plan loading, generated plan rendering, save/apply behavior, empty/error states.
+- [x] Profile matches user card, pet cards/actions, theme/logout/delete flows, and empty pets state.
+- [x] No route is left as scaffold placeholder copy or a generic Material page.
 
 ## References
 

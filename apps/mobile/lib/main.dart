@@ -13,6 +13,12 @@ import 'auth/auth_drawer_host.dart';
 import 'auth/auth_gate.dart';
 import 'auth/login_page.dart';
 import 'design_system_demo_page.dart';
+import 'features/calendar/calendar_page.dart';
+import 'features/home/home_page.dart';
+import 'features/plan_create/plan_create_page.dart';
+import 'features/plan_summary/plan_summary_page.dart';
+import 'features/profile/profile_page.dart';
+import 'features/recipes/recipes_page.dart';
 import 'shared/nutri_shell.dart';
 
 Future<void> main() async {
@@ -32,90 +38,90 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
     routes: [
-      ShellRoute(
-        builder: (context, state, child) {
-          return _TabShell(child: child);
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return _TabShell(navigationShell: navigationShell);
         },
-        routes: [
-          GoRoute(path: '/', builder: (context, state) => const _HomePage()),
-          GoRoute(
-            path: '/calendar',
-            builder: (context, state) => const PreviewableRoute(
-              title: 'Calendar',
-              contextLabel: 'Sign in to view feeding schedules and todos.',
-              target: '/calendar',
-              child: _PlaceholderPage(
-                title: 'Calendar',
-                subtitle:
-                    'Monthly meals and todos will land in the page parity pass.',
-                icon: Icons.calendar_month_rounded,
-              ),
-            ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/', builder: (context, state) => const HomePage()),
+            ],
           ),
-          GoRoute(
-            path: '/plan/create',
-            builder: (context, state) => const PreviewableRoute(
-              title: 'Create Plan',
-              contextLabel: 'Sign in to continue creating a nutrition plan.',
-              target: '/plan/create',
-              child: _PlaceholderPage(
-                title: 'Create Plan',
-                subtitle:
-                    'Plan creation will reuse shared fields, pickers, and pet selectors.',
-                icon: Icons.add_circle_rounded,
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/calendar',
+                builder: (context, state) => const PreviewableRoute(
+                  title: 'Calendar',
+                  contextLabel: 'Sign in to view feeding schedules and todos.',
+                  target: '/calendar',
+                  child: CalendarPage(),
+                ),
               ),
-            ),
+            ],
           ),
-          GoRoute(
-            path: '/plan/summary',
-            builder: (context, state) => const PreviewableRoute(
-              title: 'Plan Summary',
-              contextLabel: 'Sign in to view saved plan results.',
-              target: '/plan/summary',
-              child: _PlaceholderPage(
-                title: 'Plan Summary',
-                subtitle:
-                    'Plan summaries stay native; detailed generation uses a WebView island.',
-                icon: Icons.fact_check_rounded,
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/plan/create',
+                builder: (context, state) => const PreviewableRoute(
+                  title: 'Create Plan',
+                  contextLabel:
+                      'Sign in to continue creating a nutrition plan.',
+                  target: '/plan/create',
+                  child: CreatePlanPage(),
+                ),
               ),
-            ),
-          ),
-          GoRoute(
-            path: '/recipes',
-            builder: (context, state) => const PreviewableRoute(
-              title: 'Recipes',
-              contextLabel: 'Sign in to manage diet plans and ingredients.',
-              target: '/recipes',
-              child: _PlaceholderPage(
-                title: 'Recipes',
-                subtitle:
-                    'Ingredients and saved plans will use shared cards and filters.',
-                icon: Icons.restaurant_menu_rounded,
+              GoRoute(
+                path: '/plan/summary',
+                builder: (context, state) => PreviewableRoute(
+                  title: 'Plan Summary',
+                  contextLabel: 'Sign in to view saved plan results.',
+                  target: '/plan/summary',
+                  child: PlanSummaryPage(
+                    planId:
+                        state.uri.queryParameters['planId'] ??
+                        state.uri.queryParameters['id'],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          GoRoute(
-            path: '/profile',
-            builder: (context, state) => const PreviewableRoute(
-              title: 'Profile',
-              contextLabel:
-                  'Sign in to manage pet profiles and account settings.',
-              target: '/profile',
-              child: _PlaceholderPage(
-                title: 'Profile',
-                subtitle:
-                    'Profile, pets, and settings will reuse product cards.',
-                icon: Icons.person_rounded,
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/recipes',
+                builder: (context, state) => const PreviewableRoute(
+                  title: 'Recipes',
+                  contextLabel: 'Sign in to manage diet plans and ingredients.',
+                  target: '/recipes',
+                  child: RecipesPage(),
+                ),
               ),
-            ),
+            ],
           ),
-          GoRoute(
-            path: '/design-system',
-            builder: (context, state) => const DesignSystemDemoPage(),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const PreviewableRoute(
+                  title: 'Profile',
+                  contextLabel:
+                      'Sign in to manage pet profiles and account settings.',
+                  target: '/profile',
+                  child: ProfilePage(),
+                ),
+              ),
+            ],
           ),
         ],
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/design-system',
+        builder: (context, state) => const DesignSystemDemoPage(),
+      ),
       GoRoute(
         path: '/planning',
         builder: (context, state) => const ProtectedRoute(
@@ -172,9 +178,9 @@ class NutriPawMobileApp extends ConsumerWidget {
 }
 
 class _TabShell extends ConsumerWidget {
-  const _TabShell({required this.child});
+  const _TabShell({required this.navigationShell});
 
-  final Widget child;
+  final StatefulNavigationShell navigationShell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -205,24 +211,28 @@ class _TabShell extends ConsumerWidget {
     ];
 
     return Scaffold(
-      body: SafeArea(child: child),
+      body: navigationShell,
       bottomNavigationBar: NutriBottomNav(
         items: tabs,
         currentPath: location,
         onSelected: (item) {
           final target = item.label == 'Plan' ? _planTarget(ref) : item.path;
-          if (target == '/') {
-            context.go(target);
-            return;
-          }
+          final branchIndex = tabs.indexOf(item);
           final auth = ref.read(authControllerProvider);
-          if (!auth.isAuthenticated) {
+          if (target != '/' && !auth.isAuthenticated) {
             ref
                 .read(authControllerProvider.notifier)
                 .promptAuth(
                   target: target,
                   contextLabel: _authContextForTarget(target),
                 );
+            return;
+          }
+          if (target == item.path) {
+            navigationShell.goBranch(
+              branchIndex,
+              initialLocation: branchIndex == navigationShell.currentIndex,
+            );
             return;
           }
           context.go(target);
@@ -257,66 +267,6 @@ String _authContextForTarget(String target) {
     return 'Sign in to manage pet profiles and account settings.';
   }
   return 'Sign in to continue.';
-}
-
-class _HomePage extends ConsumerWidget {
-  const _HomePage();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final environment = ref.watch(mobileEnvironmentProvider);
-    final theme = Theme.of(context);
-
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text('NutriPaw', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Text(
-          'Flutter Android scaffold is connected to the shared API, core, and design-system packages.',
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 20),
-        NutriPawCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('API base', style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              SelectableText(environment.apiBaseUrl),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        NutriPawCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('AG-UI handoff', style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              SelectableText(environment.detailedPlanningUri.toString()),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        NutriPawCard(
-          child: Row(
-            children: [
-              Icon(Icons.widgets_rounded, color: theme.colorScheme.primary),
-              const SizedBox(width: 12),
-              const Expanded(child: Text('Design system primitives')),
-              NutriButton(
-                variant: NutriButtonVariant.outline,
-                size: NutriButtonSize.small,
-                onPressed: () => context.go('/design-system'),
-                child: const Text('Open'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _PlaceholderPage extends StatelessWidget {
