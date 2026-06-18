@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines Flutter analyze/test/APK verification gates."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Verification source for token, component, overlay, and mobile-density parity."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Verification source for page consumers and state/interaction coverage."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "Check drawer/toast/field wrapper behavior against prior COSS conventions."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Checks shared components delegate overlays, fields, menus, pickers, and toasts through project-owned primitives."}

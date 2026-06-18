@@ -22,6 +22,30 @@ For Android or CI changes, also run:
 flutter build apk --debug
 ```
 
+## Testing Boundaries
+
+- New design-system component -> widget test for rendering and primary
+  interaction/state.
+- New ViewModel business branch -> unit test loading/success/error and command
+  transitions.
+- New route/auth behavior -> app widget test.
+- New business page -> cover loading skeleton, empty state, error state, and
+  normal data.
+- Integration tests are deferred until shell/auth, tab routing, and core flows
+  stabilize; use them for end-to-end login, tab switching, weight record, and
+  plan creation flows.
+
+## Preview Workflow
+
+- `/design-system` remains the runtime gallery and fallback component review
+  surface.
+- Upgrade Flutter and enable Widget Previewer in a dedicated pre-main-tabs
+  task.
+- After that upgrade, pure reusable widgets should add `@Preview` targets with
+  a project-owned preview wrapper. Previews do not replace widget tests.
+- Do not put native plugin, WebView, secure storage, or live-network dependent
+  widgets directly into Widget Previewer targets.
+
 ## Generated Code
 
 - Commit generated Dart files when source DTOs or retrofit clients change.

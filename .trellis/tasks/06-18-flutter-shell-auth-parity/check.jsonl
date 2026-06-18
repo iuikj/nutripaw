@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines Flutter analyze/test/debug APK verification gates."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Checks route guard, bottom nav, and auth preview parity."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Checks bottom nav, auth drawer, toast/dialog, and safe-area visual parity."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-13-auth-drawer-entry-flow/prd.md", "reason": "Checks auth drawer flow and Android back behavior against prior contract."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Checks shell/auth code uses shared shell and design-system primitives instead of raw one-offs."}

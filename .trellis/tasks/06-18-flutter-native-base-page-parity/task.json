@@ -1,0 +1,33 @@
+{
+  "id": "flutter-native-base-page-parity",
+  "name": "flutter-native-base-page-parity",
+  "title": "Flutter native base page parity",
+  "description": "Implement native Flutter parity for the non-AG-UI base pages by reproducing existing web page structure, positions, interaction logic, sheets/drawers/toasts/collapsibles, state flows, and visual design from the page inventory.",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": "mobile-app",
+  "priority": "P1",
+  "creator": "lyz",
+  "assignee": "lyz",
+  "createdAt": "2026-06-18",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "codex/flutter-scaffold",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "06-18-flutter-shared-page-components-parity",
+    "06-18-flutter-shell-auth-parity",
+    "06-18-flutter-main-tab-pages-parity",
+    "06-18-flutter-secondary-flow-pages-parity",
+    "06-18-flutter-legacy-planning-flow-parity",
+    "06-18-flutter-toolchain-widget-previewer"
+  ],
+  "parent": "06-17-flutter-android-client",
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

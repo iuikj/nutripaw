@@ -1,0 +1,7 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines feature page/provider and shared package ownership for main tab pages."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Defines API/env/storage constraints used by main tab pages."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Main pages should consume shared page components instead of page-local copies."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Main tab pages cross repositories, controllers, optimistic updates, and UI state."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Primary source for Home, Calendar, Recipes, Create Plan, Plan Summary, and Profile route contracts."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Source for shared components, tokens, overlays, skeletons, and Flutter design rules."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/research/flutter-package-candidates.md", "reason": "Package references for calendar, charts, images, notifications, and WebView handoff."}

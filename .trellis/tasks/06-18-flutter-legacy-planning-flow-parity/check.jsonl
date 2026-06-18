@@ -1,0 +1,3 @@
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines Flutter analyze/test/debug APK verification gates."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Verification should trace generation data across API, controller, storage, notification, and summary layers."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Check /planning parity against existing web route behavior and native dependencies."}

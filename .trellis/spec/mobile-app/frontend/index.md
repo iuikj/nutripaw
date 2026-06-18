@@ -5,8 +5,8 @@ This layer covers the Flutter Android app in `apps/mobile` plus the shared Dart 
 ## Package Facts
 
 - Package path: `apps/mobile`
-- Runtime: Flutter 3.32, Dart 3.8, Android only for the first release
-- State/routing: Riverpod, MVVM-style feature boundaries, `go_router` with a bottom-tab `ShellRoute`
+- Runtime: Flutter 3.32, Dart 3.8, Android only for the first release; upgrade for Widget Previewer is tracked as a separate pre-main-tabs task
+- State/routing: Riverpod `ViewModel` naming, feature-first MVVM boundaries, `go_router`, and `StatefulShellRoute.indexedStack` for bottom tabs before main tab page parity
 - Shared packages: `packages/mobile_api`, `packages/mobile_core`, `packages/mobile_design_system`
 - API contract: FastAPI backend at `services/api`, REST base `/api/v1`, AG-UI host root `/langgraph`
 
@@ -22,6 +22,8 @@ This layer covers the Flutter Android app in `apps/mobile` plus the shared Dart 
 | Guide | Use When |
 | --- | --- |
 | [Directory Structure](./directory-structure.md) | Adding app features, shared packages, generated code, or Android files |
+| [Architecture Guidelines](./architecture-guidelines.md) | Adding feature pages, ViewModels, repositories, state, route guards, page states, formatting, image, or preview/tooling conventions |
+| [Design-System Primitives](./design-system-primitives.md) | Adding Flutter-native pages, shared UI wrappers, overlays, fields, menus, pickers, or loading states |
 | [Configuration](./configuration.md) | Adding env/dart-define values, token storage, local HTTP, or WebView host values |
 | [Quality Guidelines](./quality-guidelines.md) | Before verification, CI changes, or commits |
 

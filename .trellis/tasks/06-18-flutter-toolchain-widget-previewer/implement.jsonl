@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/mobile-app/frontend/index.md", "reason": "Defines current Flutter runtime version and package boundaries that must be updated after the toolchain upgrade."}
+{"file": ".trellis/spec/mobile-app/frontend/architecture-guidelines.md", "reason": "Defines Widget Previewer strategy, preview constraints, and design-system preview ownership."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Defines design-system wrapper-first component rules for preview targets."}
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines validation commands required after Flutter/toolchain changes."}

@@ -1,0 +1,6 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines app/page/provider and shared package ownership boundaries."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Covers local/release API and AG-UI host values plus token storage constraints."}
+{"file": ".trellis/spec/api/backend/api-contracts.md", "reason": "Backend REST envelope and endpoint contract reference for generation repositories."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Legacy planning flow spans page state, API streaming, storage, notifications, and summary handoff."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Primary source for /planning state/API/native dependency inventory."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Design-system source for progress UI, dialogs, toasts, and page chrome."}

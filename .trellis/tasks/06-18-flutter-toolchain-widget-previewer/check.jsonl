@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/mobile-app/frontend/index.md", "reason": "Checks runtime version and package boundary updates."}
+{"file": ".trellis/spec/mobile-app/frontend/architecture-guidelines.md", "reason": "Checks Widget Previewer and preview wrapper conventions."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Checks preview targets stay on project-owned UI wrappers."}
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Checks required analyze/test/APK validation after toolchain changes."}

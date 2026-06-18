@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines Flutter analyze/test/APK verification gates."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Checks primitives against web token and behavior inventory."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Checks that primitives cover actual page consumers."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "Checks COSS-era overlay, field, toast, and drawer behavior conventions."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-14-optimize-auth-drawer-perf/prd.md", "reason": "Checks drawer animation and keepMounted/reset behavior where relevant."}

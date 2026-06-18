@@ -1,0 +1,9 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines package ownership for mobile_design_system primitives."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Covers Android/storage/config constraints relevant to overlays, WebView handoff, and local behavior."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Primitive wrappers should prevent duplicated sheet/toast/dialog/field behavior."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Primary source for UI primitive inventory, token mapping, and Flutter design rules."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Maps primitive consumers across pages and flows."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "COSS-era rules for drawer, field, auth drawer, keepMounted, and animation behavior."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-13-frontend-coss-component-migration-optimization/prd.md", "reason": "Prior COSS migration acceptance and implementation lessons for drawers, toasts, OTP, dialogs, and date pickers."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-13-frontend-coss-component-migration-optimization/research/coss-rules-particles.md", "reason": "COSS rules and particle pattern mapping for primitive behavior."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-14-optimize-auth-drawer-perf/prd.md", "reason": "Drawer performance lessons: keepMounted/reset signal and transform-only animation."}

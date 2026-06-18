@@ -1,0 +1,8 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines ownership boundaries for apps/mobile and packages/mobile_design_system."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Covers Android app configuration, env values, and storage boundaries used by shared components."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Shared components are the reuse boundary for repeated page structures."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Primary source for component inventory, design tokens, shared widgets, and Flutter design rules."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Maps page consumers and shared component dependencies."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "Captures COSS-era interaction and layout lessons that should inform Flutter component wrappers."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-13-frontend-coss-component-migration-optimization/research/coss-rules-particles.md", "reason": "Research reference for drawer, toast, dialog, field, menu, and sheet behavior patterns."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Defines the primitive wrapper contracts shared page components must reuse."}

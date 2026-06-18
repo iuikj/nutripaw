@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/mobile-app/frontend/quality-guidelines.md", "reason": "Defines Flutter analyze/test/debug APK verification gates."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Checks draft/upload/API/navigation flow consistency."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Checks secondary route behavior parity."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Checks component, picker, sheet, and visual parity."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "Checks form-heavy drawer and field-wrapper behavior conventions."}

@@ -1,0 +1,8 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines ownership for full-screen secondary routes and shared packages."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Defines storage, API config, and local Android constraints used by secondary flows."}
+{"file": ".trellis/spec/guides/code-reuse-thinking-guide.md", "reason": "Secondary flows share forms, pickers, sheets, and skeletons."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Secondary flows cross draft storage, uploads, APIs, controllers, and navigation."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Primary source for onboarding, edit, weight, dashboard, and plan detail route contracts."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Source for forms, pickers, sheets, plan detail, skeletons, and visual tokens."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/research/flutter-package-candidates.md", "reason": "Package references for image picker, charts, calendar, and notifications."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "COSS field/drawer conventions for form-heavy secondary flows."}

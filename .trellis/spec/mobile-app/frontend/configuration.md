@@ -26,4 +26,9 @@ Current values:
 
 - Access and refresh tokens belong in `flutter_secure_storage`.
 - Non-sensitive preferences can use `shared_preferences`.
-- Structured offline database/cache is deferred until an explicit task approves it.
+- Plan/AG-UI handoff drafts may be stored locally only with explicit version,
+  timestamp, and cleanup behavior.
+- Repository-level memory cache is acceptable for first-release page parity when
+  it stays behind repository APIs.
+- Structured offline database/cache and offline editing are deferred until an
+  explicit task approves them.

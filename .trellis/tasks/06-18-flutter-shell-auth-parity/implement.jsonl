@@ -1,0 +1,9 @@
+{"file": ".trellis/spec/mobile-app/frontend/directory-structure.md", "reason": "Defines app shell, routing, feature page, and design-system ownership."}
+{"file": ".trellis/spec/mobile-app/frontend/configuration.md", "reason": "Auth/token storage and runtime config constraints."}
+{"file": ".trellis/spec/guides/cross-layer-thinking-guide.md", "reason": "Auth flow crosses routing, API, secure storage, state, and UI overlays."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md", "reason": "Source for route shell, guards, providers, and bottom nav behavior."}
+{"file": ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md", "reason": "Source for shell/header/bottom nav/auth drawer tokens and primitives."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-13-auth-drawer-entry-flow/prd.md", "reason": "Prior auth drawer interaction contract, preview routes, and Android back behavior."}
+{"file": "E:/Graduate/.trellis/tasks/archive/2026-05/05-14-optimize-auth-drawer-perf/prd.md", "reason": "Drawer performance and keepMounted/reset-signal guidance for auth surfaces."}
+{"file": "E:/Graduate/.trellis/spec/frontend/frontend/component-guidelines.md", "reason": "COSS auth drawer and field wrapper conventions."}
+{"file": ".trellis/spec/mobile-app/frontend/design-system-primitives.md", "reason": "Defines shell, bottom-nav, toast, drawer, and field wrapper contracts used by auth parity."}
