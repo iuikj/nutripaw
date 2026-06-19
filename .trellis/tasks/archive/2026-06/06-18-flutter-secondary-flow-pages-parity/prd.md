@@ -37,13 +37,13 @@ Replicate the protected secondary Flutter flows that sit outside the main bottom
 
 ## Acceptance Criteria
 
-- [ ] Onboarding step flow preserves draft data across steps and returns to the original referrer after completion.
-- [ ] Profile edit preserves avatar selection/upload behavior and partial-save error messaging.
-- [ ] Pet edit preserves delete confirmation, avatar upload, and validation/error states.
-- [ ] Weight trend preserves chart/list states, record sheet, latest/history logic, and delete confirmation.
-- [ ] Daily dashboard preserves selected-date logic, meal completion, weight recording, and navigation back target.
-- [ ] Plan detail sheets preserve ingredient icons, macro/micro nutrition presentation, and close behavior.
-- [ ] No protected route is left as scaffold placeholder copy or a generic Material page.
+- [x] Onboarding step flow preserves draft data across steps and returns to the original referrer after completion.
+- [x] Profile edit preserves avatar selection/upload behavior and partial-save error messaging.
+- [x] Pet edit preserves delete confirmation, avatar upload, and validation/error states.
+- [x] Weight trend preserves chart/list states, record sheet, latest/history logic, and delete confirmation.
+- [x] Daily dashboard preserves selected-date logic, meal completion, weight recording, and navigation back target.
+- [x] Plan detail sheets preserve ingredient icons, macro/micro nutrition presentation, and close behavior.
+- [x] No protected route is left as scaffold placeholder copy or a generic Material page.
 
 ## References
 

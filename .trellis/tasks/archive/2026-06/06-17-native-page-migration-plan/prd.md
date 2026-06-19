@@ -34,10 +34,10 @@ Plan the sequence for migrating NutriPaw pages to native Flutter after the scaff
 
 ## Acceptance Criteria
 
-- [ ] A page migration order exists.
-- [ ] Each first-wave page has clear API/state/design dependencies.
-- [ ] Visual and interaction parity criteria are defined.
-- [ ] WebView versus native boundaries are documented.
+- [x] A page migration order exists.
+- [x] Each first-wave page has clear API/state/design dependencies.
+- [x] Visual and interaction parity criteria are defined.
+- [x] WebView versus native boundaries are documented.
 
 ## Out of Scope
 
