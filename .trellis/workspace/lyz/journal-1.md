@@ -600,3 +600,37 @@ Implemented the native Flutter legacy /planning generation flow with SSE/resume/
 ### Next Steps
 
 - None - task complete
+
+
+## Session 13: Flutter secondary flow parity
+
+**Date**: 2026-06-19
+**Task**: Flutter secondary flow parity
+**Package**: mobile-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented protected secondary Flutter routes, completed native page migration planning, verified mobile checks, and archived both target tasks.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `bea4b5d` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
