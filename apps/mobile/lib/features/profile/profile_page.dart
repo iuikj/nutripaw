@@ -62,12 +62,15 @@ class _ProfileContent extends ConsumerWidget {
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.add_rounded,
-              onPressed: () => NutriToast.show(
-                context,
-                'Onboarding route is preserved for the secondary flow task.',
-                variant: NutriToastVariant.info,
-                id: 'profile-onboarding',
-              ),
+              onPressed: () {
+                NutriToast.show(
+                  context,
+                  'Opening pet onboarding.',
+                  variant: NutriToastVariant.info,
+                  id: 'profile-onboarding',
+                );
+                context.go('/onboarding/step1?from=/profile');
+              },
               child: const Text('Add'),
             ),
           ),
@@ -79,12 +82,7 @@ class _ProfileContent extends ConsumerWidget {
               message: 'Add your first pet to unlock plans and reminders.',
               action: NutriButton(
                 icon: Icons.add_rounded,
-                onPressed: () => NutriToast.show(
-                  context,
-                  'Pet onboarding lands in the secondary flow parity task.',
-                  variant: NutriToastVariant.info,
-                  id: 'empty-pets',
-                ),
+                onPressed: () => context.go('/onboarding/step1?from=/profile'),
                 child: const Text('Add pet'),
               ),
             )
@@ -99,18 +97,16 @@ class _ProfileContent extends ConsumerWidget {
                       ? Icons.pets_rounded
                       : Icons.cruelty_free_rounded,
                 ),
-                onTap: () => NutriToast.show(
-                  context,
-                  'Pet edit route is tracked by secondary flow parity.',
-                  variant: NutriToastVariant.info,
-                  id: 'pet-edit',
-                ),
-                onEdit: () => NutriToast.show(
-                  context,
-                  'Pet edit route is tracked by secondary flow parity.',
-                  variant: NutriToastVariant.info,
-                  id: 'pet-edit',
-                ),
+                onTap: () {
+                  NutriToast.show(
+                    context,
+                    'Opening ${pet.name}.',
+                    variant: NutriToastVariant.info,
+                    id: 'pet-open',
+                  );
+                  context.go('/pet/${pet.id}/weight');
+                },
+                onEdit: () => context.go('/pet/edit/${pet.id}'),
                 onDelete: () => _deletePet(context, ref, pet),
               ),
               const SizedBox(height: NutriPawSpacing.sm),
@@ -204,20 +200,23 @@ class _SettingsCard extends ConsumerWidget {
     return NutriPawCard(
       child: Column(
         children: [
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Dark mode'),
-            subtitle: const Text('Preference state is preserved in Flutter.'),
-            value: state.darkMode,
-            onChanged: (value) {
-              ref.read(profileViewModelProvider.notifier).toggleTheme(value);
-              NutriToast.show(
-                context,
-                value ? 'Dark mode selected.' : 'Light mode selected.',
-                variant: NutriToastVariant.info,
-                id: 'theme-toggle',
-              );
-            },
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Dark mode'),
+              subtitle: const Text('Preference state is preserved in Flutter.'),
+              value: state.darkMode,
+              onChanged: (value) {
+                ref.read(profileViewModelProvider.notifier).toggleTheme(value);
+                NutriToast.show(
+                  context,
+                  value ? 'Dark mode selected.' : 'Light mode selected.',
+                  variant: NutriToastVariant.info,
+                  id: 'theme-toggle',
+                );
+              },
+            ),
           ),
           const NutriSeparator(),
           NutriListRow(
@@ -225,12 +224,7 @@ class _SettingsCard extends ConsumerWidget {
             subtitle: 'Name, phone, and avatar route is preserved.',
             leading: const Icon(Icons.edit_rounded),
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => NutriToast.show(
-              context,
-              'Profile edit lands in the secondary flow parity task.',
-              variant: NutriToastVariant.info,
-              id: 'profile-edit',
-            ),
+            onTap: () => context.go('/profile/edit'),
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           NutriListRow(

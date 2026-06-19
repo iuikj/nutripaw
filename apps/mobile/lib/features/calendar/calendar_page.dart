@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_api/mobile_api.dart';
 import 'package:mobile_design_system/mobile_design_system.dart';
 
@@ -274,11 +275,22 @@ class _TodoPanel extends ConsumerWidget {
         SectionHeader(
           title: 'Todos',
           subtitle: formatDisplayDate(state.selectedDate),
-          trailing: NutriButton(
-            size: NutriButtonSize.small,
-            icon: Icons.add_rounded,
-            onPressed: () => _openTodoSheet(context, ref),
-            child: const Text('Add'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NutriIconButton(
+                icon: Icons.dashboard_rounded,
+                tooltip: 'Daily dashboard',
+                onPressed: () => context.go('/dashboard/daily'),
+              ),
+              const SizedBox(width: NutriPawSpacing.xs),
+              NutriButton(
+                size: NutriButtonSize.small,
+                icon: Icons.add_rounded,
+                onPressed: () => _openTodoSheet(context, ref),
+                child: const Text('Add'),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: NutriPawSpacing.sm),

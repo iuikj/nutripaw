@@ -175,10 +175,133 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Leave').last);
     await tester.pump(const Duration(milliseconds: 600));
   });
+
+  testWidgets('secondary fullscreen routes render protected flow pages', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/profile/edit');
+    await tester.pumpAndSettle();
+    expect(find.text('Edit profile'), findsWidgets);
+    expect(find.text('Save profile'), findsOneWidget);
+
+    _goTo(tester, '/pet/edit/momo');
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Momo'), findsOneWidget);
+    expect(find.text('Delete pet'), findsOneWidget);
+
+    _goTo(tester, '/pet/momo/weight');
+    await tester.pumpAndSettle();
+    expect(find.text('Weight trend'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
+
+    _goTo(tester, '/dashboard/daily');
+    await tester.pumpAndSettle();
+    expect(find.text('Daily dashboard'), findsOneWidget);
+    expect(find.text('Meals'), findsWidgets);
+  });
+
+  testWidgets('onboarding preserves draft data across steps', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/onboarding/step1?from=/profile');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Baozi');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(TextButton, 'Next').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pet details'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Next').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Health notes'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Finish onboarding').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Pet profile created.'), findsOneWidget);
+  });
+
+  testWidgets('pet edit delete and weight record use native overlays', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/pet/edit/momo');
+    await tester.pumpAndSettle();
+    final deletePetButton = find.widgetWithText(TextButton, 'Delete pet').last;
+    await tester.ensureVisible(deletePetButton);
+    await tester.tap(deletePetButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Momo?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel').last);
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/pet/momo/weight');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Record').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Record weight'), findsWidgets);
+    expect(find.text('Save weight'), findsOneWidget);
+  });
+
+  testWidgets('daily dashboard toggles meal completion and opens plan sheet', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/dashboard/daily');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+    expect(find.text('Meal reopened.'), findsOneWidget);
+
+    await tester.tap(find.text('Chicken pumpkin breakfast').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Ingredients'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
+  });
 }
 
 void _goTo(WidgetTester tester, String path) {
-  GoRouter.of(tester.element(find.text('Today nutrition and care'))).go(path);
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(NutriPawMobileApp)),
+  );
+  container.read(routerProvider).go(path);
 }
 
 ProviderScope _testApp({

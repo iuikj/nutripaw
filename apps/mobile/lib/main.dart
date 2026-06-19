@@ -21,6 +21,7 @@ import 'features/plan_generation/plan_generation_page.dart';
 import 'features/plan_summary/plan_summary_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/recipes/recipes_page.dart';
+import 'features/secondary_flows/secondary_flow_pages.dart';
 import 'shared/nutri_shell.dart';
 
 Future<void> main() async {
@@ -140,6 +141,71 @@ final routerProvider = Provider<GoRouter>((ref) {
           contextLabel: 'Sign in to run detailed AG-UI planning.',
           target: '/planning/detailed',
           child: AguiWebViewPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding/step1',
+        builder: (context, state) => ProtectedRoute(
+          title: 'Pet onboarding',
+          contextLabel: 'Sign in to add a pet profile.',
+          target: state.uri.toString(),
+          child: OnboardingStep1Page(
+            referrer: state.uri.queryParameters['from'],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding/step2',
+        builder: (context, state) => ProtectedRoute(
+          title: 'Pet onboarding',
+          contextLabel: 'Sign in to continue pet onboarding.',
+          target: state.uri.toString(),
+          child: const OnboardingStep2Page(),
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding/step3',
+        builder: (context, state) => ProtectedRoute(
+          title: 'Pet onboarding',
+          contextLabel: 'Sign in to finish pet onboarding.',
+          target: state.uri.toString(),
+          child: const OnboardingStep3Page(),
+        ),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        builder: (context, state) => const ProtectedRoute(
+          title: 'Edit profile',
+          contextLabel: 'Sign in to edit your profile.',
+          target: '/profile/edit',
+          child: ProfileEditPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/pet/edit/:id',
+        builder: (context, state) => ProtectedRoute(
+          title: 'Edit pet',
+          contextLabel: 'Sign in to edit pet details.',
+          target: state.uri.toString(),
+          child: PetEditPage(petId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/pet/:id/weight',
+        builder: (context, state) => ProtectedRoute(
+          title: 'Weight trend',
+          contextLabel: 'Sign in to view weight trends.',
+          target: state.uri.toString(),
+          child: WeightTrendPage(petId: state.pathParameters['id'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/dashboard/daily',
+        builder: (context, state) => const ProtectedRoute(
+          title: 'Daily dashboard',
+          contextLabel: 'Sign in to view the daily dashboard.',
+          target: '/dashboard/daily',
+          child: DailyDashboardPage(),
         ),
       ),
     ],
