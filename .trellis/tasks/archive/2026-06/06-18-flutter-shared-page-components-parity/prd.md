@@ -1,5 +1,9 @@
 # Flutter shared page component parity
 
+## Post-Audit Note
+
+2026-06-19 follow-up audit found that the shared component catalog is useful, but component presence does not prove page-level Web parity. Some domain surfaces are still simplified compared with Web, especially sheet-heavy forms and plan detail surfaces. Use `.trellis/tasks/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md` before treating these components as complete for implementation work.
+
 ## Goal
 
 Replicate the shared product-level components that NutriPaw pages are built from before assembling full pages in Flutter. This prevents each page task from hand-rolling slightly different versions of headers, cards, sheets, skeletons, selectors, and plan/detail surfaces.

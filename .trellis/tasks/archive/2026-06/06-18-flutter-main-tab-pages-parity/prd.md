@@ -1,5 +1,9 @@
 # Flutter main tab pages parity
 
+## Post-Audit Note
+
+2026-06-19 follow-up audit found that the checked acceptance criteria below are too broad to be used as proof of faithful Web parity. The Flutter routes and shared primitives exist, but several pages still diverge from the Web UI structure, Chinese copy, sheet/form behavior, and visual hierarchy. Use `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md`, `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.json`, and `.trellis/tasks/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md` as the current parity source of truth.
+
 ## Goal
 
 Replicate the primary NutriPaw tab pages in native Flutter with matching layout, interaction logic, state flows, overlays, and visual design.

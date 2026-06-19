@@ -1,5 +1,9 @@
 # Flutter secondary flow pages parity
 
+## Post-Audit Note
+
+2026-06-19 follow-up audit found that these routes exist, but the current Flutter secondary-flow implementation still starts from demo/local state and should not be treated as full Web parity until API-backed behavior, Chinese copy, visual structure, and sheet/form details are checked against `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md` and `.trellis/tasks/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md`.
+
 ## Goal
 
 Replicate the protected secondary Flutter flows that sit outside the main bottom tab shell.
