@@ -666,3 +666,37 @@ Archived the Flutter parity audit and component research task. The audit now ser
 ### Next Steps
 
 - None - task complete
+
+
+## Session 15: Flutter sheet drawer parity rework
+
+**Date**: 2026-06-19
+**Task**: Flutter sheet drawer parity rework
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented shared Flutter sheet/drawer parity foundation: draggable long sheets, auth drawer shared contract, weight/todo/ingredient sheet upgrades, tests, and spec note.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ba39e99` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

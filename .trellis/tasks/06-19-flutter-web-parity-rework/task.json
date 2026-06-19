@@ -1,0 +1,33 @@
+{
+  "id": "flutter-web-parity-rework",
+  "name": "flutter-web-parity-rework",
+  "title": "Flutter Web parity rework",
+  "description": "",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": "mobile-app",
+  "priority": "P1",
+  "creator": "lyz",
+  "assignee": "lyz",
+  "createdAt": "2026-06-19",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "codex/flutter-scaffold",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "06-19-flutter-sheet-drawer-parity-rework",
+    "06-19-flutter-calendar-parity-rework",
+    "06-19-flutter-recipes-ingredient-parity-rework",
+    "06-19-flutter-home-parity-rework",
+    "06-19-flutter-plan-summary-detail-parity-rework",
+    "06-19-flutter-secondary-flows-api-parity-rework"
+  ],
+  "parent": "06-17-flutter-android-client",
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}
