@@ -1,0 +1,4 @@
+{"file":".trellis/spec/mobile-app/frontend/design-system-primitives.md","reason":"Check shared sheet and wrapper behavior against project contracts."}
+{"file":".trellis/spec/mobile-app/frontend/quality-guidelines.md","reason":"Check required analyze/test commands and Android build guidance."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md","reason":"Verify implemented sheet/drawer behavior against Web user-facing audit."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md","reason":"Verify the named Flutter parity gaps have been reduced without claiming sibling-task scope."}

@@ -14,6 +14,9 @@ Future<T?> showNutriSheet<T>({
   bool scrollable = true,
   bool showDragHandle = true,
   double maxHeightFactor = 0.92,
+  bool draggable = false,
+  double minChildSize = 0.48,
+  double initialChildSize = 0.9,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -32,6 +35,9 @@ Future<T?> showNutriSheet<T>({
         scrollable: scrollable,
         showDragHandle: showDragHandle,
         maxHeightFactor: maxHeightFactor,
+        draggable: draggable,
+        minChildSize: minChildSize,
+        initialChildSize: initialChildSize,
         child: builder(sheetContext),
       );
     },
@@ -48,6 +54,9 @@ class NutriSheet extends StatelessWidget {
     this.scrollable = true,
     this.showDragHandle = true,
     this.maxHeightFactor = 0.92,
+    this.draggable = false,
+    this.minChildSize = 0.48,
+    this.initialChildSize = 0.9,
     super.key,
   });
 
@@ -59,13 +68,20 @@ class NutriSheet extends StatelessWidget {
   final bool scrollable;
   final bool showDragHandle;
   final double maxHeightFactor;
+  final bool draggable;
+  final double minChildSize;
+  final double initialChildSize;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final media = MediaQuery.of(context);
     final maxHeight = media.size.height * maxHeightFactor;
     final bottomInset = media.viewInsets.bottom;
+    final maxChildSize = maxHeightFactor.clamp(0.2, 1.0).toDouble();
+    final minSize = minChildSize.clamp(0.2, maxChildSize).toDouble();
+    final initialSize = initialChildSize
+        .clamp(minSize, maxChildSize)
+        .toDouble();
 
     return PopScope(
       canPop: !busy,
@@ -73,63 +89,104 @@ class NutriSheet extends StatelessWidget {
         duration: NutriPawMotion.sheet,
         curve: Curves.easeOutCubic,
         padding: EdgeInsets.only(bottom: bottomInset),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(NutriPawRadius.xl),
-                ),
-                border: Border.all(
-                  color: NutriPawColors.borderFor(theme.brightness),
-                ),
-                boxShadow: NutriPawShadows.medium(context),
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(NutriPawRadius.xl),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (showDragHandle) const _SheetHandle(),
-                      if (title != null || subtitle != null)
-                        _SheetHeader(title: title, subtitle: subtitle),
-                      Flexible(
-                        child: scrollable
-                            ? SingleChildScrollView(
-                                keyboardDismissBehavior:
-                                    ScrollViewKeyboardDismissBehavior.onDrag,
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  8,
-                                  20,
-                                  20,
-                                ),
-                                child: child,
-                              )
-                            : Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  8,
-                                  20,
-                                  20,
-                                ),
-                                child: child,
-                              ),
-                      ),
-                      if (actions.isNotEmpty) _SheetFooter(actions: actions),
-                    ],
+        child: draggable
+            ? DraggableScrollableSheet(
+                expand: false,
+                minChildSize: minSize,
+                initialChildSize: initialSize,
+                maxChildSize: maxChildSize,
+                builder: (context, scrollController) {
+                  return _SheetFrame(
+                    title: title,
+                    subtitle: subtitle,
+                    actions: actions,
+                    scrollable: scrollable,
+                    showDragHandle: showDragHandle,
+                    scrollController: scrollController,
+                    child: child,
+                  );
+                },
+              )
+            : Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight),
+                  child: _SheetFrame(
+                    title: title,
+                    subtitle: subtitle,
+                    actions: actions,
+                    scrollable: scrollable,
+                    showDragHandle: showDragHandle,
+                    child: child,
                   ),
                 ),
               ),
-            ),
+      ),
+    );
+  }
+}
+
+class _SheetFrame extends StatelessWidget {
+  const _SheetFrame({
+    required this.child,
+    required this.actions,
+    required this.scrollable,
+    required this.showDragHandle,
+    this.title,
+    this.subtitle,
+    this.scrollController,
+  });
+
+  final Widget child;
+  final String? title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final bool scrollable;
+  final bool showDragHandle;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(NutriPawRadius.xl),
+        ),
+        border: Border.all(color: NutriPawColors.borderFor(theme.brightness)),
+        boxShadow: NutriPawShadows.medium(context),
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(NutriPawRadius.xl),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showDragHandle) const _SheetHandle(),
+              if (title != null || subtitle != null)
+                _SheetHeader(title: title, subtitle: subtitle),
+              Flexible(
+                child: scrollable
+                    ? SingleChildScrollView(
+                        controller: scrollController,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                        child: child,
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                        child: child,
+                      ),
+              ),
+              if (actions.isNotEmpty) _SheetFooter(actions: actions),
+            ],
           ),
         ),
       ),

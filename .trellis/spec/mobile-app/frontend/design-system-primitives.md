@@ -68,6 +68,9 @@ Core widgets exported by `mobile_design_system.dart`:
 - Sheet submit is busy -> back/drag/barrier close must not dismiss the sheet.
 - Field has `errorText` -> label remains stable and support text renders below
   the input without changing width.
+- `ListTile` / `SwitchListTile` inside a decorated sheet, disclosure, or card ->
+  wrap the tile in its own transparent `Material` so ink and tile backgrounds
+  are not hidden by the surrounding `DecoratedBox`.
 - Repeated toast with the same id -> existing toast moves to top and increments
   a repeat count instead of stacking duplicates.
 - Markdown image content -> renders a safe placeholder unless a feature task
@@ -81,6 +84,8 @@ Core widgets exported by `mobile_design_system.dart`:
   `showNutriDatePicker`.
 - Base: Agent or plan text renders through `NutriMarkdown` with a route-level
   link handler supplied by the page.
+- Base: `SwitchListTile` in a `NutriSheet` body is wrapped with
+  `Material(color: Colors.transparent, child: SwitchListTile(...))`.
 - Bad: page calls `ScaffoldMessenger.of(context).showSnackBar` directly or
   creates a local bottom-sheet implementation with custom backdrop/insets.
 - Bad: page imports `package:flutter_markdown/flutter_markdown.dart` and styles

@@ -172,7 +172,21 @@ class _PetHeader extends ConsumerWidget {
   }
 
   Future<void> _recordWeight(BuildContext context, WidgetRef ref) async {
-    final record = await showNutriWeightRecordSheet(context: context);
+    final pet = state.selectedPet;
+    final record = await showNutriWeightRecordSheet(
+      context: context,
+      initialValue: state.latestWeight == null
+          ? null
+          : NutriWeightRecordData(
+              weightKg: state.latestWeight!.weight,
+              date:
+                  DateTime.tryParse(state.latestWeight!.recordedDate) ??
+                  DateTime.now(),
+              note: state.latestWeight!.notes,
+            ),
+      petName: pet?.name,
+      petSubtitle: pet?.breed ?? pet?.type,
+    );
     if (record == null) {
       return;
     }

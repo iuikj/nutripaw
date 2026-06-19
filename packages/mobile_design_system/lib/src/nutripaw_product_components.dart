@@ -389,17 +389,33 @@ class NutriWeightRecordData {
 Future<NutriWeightRecordData?> showNutriWeightRecordSheet({
   required BuildContext context,
   NutriWeightRecordData? initialValue,
+  String? petName,
+  String? petSubtitle,
 }) {
+  final formKey = GlobalKey<_NutriWeightRecordFormState>();
   return showNutriSheet<NutriWeightRecordData>(
     context: context,
-    title: 'Record weight',
-    subtitle: 'Drawer + field structure used by the weight flow.',
-    builder: (context) => _NutriWeightRecordForm(initialValue: initialValue),
+    title: '记录体重',
+    subtitle: petName == null
+        ? '为当前宠物记录体重变化'
+        : [
+            petName,
+            if (petSubtitle?.isNotEmpty == true) petSubtitle,
+          ].join(' · '),
+    actions: [
+      const NutriSheetCloseButton(label: '取消'),
+      NutriButton(
+        onPressed: () => formKey.currentState?._submit(),
+        child: const Text('保存'),
+      ),
+    ],
+    builder: (context) =>
+        _NutriWeightRecordForm(key: formKey, initialValue: initialValue),
   );
 }
 
 class _NutriWeightRecordForm extends StatefulWidget {
-  const _NutriWeightRecordForm({this.initialValue});
+  const _NutriWeightRecordForm({this.initialValue, super.key});
 
   final NutriWeightRecordData? initialValue;
 
@@ -415,6 +431,7 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
     text: widget.initialValue?.note ?? '',
   );
   late DateTime _date = widget.initialValue?.date ?? DateTime.now();
+  late double? _weightKg = widget.initialValue?.weightKg;
   String? _errorText;
 
   @override
@@ -431,7 +448,7 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
       children: [
         NutriTextField(
           controller: _weightController,
-          label: 'Weight',
+          label: '体重',
           hintText: '12.4',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           errorText: _errorText,
@@ -439,6 +456,19 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
             padding: EdgeInsets.all(14),
             child: Text('kg'),
           ),
+          onChanged: (value) {
+            _weightKg = double.tryParse(value.trim());
+            if (_errorText != null) {
+              setState(() => _errorText = null);
+            }
+          },
+        ),
+        const SizedBox(height: NutriPawSpacing.sm),
+        NutriButton(
+          variant: NutriButtonVariant.outline,
+          icon: Icons.monitor_weight_rounded,
+          onPressed: _pickWeight,
+          child: Text(_weightKg == null ? '用刻度选择体重' : _weightLabel),
         ),
         const SizedBox(height: NutriPawSpacing.md),
         NutriButton(
@@ -450,17 +480,25 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
         const SizedBox(height: NutriPawSpacing.md),
         NutriTextarea(
           controller: _noteController,
-          label: 'Note',
-          hintText: 'Appetite, energy, or other context',
-        ),
-        const SizedBox(height: NutriPawSpacing.lg),
-        NutriButton(
-          fullWidth: true,
-          onPressed: _submit,
-          child: const Text('Save weight'),
+          label: '备注',
+          hintText: '食欲、精神状态或其他观察',
         ),
       ],
     );
+  }
+
+  Future<void> _pickWeight() async {
+    final value = await showNutriWeightPicker(
+      context: context,
+      initialValue: _weightKg,
+    );
+    if (value != null && mounted) {
+      setState(() {
+        _weightKg = value;
+        _weightController.text = value.toStringAsFixed(1);
+        _errorText = null;
+      });
+    }
   }
 
   Future<void> _pickDate() async {
@@ -475,9 +513,9 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
   }
 
   void _submit() {
-    final weight = double.tryParse(_weightController.text.trim());
+    final weight = _weightKg ?? double.tryParse(_weightController.text.trim());
     if (weight == null || weight <= 0) {
-      setState(() => _errorText = 'Enter a valid weight');
+      setState(() => _errorText = '请输入有效体重');
       return;
     }
     Navigator.of(context).pop(
@@ -490,6 +528,8 @@ class _NutriWeightRecordFormState extends State<_NutriWeightRecordForm> {
       ),
     );
   }
+
+  String get _weightLabel => '${_weightKg!.toStringAsFixed(1)} kg';
 
   String get _dateLabel {
     return '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}';

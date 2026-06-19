@@ -207,6 +207,91 @@ void main() {
     expect(animatedPadding.padding, const EdgeInsets.only(bottom: 240));
   });
 
+  testWidgets('draggable sheet keeps sticky footer actions visible', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () {
+                    showNutriSheet<void>(
+                      context: context,
+                      title: 'Long sheet',
+                      draggable: true,
+                      actions: [
+                        const NutriSheetCloseButton(),
+                        NutriButton(
+                          onPressed: () {},
+                          child: const Text('Save'),
+                        ),
+                      ],
+                      builder: (_) => Column(
+                        children: [
+                          for (var index = 0; index < 24; index++)
+                            Text('Field $index'),
+                        ],
+                      ),
+                    );
+                  },
+                  child: const Text('Open long sheet'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open long sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    expect(find.text('Long sheet'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Save'), findsOneWidget);
+  });
+
+  testWidgets('weight record sheet validates missing weight in sticky footer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Center(
+                child: NutriButton(
+                  onPressed: () {
+                    showNutriWeightRecordSheet(
+                      context: context,
+                      petName: 'Momo',
+                      petSubtitle: 'Corgi',
+                    );
+                  },
+                  child: const Text('Open weight sheet'),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open weight sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Momo · Corgi'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, '保存'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请输入有效体重'), findsOneWidget);
+  });
+
   testWidgets('confirm dialog blocks pop while pending', (tester) async {
     final completer = Completer<bool>();
 

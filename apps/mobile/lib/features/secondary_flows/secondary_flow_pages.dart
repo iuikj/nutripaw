@@ -682,7 +682,7 @@ class WeightTrendPage extends ConsumerWidget {
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.add_rounded,
-              onPressed: () => _recordWeight(context, ref, pet.id),
+              onPressed: () => _recordWeight(context, ref, pet),
               child: const Text('Record'),
             ),
           ),
@@ -694,7 +694,7 @@ class WeightTrendPage extends ConsumerWidget {
               message: 'Record the first weight to start the chart.',
               action: NutriButton(
                 icon: Icons.add_rounded,
-                onPressed: () => _recordWeight(context, ref, pet.id),
+                onPressed: () => _recordWeight(context, ref, pet),
                 child: const Text('Record weight'),
               ),
             )
@@ -726,15 +726,23 @@ class WeightTrendPage extends ConsumerWidget {
   Future<void> _recordWeight(
     BuildContext context,
     WidgetRef ref,
-    String petId,
+    Pet pet,
   ) async {
-    final data = await showNutriWeightRecordSheet(context: context);
+    final data = await showNutriWeightRecordSheet(
+      context: context,
+      initialValue: NutriWeightRecordData(
+        weightKg: pet.weight,
+        date: DateTime.now(),
+      ),
+      petName: pet.name,
+      petSubtitle: pet.breed ?? pet.type,
+    );
     if (data == null) {
       return;
     }
     ref
         .read(secondaryFlowViewModelProvider.notifier)
-        .addWeightRecord(petId, data);
+        .addWeightRecord(pet.id, data);
     if (context.mounted) {
       NutriToast.show(
         context,
@@ -831,7 +839,7 @@ class DailyDashboardPage extends ConsumerWidget {
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.monitor_weight_rounded,
-              onPressed: () => _recordWeight(context, ref, pet.id),
+              onPressed: () => _recordWeight(context, ref, pet),
               child: const Text('Weight'),
             ),
           ),
@@ -900,13 +908,21 @@ class DailyDashboardPage extends ConsumerWidget {
   Future<void> _recordWeight(
     BuildContext context,
     WidgetRef ref,
-    String petId,
+    Pet pet,
   ) async {
-    final data = await showNutriWeightRecordSheet(context: context);
+    final data = await showNutriWeightRecordSheet(
+      context: context,
+      initialValue: NutriWeightRecordData(
+        weightKg: pet.weight,
+        date: DateTime.now(),
+      ),
+      petName: pet.name,
+      petSubtitle: pet.breed ?? pet.type,
+    );
     if (data != null) {
       ref
           .read(secondaryFlowViewModelProvider.notifier)
-          .addWeightRecord(petId, data);
+          .addWeightRecord(pet.id, data);
       if (context.mounted) {
         NutriToast.show(
           context,

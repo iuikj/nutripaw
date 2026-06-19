@@ -1,0 +1,6 @@
+{"file":".trellis/spec/mobile-app/frontend/index.md","reason":"Mobile frontend spec index and required guideline routing."}
+{"file":".trellis/spec/mobile-app/frontend/design-system-primitives.md","reason":"Defines NutriSheet, overlay, picker, and shared component wrapper contracts."}
+{"file":".trellis/spec/mobile-app/frontend/architecture-guidelines.md","reason":"Feature/page state, ViewModel, route, and widget boundary rules for app consumers."}
+{"file":".trellis/spec/mobile-app/frontend/quality-guidelines.md","reason":"Required Flutter checks and Windows serial execution caveat."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md","reason":"Source-of-truth Web drawer/sheet, auth, todo, weight, and ingredient behavior."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md","reason":"Current Flutter gaps for sheets, auth, weight, todo, and ingredient forms."}

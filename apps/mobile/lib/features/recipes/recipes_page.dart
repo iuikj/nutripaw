@@ -309,10 +309,21 @@ class _IngredientsTabState extends ConsumerState<_IngredientsTab> {
     BuildContext context, {
     Ingredient? ingredient,
   }) async {
+    final formKey = GlobalKey<_IngredientFormState>();
     final draft = await showNutriSheet<IngredientDraft>(
       context: context,
-      title: ingredient == null ? 'New ingredient' : 'Edit ingredient',
-      builder: (context) => _IngredientForm(initial: ingredient),
+      title: ingredient == null ? '新增食材' : '编辑食材',
+      subtitle: '维护分类、备注和营养数据状态',
+      draggable: true,
+      maxHeightFactor: 0.92,
+      actions: [
+        const NutriSheetCloseButton(label: '取消'),
+        NutriButton(
+          onPressed: () => formKey.currentState?._submit(),
+          child: const Text('保存'),
+        ),
+      ],
+      builder: (context) => _IngredientForm(key: formKey, initial: ingredient),
     );
     if (draft == null) {
       return;
@@ -332,7 +343,7 @@ class _IngredientsTabState extends ConsumerState<_IngredientsTab> {
 }
 
 class _IngredientForm extends StatefulWidget {
-  const _IngredientForm({this.initial});
+  const _IngredientForm({this.initial, super.key});
 
   final Ingredient? initial;
 
@@ -347,14 +358,21 @@ class _IngredientFormState extends State<_IngredientForm> {
   late final TextEditingController _category = TextEditingController(
     text: widget.initial?.category ?? '',
   );
+  late final TextEditingController _subCategory = TextEditingController(
+    text: widget.initial?.subCategory ?? '',
+  );
   late final TextEditingController _note = TextEditingController(
     text: widget.initial?.note ?? '',
   );
+  late bool _hasNutritionData = widget.initial?.hasNutritionData ?? false;
+  String? _nameError;
+  String? _categoryError;
 
   @override
   void dispose() {
     _name.dispose();
     _category.dispose();
+    _subCategory.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -366,45 +384,103 @@ class _IngredientFormState extends State<_IngredientForm> {
       children: [
         NutriTextField(
           controller: _name,
-          label: 'Name',
-          hintText: 'Chicken breast',
+          label: '名称',
+          hintText: '鸡胸肉',
           required: true,
+          errorText: _nameError,
+          onChanged: (_) {
+            if (_nameError != null) {
+              setState(() => _nameError = null);
+            }
+          },
         ),
         const SizedBox(height: NutriPawSpacing.md),
-        NutriTextField(
-          controller: _category,
-          label: 'Category',
-          hintText: 'Protein',
-          required: true,
+        NutriDisclosure(
+          title: '基础分类',
+          subtitle: '食材库筛选和后续配方分组会使用这些字段',
+          initiallyExpanded: true,
+          child: Column(
+            children: [
+              NutriTextField(
+                controller: _category,
+                label: '主分类',
+                hintText: '蛋白质',
+                required: true,
+                errorText: _categoryError,
+                onChanged: (_) {
+                  if (_categoryError != null) {
+                    setState(() => _categoryError = null);
+                  }
+                },
+              ),
+              const SizedBox(height: NutriPawSpacing.md),
+              NutriTextField(
+                controller: _subCategory,
+                label: '子分类',
+                hintText: '禽肉',
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: NutriPawSpacing.md),
-        NutriTextarea(
-          controller: _note,
-          label: 'Note',
-          hintText: 'Optional preparation or nutrition context',
+        NutriDisclosure(
+          title: '营养数据',
+          subtitle: '完整宏量/微量字段将在食材专项任务补齐',
+          initiallyExpanded: true,
+          child: Column(
+            children: [
+              Material(
+                color: Colors.transparent,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('已有营养数据'),
+                  subtitle: const Text('用于标记该食材是否可参与精确营养计算'),
+                  value: _hasNutritionData,
+                  onChanged: (value) =>
+                      setState(() => _hasNutritionData = value),
+                ),
+              ),
+              const SizedBox(height: NutriPawSpacing.sm),
+              NutriInlineAlert(
+                title: '后续字段预留',
+                message: '热量、蛋白质、脂肪、碳水、维生素和矿物质分组会在食材 parity 任务继续完善。',
+                variant: NutriBadgeVariant.neutral,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: NutriPawSpacing.lg),
-        NutriButton(
-          fullWidth: true,
-          icon: Icons.check_rounded,
-          onPressed: () {
-            final name = _name.text.trim();
-            final category = _category.text.trim();
-            if (name.isEmpty || category.isEmpty) {
-              return;
-            }
-            Navigator.of(context).pop(
-              IngredientDraft(
-                name: name,
-                category: category,
-                note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-                hasNutritionData: widget.initial?.hasNutritionData ?? false,
-              ),
-            );
-          },
-          child: const Text('Save ingredient'),
+        NutriDisclosure(
+          title: '备注',
+          subtitle: '记录处理方式、来源或安全提醒',
+          child: NutriTextarea(
+            controller: _note,
+            label: '备注',
+            hintText: '可选的处理方式或营养说明',
+          ),
         ),
       ],
+    );
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    final category = _category.text.trim();
+    setState(() {
+      _nameError = name.isEmpty ? '请输入食材名称' : null;
+      _categoryError = category.isEmpty ? '请输入主分类' : null;
+    });
+    if (name.isEmpty || category.isEmpty) {
+      return;
+    }
+    Navigator.of(context).pop(
+      IngredientDraft(
+        name: name,
+        category: category,
+        subCategory: _subCategory.text.trim(),
+        note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+        hasNutritionData: _hasNutritionData,
+      ),
     );
   }
 }

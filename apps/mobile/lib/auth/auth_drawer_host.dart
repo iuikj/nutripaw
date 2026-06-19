@@ -44,13 +44,12 @@ class _AuthDrawerHostState extends ConsumerState<AuthDrawerHost> {
   void _openSheet() {
     _sheetOpen = true;
     final navigatorContext = rootNavigatorKey.currentContext ?? context;
-    showModalBottomSheet<void>(
+    showNutriSheet<void>(
       context: navigatorContext,
-      isScrollControlled: true,
-      useSafeArea: true,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.38),
+      title: '登录',
+      subtitle: ref.read(authControllerProvider).contextLabel,
+      maxHeightFactor: 0.96,
+      draggable: true,
       builder: (context) {
         return Consumer(
           builder: (context, ref, _) {
@@ -65,20 +64,14 @@ class _AuthDrawerHostState extends ConsumerState<AuthDrawerHost> {
                 }
                 controller.handleAuthBack();
               },
-              child: NutriSheet(
-                title: 'Sign in',
-                subtitle: auth.contextLabel,
-                busy: auth.submitting,
-                maxHeightFactor: 0.96,
-                child: AuthPanel(
-                  contextLabel: auth.contextLabel,
-                  onSuccess: (target) {
-                    if (target.isNotEmpty) {
-                      controller.closeAuth();
-                      widget.router.go(target);
-                    }
-                  },
-                ),
+              child: AuthPanel(
+                contextLabel: auth.contextLabel,
+                onSuccess: (target) {
+                  if (target.isNotEmpty) {
+                    controller.closeAuth();
+                    widget.router.go(target);
+                  }
+                },
               ),
             );
           },

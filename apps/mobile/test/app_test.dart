@@ -267,8 +267,74 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Record').last);
     await tester.pumpAndSettle();
-    expect(find.text('Record weight'), findsWidgets);
-    expect(find.text('Save weight'), findsOneWidget);
+    expect(find.text('记录体重'), findsWidgets);
+    expect(find.text('保存'), findsOneWidget);
+  });
+
+  testWidgets('calendar todo sheet exposes audited scheduling fields', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/calendar');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Add').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('新建待办'), findsOneWidget);
+    expect(find.text('关联宠物'), findsOneWidget);
+    expect(find.text('全天'), findsOneWidget);
+    expect(find.text('优先级'), findsOneWidget);
+    expect(find.text('分类'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, '保存').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('请输入待办标题'), findsOneWidget);
+  });
+
+  testWidgets('ingredient sheet uses long grouped sticky-footer form', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/recipes');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ingredients'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Add').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('新增食材'), findsOneWidget);
+    expect(find.text('基础分类'), findsOneWidget);
+    expect(find.text('营养数据'), findsOneWidget);
+    expect(find.text('保存'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, '保存').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('请输入食材名称'), findsOneWidget);
+    expect(find.text('请输入主分类'), findsOneWidget);
   });
 
   testWidgets('daily dashboard toggles meal completion and opens plan sheet', (
