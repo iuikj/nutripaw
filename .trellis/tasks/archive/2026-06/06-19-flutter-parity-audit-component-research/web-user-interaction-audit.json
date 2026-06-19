@@ -1,0 +1,387 @@
+{
+  "meta": {
+    "date": "2026-06-19",
+    "scope": "User-facing Web behavior that Flutter parity must reproduce or explicitly replace.",
+    "sourceRoot": "apps/web/src",
+    "supersedesForParity": [
+      ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/page-inventory.md",
+      ".trellis/tasks/archive/2026-06/06-17-design-and-page-inventory/component-design-token-inventory.md",
+      ".trellis/tasks/archive/2026-06/06-18-flutter-main-tab-pages-parity/parity-checklist.md"
+    ],
+    "artifactStatus": {
+      "pageInventory": "useful route/API map but insufficient for layout/click/sheet reconstruction",
+      "componentInventory": "useful token/component inventory but insufficient as per-page interaction proof",
+      "mainTabParityChecklist": "too shallow to prove parity; superseded by this audit for implementation planning",
+      "deletedArtifacts": []
+    }
+  },
+  "globalShell": {
+    "providersOuterToInner": [
+      "UserProvider",
+      "PetProvider",
+      "MealProvider",
+      "PlanGenerationProvider",
+      "ToastProvider(position=top-center)",
+      "AnchoredToastProvider",
+      "AuthEntryProvider",
+      "ErrorBoundary"
+    ],
+    "tabRoutes": ["/", "/calendar", "/recipes", "/plan/create", "/plan/summary", "/profile"],
+    "fullScreenRoutes": [
+      "/onboarding/step1",
+      "/onboarding/step2",
+      "/onboarding/step3",
+      "/planning",
+      "/planning/detailed",
+      "/profile/edit",
+      "/pet/edit/:id",
+      "/pet/:id/weight",
+      "/dashboard/daily",
+      "/agui-test",
+      "/login"
+    ],
+    "guards": {
+      "ProtectedRoute": "auth required; otherwise RestrictedPreview with auto prompt and target route",
+      "PreviewableRoute": "allows unauthenticated preview for tab routes; auto prompts outside home",
+      "PublicRoute": "authenticated users redirect to home"
+    },
+    "fallbacks": {
+      "authLoading": "full animated splash screen",
+      "routeLazyLoading": "centered spinner on app background",
+      "errorBoundary": "full page error with reload button"
+    },
+    "nativeSideEffects": [
+      "Android hardware back through useBackButton",
+      "Capacitor local notification tap can navigate to extra.route",
+      "BottomNav hides when native keyboard is visible"
+    ]
+  },
+  "visualTokens": {
+    "pagePadding": "px-6 with pb-24..pb-32 around fixed bottom nav",
+    "cardRadius": ["rounded-xl", "rounded-2xl", "rounded-3xl", "pill"],
+    "shadows": ["shadow-soft", "shadow-medium", "shadow-glow"],
+    "primaryAction": "primary green, bold, rounded-xl/2xl, glow, active scale",
+    "header": "sticky top-0 z-50, safe-area top + 12px, translucent backdrop blur",
+    "bottomNav": "fixed bottom, rounded-t-3xl, safe-area bottom, translucent, central raised Plan FAB",
+    "toast": "top-centered stacked Base UI toast with swipe/action/replay behavior",
+    "dialog": "Base UI AlertDialog, blurred black backdrop, rounded surface, destructive styling"
+  },
+  "primitives": [
+    {
+      "id": "drawer",
+      "sourceFiles": ["components/ui/drawer.jsx"],
+      "behavior": [
+        "Base UI Drawer Root with position-derived swipeDirection",
+        "portal, backdrop, fixed viewport, transform-driven popup",
+        "bottom drawers swipe down and reserve safe-area bottom padding",
+        "optional drag handle",
+        "scrollable DrawerPanel with touch-auto scroll area",
+        "DrawerFooter can be safe-area sticky footer",
+        "supports nested drawer scaling"
+      ],
+      "flutterParityRequirement": "Use a real modal bottom sheet/drawer with backdrop, drag/back, safe-area, keyboard, and busy-state semantics."
+    },
+    {
+      "id": "weight-record-sheet",
+      "sourceFiles": ["components/WeightRecordSheet.jsx"],
+      "fields": ["WeightScale", "DatePicker(max=today)", "notes textarea"],
+      "validation": ["weight required and > 0"],
+      "closeRules": ["open-change closes only when not saving", "Android back closes only when not saving", "success closes sheet"],
+      "footer": ["cancel DrawerClose", "save submit button"]
+    },
+    {
+      "id": "todo-form-sheet",
+      "sourceFiles": ["components/TodoForm.jsx"],
+      "fields": ["title", "description", "pet radio chips", "date", "all-day switch", "optional time", "priority radio", "category icon radio"],
+      "validation": ["title required", "date required"],
+      "behavior": ["animated time field", "submit create/update", "back closes unless submitting"]
+    },
+    {
+      "id": "ingredient-form-sheet",
+      "sourceFiles": ["components/IngredientFormSheet.jsx"],
+      "fields": [
+        "icon picker",
+        "name",
+        "category select",
+        "sub-category select",
+        "note",
+        "macro nutrient grid",
+        "collapsible mineral grid",
+        "collapsible vitamin grid",
+        "collapsible fatty acid grid",
+        "collapsible other nutrient grid"
+      ],
+      "validation": [
+        "name required",
+        "category data available",
+        "category required and not stale",
+        "sub-category required and not stale",
+        "numeric nutrient fields must be finite and >= 0"
+      ],
+      "toasts": ["validation errors", "created", "updated"]
+    },
+    {
+      "id": "plan-details-overlay",
+      "sourceFiles": ["pages/PlanDetails.jsx"],
+      "behavior": [
+        "fixed full-screen black translucent backdrop",
+        "backdrop click closes",
+        "inner click stops propagation",
+        "spring y/opacity animation",
+        "rounded-3xl max-w-sm surface max-height 85vh",
+        "gradient header with close button",
+        "scrollable content with ingredients, macro cards, micronutrient chips"
+      ]
+    },
+    {
+      "id": "auth-drawer",
+      "sourceFiles": ["components/auth/AuthDrawer.jsx", "components/auth/AuthPanel.jsx"],
+      "behavior": [
+        "near-fullscreen bottom drawer min(96dvh,820px)",
+        "kept mounted",
+        "close disabled while submitting",
+        "visualViewport keyboard detection",
+        "focused inputs scroll into view",
+        "login/register/reset flows share AuthPanel"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "name": "Home",
+      "sourceFiles": ["pages/HomePage.jsx"],
+      "guard": "tab route; unauthenticated home preview allowed; many actions call requireAuth",
+      "layout": [
+        "custom PageHeader left slot with selected pet avatar/name or add avatar",
+        "compact week strip first; expandable month calendar",
+        "no-pet and no-plan CTA cards",
+        "nutrition progress, meal list, weight action cards when plan exists"
+      ],
+      "interactions": [
+        {"trigger": "pet avatar/name", "action": "require auth or open pet selector"},
+        {"trigger": "calendar toggle", "action": "expand/collapse month calendar with animated chevron"},
+        {"trigger": "day click", "action": "select date and load date meals"},
+        {"trigger": "today button", "action": "reset to current month and today"},
+        {"trigger": "plan CTA", "action": "route /plan/create after auth"},
+        {"trigger": "weight trend card", "action": "route /pet/:id/weight or prompt auth/pet"},
+        {"trigger": "record weight", "action": "open WeightRecordSheet"},
+        {"trigger": "meal card", "action": "open PlanDetails overlay"},
+        {"trigger": "meal checkbox", "action": "optimistic complete/uncomplete with rollback"}
+      ],
+      "states": ["no pet", "no plan", "active plan", "selected date", "future read-only", "meal loading skeletons", "meal error", "empty meals"]
+    },
+    {
+      "route": "/calendar",
+      "name": "Calendar",
+      "sourceFiles": ["pages/CalendarPage.jsx", "components/TodoForm.jsx"],
+      "guard": "PreviewableRoute(calendar)",
+      "layout": [
+        "PageHeader title 饮食日历 with pet-plan count subtitle",
+        "react-calendar month card with meal/todo dot markers",
+        "legend and today button",
+        "selected date panel with diet plan and todo sections"
+      ],
+      "interactions": [
+        {"trigger": "month navigation", "action": "set active month and refetch calendar/todos"},
+        {"trigger": "day click", "action": "select date"},
+        {"trigger": "pet diet group", "action": "collapse/expand with progress"},
+        {"trigger": "查看详情/查看计划", "action": "route /dashboard/daily?date=YYYY-MM-DD"},
+        {"trigger": "todo add/edit", "action": "open TodoForm bottom drawer"},
+        {"trigger": "todo checkbox", "action": "complete/uncomplete via API and local map update"},
+        {"trigger": "todo delete", "action": "delete API and toast"},
+        {"trigger": "todo export", "action": "native calendar export or ICS fallback"}
+      ],
+      "todoSheetRequiredFields": ["title", "description", "pet association", "date", "all-day", "time", "priority", "category"],
+      "states": ["first-load shimmer", "silent month refresh", "empty todo", "pending/completed todos", "future read-only badge"]
+    },
+    {
+      "route": "/recipes",
+      "name": "Recipes",
+      "sourceFiles": ["pages/RecipesPage.jsx", "components/IngredientFormSheet.jsx"],
+      "guard": "PreviewableRoute(recipes)",
+      "layout": [
+        "PageHeader custom title with icon and subtitle",
+        "header bottom pill segmented tabs 食谱/食材库",
+        "plans grouped by pet with collapsible group headers",
+        "ingredient tab sticky search/scope/category filters"
+      ],
+      "interactions": [
+        {"trigger": "tab buttons", "action": "switch activeTab"},
+        {"trigger": "plan apply", "action": "apply API; spinner while applying; success/error toast"},
+        {"trigger": "plan view", "action": "navigate /plan/summary with planId state"},
+        {"trigger": "plan delete", "action": "destructive confirm; optimistic remove; rollback on failure"},
+        {"trigger": "ingredient search/scope/category", "action": "update useIngredients filters"},
+        {"trigger": "ingredient add/edit", "action": "open IngredientFormSheet"},
+        {"trigger": "ingredient delete", "action": "destructive confirm"}
+      ],
+      "ingredientSheetRequiredSections": ["icon", "basic info", "macro", "minerals", "vitamins", "fatty acids", "other"],
+      "states": ["plan skeleton", "empty saved plans", "ingredient skeleton", "empty ingredients", "no search results", "load more"]
+    },
+    {
+      "route": "/plan/create",
+      "name": "Create Plan",
+      "sourceFiles": ["pages/CreatePlan.jsx"],
+      "guard": "PreviewableRoute(plan)",
+      "layout": [
+        "PageHeader 智能饮食规划 with back and help",
+        "numbered Step 1 pet selector",
+        "numbered Step 2 requirements textarea and recommended tags",
+        "bottom mode segmented control and full-width generate CTA"
+      ],
+      "interactions": [
+        {"trigger": "add pet", "action": "require auth then route /onboarding/step1"},
+        {"trigger": "pet card", "action": "select pet"},
+        {"trigger": "tag chip", "action": "toggle selected tag with check/ring/scale"},
+        {"trigger": "mode", "action": "switch preview/detailed"},
+        {"trigger": "generate detailed", "action": "hydrate pet, write pending_agui_plan_payload, route /planning/detailed"},
+        {"trigger": "generate preview", "action": "write pending_special_requirements, route /planning"}
+      ],
+      "states": ["pet loading skeleton", "no pet", "selected card", "preparing detailed", "generation error", "disabled CTA"]
+    },
+    {
+      "route": "/plan/summary",
+      "name": "Plan Summary",
+      "sourceFiles": ["pages/PlanSummary.jsx", "pages/PlanDetails.jsx"],
+      "guard": "PreviewableRoute(summary)",
+      "layout": ["header", "route loading card", "empty state", "week selector", "plan sections", "meal timeline", "save/retry actions"],
+      "interactions": [
+        {"trigger": "pending_save sessionStorage", "action": "auto confirm plan once and toast"},
+        {"trigger": "week tab", "action": "set active week"},
+        {"trigger": "principles/suggestions", "action": "expand/collapse"},
+        {"trigger": "meal row", "action": "open PlanDetails overlay"},
+        {"trigger": "save/apply", "action": "confirmPlan; active plan; fallback local apply"},
+        {"trigger": "retry", "action": "reset generation and route /plan/create"}
+      ],
+      "states": ["route loading", "empty/no result", "saved", "confirm failure local fallback"]
+    },
+    {
+      "route": "/profile",
+      "name": "Profile",
+      "sourceFiles": ["pages/Profile.jsx"],
+      "guard": "PreviewableRoute(profile)",
+      "layout": ["safe-area PageHeader spacer", "user card", "pet cards", "settings rows", "logout action"],
+      "interactions": [
+        {"trigger": "theme toggle", "action": "toggle .dark class and icon"},
+        {"trigger": "edit profile", "action": "route /profile/edit"},
+        {"trigger": "add pet", "action": "route onboarding"},
+        {"trigger": "pet edit", "action": "route /pet/edit/:id"},
+        {"trigger": "pet weight", "action": "route /pet/:id/weight"},
+        {"trigger": "pet delete", "action": "destructive confirm and deletePet"},
+        {"trigger": "logout", "action": "confirm, logout, route /login"}
+      ],
+      "states": ["profile skeleton", "empty pets", "delete/logout dialogs"]
+    },
+    {
+      "route": "/login",
+      "name": "Login/Auth",
+      "sourceFiles": ["pages/Login.jsx", "components/auth/AuthDrawer.jsx", "components/auth/AuthPanel.jsx", "pages/RestrictedPreview.jsx"],
+      "guard": "PublicRoute for /login; RestrictedPreview for unauthenticated guarded routes",
+      "layout": ["full-page AuthPanel", "near-fullscreen AuthDrawer bottom sheet"],
+      "interactions": [
+        {"trigger": "submit login/register/reset", "action": "AuthPanel handles API and success toasts"},
+        {"trigger": "send code/reset code", "action": "toast success/error"},
+        {"trigger": "close drawer", "action": "disabled while submitting"},
+        {"trigger": "input focus", "action": "scroll input into view"}
+      ]
+    },
+    {
+      "route": "/onboarding/step1,/onboarding/step2,/onboarding/step3",
+      "name": "Onboarding",
+      "sourceFiles": ["pages/OnboardingName.jsx", "pages/OnboardingBasic.jsx", "pages/OnboardingHealth.jsx", "components/OnboardingLayout.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["safe-area onboarding shell", "step indicator", "scrollable body", "fixed footer CTA"],
+      "interactions": [
+        {"trigger": "photo", "action": "native/web photo picker; store draft data URL"},
+        {"trigger": "step1 next", "action": "store name; route step2"},
+        {"trigger": "species/gender/breed/age/weight", "action": "store draft values in sessionStorage; route step3"},
+        {"trigger": "tag input/select", "action": "add/remove allergens and health issues"},
+        {"trigger": "finish", "action": "create pet, upload avatar if present, clear draft keys, route referrer"}
+      ],
+      "states": ["next disabled until required fields", "submitting", "missing draft alert", "create/upload failure"]
+    },
+    {
+      "route": "/profile/edit",
+      "name": "Profile Edit",
+      "sourceFiles": ["pages/ProfileEdit.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["center-title PageHeader", "avatar picker", "profile fields", "inline error", "primary save"],
+      "interactions": [
+        {"trigger": "avatar", "action": "photo picker"},
+        {"trigger": "save", "action": "update profile then upload avatar; route /profile on success"}
+      ]
+    },
+    {
+      "route": "/pet/edit/:id",
+      "name": "Pet Edit",
+      "sourceFiles": ["pages/PetEdit.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["header with delete", "avatar", "pet fields", "tag inputs", "textareas", "primary save"],
+      "interactions": [
+        {"trigger": "missing pet", "action": "route /profile"},
+        {"trigger": "avatar", "action": "photo picker"},
+        {"trigger": "save", "action": "validate name; update pet; upload avatar; route /profile"},
+        {"trigger": "delete", "action": "destructive confirm; delete; route /profile"}
+      ]
+    },
+    {
+      "route": "/pet/:id/weight",
+      "name": "Weight Trend",
+      "sourceFiles": ["pages/WeightTrend.jsx", "components/WeightRecordSheet.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["header", "latest weight summary", "range selector", "Recharts line chart", "history list", "record CTA"],
+      "interactions": [
+        {"trigger": "range", "action": "set days and refetch"},
+        {"trigger": "record", "action": "open WeightRecordSheet"},
+        {"trigger": "history delete", "action": "destructive confirm and delete"}
+      ],
+      "states": ["missing pet", "chart skeleton", "empty/one-record chart", "delete pending"]
+    },
+    {
+      "route": "/dashboard/daily",
+      "name": "Daily Dashboard",
+      "sourceFiles": ["pages/DashboardDaily.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["header/back target by query date", "date/week strip", "meal section", "weight section"],
+      "interactions": [
+        {"trigger": "date query", "action": "load date meals or use today provider"},
+        {"trigger": "meal card", "action": "open PlanDetails overlay"},
+        {"trigger": "meal checkbox", "action": "toggle complete unless future"},
+        {"trigger": "record weight", "action": "open WeightRecordSheet"}
+      ]
+    },
+    {
+      "route": "/planning",
+      "name": "Legacy Planning",
+      "sourceFiles": ["pages/Loading.jsx", "context/PlanGenerationProvider"],
+      "guard": "ProtectedRoute",
+      "layout": ["generation header", "progress card", "event feed", "week status grid", "quick links"],
+      "interactions": [
+        {"trigger": "mount", "action": "read pending_special_requirements, start generation, clear storage"},
+        {"trigger": "completed", "action": "set pet has plan and route /plan/summary"},
+        {"trigger": "back", "action": "confirm cancel/reset when generating"}
+      ]
+    },
+    {
+      "route": "/planning/detailed",
+      "name": "AG-UI Detailed Planning",
+      "sourceFiles": ["pages/AGUIPlanRun.jsx"],
+      "guard": "ProtectedRoute",
+      "layout": ["AG-UI run header", "timeline/widgets", "stale stream warning", "retry/stop controls", "cancel dialog"],
+      "interactions": [
+        {"trigger": "missing payload", "action": "redirect /plan/create"},
+        {"trigger": "active run", "action": "enable background mode and stream AG-UI events"},
+        {"trigger": "cancel/back", "action": "confirm, cancel, clear payload, post bridge event, route /plan/create"},
+        {"trigger": "completion", "action": "completeWithAguiResult, post Flutter bridge completed, set pending save"}
+      ]
+    }
+  ],
+  "flutterAuditPrompts": [
+    "Does the Flutter route preserve the same shell placement and back target?",
+    "Does each click/tap produce the same navigation, overlay, toast, or state transition?",
+    "Does the sheet use real modal sheet behavior with drag/backdrop/back/keyboard semantics?",
+    "Are the same form fields, validation rules, and async close/busy rules present?",
+    "Is Chinese user-facing copy preserved unless localization has been explicitly approved?",
+    "Are complex controls backed by SDK or mature packages where available?"
+  ]
+}
