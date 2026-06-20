@@ -64,7 +64,28 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
     if (current == null) {
       return;
     }
-    state = AsyncData(current.copyWith(selectedDate: date));
+    state = AsyncData(current.copyWith(selectedDate: _dateOnly(date)));
+  }
+
+  Future<void> goToday() async {
+    final today = _dateOnly(DateTime.now());
+    final current = state.valueOrNull;
+    if (current == null) {
+      return;
+    }
+    if (current.focusedMonth.year != today.year ||
+        current.focusedMonth.month != today.month) {
+      await selectMonth(today);
+    }
+    final next = state.valueOrNull;
+    if (next != null) {
+      state = AsyncData(
+        next.copyWith(
+          selectedDate: today,
+          focusedMonth: DateTime(today.year, today.month),
+        ),
+      );
+    }
   }
 
   Future<void> selectMonth(DateTime month) async {
@@ -241,5 +262,9 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
       todos: demoTodos(today),
       errorMessage: errorMessage,
     );
+  }
+
+  DateTime _dateOnly(DateTime value) {
+    return DateTime(value.year, value.month, value.day);
   }
 }

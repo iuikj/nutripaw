@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile_api/mobile_api.dart';
 import 'package:mobile_core/mobile_core.dart';
 import 'package:nutripaw_mobile/auth/auth_controller.dart';
+import 'package:nutripaw_mobile/features/calendar/calendar_export_service.dart';
 import 'package:nutripaw_mobile/features/main_tabs/main_tab_demo_data.dart';
 import 'package:nutripaw_mobile/features/plan_generation/plan_generation_notifications.dart';
 import 'package:nutripaw_mobile/features/plan_generation/plan_generation_view_model.dart';
@@ -47,8 +49,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Meals, todos, and care reminders'), findsOneWidget);
-    expect(find.text('Todos'), findsWidgets);
+    expect(find.text('饮食日历'), findsOneWidget);
+    expect(find.text('待办'), findsWidgets);
   });
 
   testWidgets('protected deep link renders restricted prompt', (tester) async {
@@ -288,7 +290,7 @@ void main() {
 
     _goTo(tester, '/calendar');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Add').last);
+    await tester.tap(find.widgetWithText(TextButton, '新增').last);
     await tester.pumpAndSettle();
 
     expect(find.text('新建待办'), findsOneWidget);
@@ -301,6 +303,63 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('请输入待办标题'), findsOneWidget);
+  });
+
+  testWidgets('calendar renders markers and exports selected todos', (
+    tester,
+  ) async {
+    final exportService = _FakeCalendarExportService();
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+        overrides: [
+          calendarExportServiceProvider.overrideWithValue(exportService),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/calendar');
+    await tester.pumpAndSettle();
+
+    expect(find.text('饮食日历'), findsOneWidget);
+    expect(find.text('饮食计划'), findsOneWidget);
+    expect(find.text('待办'), findsWidgets);
+    expect(find.text('今天'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.ios_share_rounded).last);
+    await tester.pumpAndSettle();
+
+    expect(exportService.exportedTodoCount, 2);
+    expect(find.text('已发送到系统日历。'), findsOneWidget);
+  });
+
+  testWidgets('calendar detail link preserves selected date query', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1100));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/calendar');
+    await tester.pumpAndSettle();
+    final detailButton = find.widgetWithText(TextButton, '查看详情').first;
+    await tester.ensureVisible(detailButton);
+    await tester.tap(detailButton);
+    await tester.pumpAndSettle();
+
+    expect(_currentLocation(tester), contains('/dashboard/daily?date='));
+    expect(find.text('Daily dashboard'), findsOneWidget);
   });
 
   testWidgets('ingredient sheet uses long grouped sticky-footer form', (
@@ -370,6 +429,18 @@ void _goTo(WidgetTester tester, String path) {
   container.read(routerProvider).go(path);
 }
 
+String _currentLocation(WidgetTester tester) {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(NutriPawMobileApp)),
+  );
+  return container
+      .read(routerProvider)
+      .routerDelegate
+      .currentConfiguration
+      .uri
+      .toString();
+}
+
 ProviderScope _testApp({
   SecureTokenStore? tokenStore,
   List<Override> overrides = const [],
@@ -409,5 +480,18 @@ class _MemoryTokenStore extends SecureTokenStore {
   @override
   Future<void> clear() async {
     _tokens = null;
+  }
+}
+
+class _FakeCalendarExportService implements CalendarExportService {
+  var exportedTodoCount = 0;
+
+  @override
+  Future<void> exportTodos({
+    required List<TodoItem> todos,
+    required DateTime date,
+    Pet? pet,
+  }) async {
+    exportedTodoCount += todos.length;
   }
 }

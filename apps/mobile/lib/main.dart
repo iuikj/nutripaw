@@ -201,12 +201,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/dashboard/daily',
-        builder: (context, state) => const ProtectedRoute(
-          title: 'Daily dashboard',
-          contextLabel: 'Sign in to view the daily dashboard.',
-          target: '/dashboard/daily',
-          child: DailyDashboardPage(),
-        ),
+        builder: (context, state) {
+          final date = DateTime.tryParse(
+            state.uri.queryParameters['date'] ?? '',
+          );
+          return ProtectedRoute(
+            title: 'Daily dashboard',
+            contextLabel: 'Sign in to view the daily dashboard.',
+            target: state.uri.toString(),
+            child: DailyDashboardPage(initialDate: date),
+          );
+        },
       ),
     ],
   );

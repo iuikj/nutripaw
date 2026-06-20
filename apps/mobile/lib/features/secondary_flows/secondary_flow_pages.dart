@@ -775,11 +775,26 @@ class WeightTrendPage extends ConsumerWidget {
   }
 }
 
-class DailyDashboardPage extends ConsumerWidget {
-  const DailyDashboardPage({super.key});
+class DailyDashboardPage extends ConsumerStatefulWidget {
+  const DailyDashboardPage({this.initialDate, super.key});
+
+  final DateTime? initialDate;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DailyDashboardPage> createState() => _DailyDashboardPageState();
+}
+
+class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
+  var _syncedInitialDate = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncInitialDate();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(secondaryFlowViewModelProvider);
     final pet = state.selectedPet;
     final completed = state.meals.where((meal) => meal.isCompleted).length;
@@ -932,6 +947,20 @@ class DailyDashboardPage extends ConsumerWidget {
         );
       }
     }
+  }
+
+  void _syncInitialDate() {
+    final initialDate = widget.initialDate;
+    if (_syncedInitialDate || initialDate == null) {
+      return;
+    }
+    _syncedInitialDate = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(secondaryFlowViewModelProvider.notifier).selectDate(initialDate);
+    });
   }
 }
 

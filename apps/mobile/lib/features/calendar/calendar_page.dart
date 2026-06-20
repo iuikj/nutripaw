@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_api/mobile_api.dart';
 import 'package:mobile_design_system/mobile_design_system.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 import '../../shared/nutri_shell.dart';
 import '../main_tabs/main_tab_widgets.dart';
+import 'calendar_export_service.dart';
 import 'calendar_state.dart';
 import 'calendar_view_model.dart';
 
@@ -15,26 +17,25 @@ class CalendarPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final calendar = ref.watch(calendarViewModelProvider);
+    final state = calendar.valueOrNull;
     return NutriScaffold(
       header: NutriHeader(
-        title: 'Calendar',
-        subtitle: 'Meals, todos, and care reminders',
+        title: '饮食日历',
+        subtitle: state == null ? '点击日期管理待办' : _headerSubtitle(state),
+        onBack: () => context.go('/'),
         right: NutriIconButton(
           icon: Icons.ios_share_rounded,
-          tooltip: 'Export calendar',
-          onPressed: () => NutriToast.show(
-            context,
-            'Native calendar write is deferred; manual export entry is preserved.',
-            variant: NutriToastVariant.info,
-            id: 'calendar-export',
-          ),
+          tooltip: '导出待办',
+          onPressed: state == null
+              ? null
+              : () => _exportSelectedTodos(context, ref, state),
         ),
       ),
       body: calendar.when(
         loading: () => const PageSkeleton(),
         error: (error, _) => MainTabContent(
           child: NutriInlineAlert(
-            title: 'Calendar unavailable',
+            title: '日历暂不可用',
             message: error.toString(),
             variant: NutriBadgeVariant.destructive,
           ),
@@ -42,6 +43,50 @@ class CalendarPage extends ConsumerWidget {
         data: (state) => _CalendarContent(state: state),
       ),
     );
+  }
+
+  Future<void> _exportSelectedTodos(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarState state,
+  ) async {
+    final todos = state.selectedTodos;
+    if (todos.isEmpty) {
+      NutriToast.show(
+        context,
+        '当天没有待办可导出。',
+        variant: NutriToastVariant.info,
+        id: 'calendar-export-empty',
+      );
+      return;
+    }
+
+    try {
+      await ref
+          .read(calendarExportServiceProvider)
+          .exportTodos(
+            todos: todos,
+            date: state.selectedDate,
+            pet: state.selectedPet,
+          );
+      if (context.mounted) {
+        NutriToast.show(
+          context,
+          '已发送到系统日历。',
+          variant: NutriToastVariant.success,
+          id: 'calendar-export-success',
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        NutriToast.show(
+          context,
+          '系统日历暂不可用，请手动记录这些待办。',
+          variant: NutriToastVariant.info,
+          id: 'calendar-export-fallback',
+        );
+      }
+    }
   }
 }
 
@@ -63,199 +108,231 @@ class _CalendarContent extends ConsumerWidget {
             ),
             const SizedBox(height: NutriPawSpacing.md),
           ],
-          _MonthHeader(state: state),
-          const SizedBox(height: NutriPawSpacing.md),
-          _CalendarGrid(state: state),
+          _CalendarMonthCard(state: state),
           const SizedBox(height: NutriPawSpacing.lg),
-          _TodoPanel(state: state),
+          _SelectedDatePanel(state: state),
         ],
       ),
     );
   }
 }
 
-class _MonthHeader extends ConsumerWidget {
-  const _MonthHeader({required this.state});
+class _CalendarMonthCard extends ConsumerWidget {
+  const _CalendarMonthCard({required this.state});
 
   final CalendarState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final title =
-        '${state.focusedMonth.year}-${state.focusedMonth.month.toString().padLeft(2, '0')}';
-    return NutriPawCard(
-      child: Row(
-        children: [
-          NutriIconButton(
-            icon: Icons.chevron_left_rounded,
-            tooltip: 'Previous month',
-            onPressed: () {
-              ref
-                  .read(calendarViewModelProvider.notifier)
-                  .selectMonth(
-                    DateTime(
-                      state.focusedMonth.year,
-                      state.focusedMonth.month - 1,
-                    ),
-                  );
-            },
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                ),
-                Text(
-                  state.selectedPet?.name ?? 'No pet selected',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: NutriPawColors.textMutedFor(
-                      Theme.of(context).brightness,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          NutriIconButton(
-            icon: Icons.chevron_right_rounded,
-            tooltip: 'Next month',
-            onPressed: () {
-              ref
-                  .read(calendarViewModelProvider.notifier)
-                  .selectMonth(
-                    DateTime(
-                      state.focusedMonth.year,
-                      state.focusedMonth.month + 1,
-                    ),
-                  );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CalendarGrid extends ConsumerWidget {
-  const _CalendarGrid({required this.state});
-
-  final CalendarState state;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final first = DateTime(state.focusedMonth.year, state.focusedMonth.month);
-    final daysInMonth = DateTime(
-      state.focusedMonth.year,
-      state.focusedMonth.month + 1,
-      0,
-    ).day;
-    final leadingEmpty = first.weekday - 1;
-    final entriesByDate = {
-      for (final entry in state.calendarDays) entry.date: entry,
-    };
-    final totalCells = leadingEmpty + daysInMonth;
+    final theme = Theme.of(context);
     return NutriPawCard(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              for (final label in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
-                Expanded(child: Center(child: Text(label))),
+              Expanded(
+                child: Text(
+                  _formatMonthTitle(state.focusedMonth),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              NutriButton(
+                size: NutriButtonSize.small,
+                variant: NutriButtonVariant.outline,
+                onPressed: () =>
+                    ref.read(calendarViewModelProvider.notifier).goToday(),
+                child: const Text('今'),
+              ),
             ],
           ),
           const SizedBox(height: NutriPawSpacing.sm),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: totalCells,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+          TableCalendar<_CalendarMarker>(
+            firstDay: DateTime(2020),
+            lastDay: DateTime(2035, 12, 31),
+            focusedDay: state.focusedMonth,
+            selectedDayPredicate: (day) => isSameDay(day, state.selectedDate),
+            eventLoader: _markersFor,
+            calendarFormat: CalendarFormat.month,
+            availableCalendarFormats: const {CalendarFormat.month: '月'},
+            startingDayOfWeek: StartingDayOfWeek.monday,
+            headerVisible: false,
+            daysOfWeekHeight: 28,
+            rowHeight: 44,
+            calendarStyle: CalendarStyle(
+              outsideDaysVisible: false,
+              todayDecoration: BoxDecoration(
+                color: NutriPawColors.secondary.withValues(alpha: 0.24),
+                shape: BoxShape.circle,
+              ),
+              selectedDecoration: const BoxDecoration(
+                color: NutriPawColors.primary,
+                shape: BoxShape.circle,
+              ),
+              markerDecoration: const BoxDecoration(color: Colors.transparent),
+              markerSize: 0,
+              defaultTextStyle: theme.textTheme.bodyMedium ?? const TextStyle(),
+              weekendTextStyle: theme.textTheme.bodyMedium ?? const TextStyle(),
+              selectedTextStyle:
+                  theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ) ??
+                  const TextStyle(color: Colors.white),
+              todayTextStyle:
+                  theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: NutriPawColors.textMainFor(theme.brightness),
+                  ) ??
+                  const TextStyle(fontWeight: FontWeight.bold),
             ),
-            itemBuilder: (context, index) {
-              if (index < leadingEmpty) {
-                return const SizedBox.shrink();
-              }
-              final dayNumber = index - leadingEmpty + 1;
-              final day = DateTime(
-                state.focusedMonth.year,
-                state.focusedMonth.month,
-                dayNumber,
-              );
-              final apiDate = formatApiDate(day);
-              final entry = entriesByDate[apiDate];
-              final selected = apiDate == formatApiDate(state.selectedDate);
-              return _CalendarDayCell(
-                day: dayNumber,
-                selected: selected,
-                completionRate: entry?.completionRate ?? 0,
-                hasPlan: entry?.hasPlan ?? false,
-                onTap: () => ref
-                    .read(calendarViewModelProvider.notifier)
-                    .selectDate(day),
-              );
+            daysOfWeekStyle: DaysOfWeekStyle(
+              weekdayStyle:
+                  theme.textTheme.labelSmall?.copyWith(
+                    color: NutriPawColors.textMutedFor(theme.brightness),
+                    fontWeight: FontWeight.w800,
+                  ) ??
+                  const TextStyle(),
+              weekendStyle:
+                  theme.textTheme.labelSmall?.copyWith(
+                    color: NutriPawColors.textMutedFor(theme.brightness),
+                    fontWeight: FontWeight.w800,
+                  ) ??
+                  const TextStyle(),
+            ),
+            onDaySelected: (selectedDay, _) {
+              ref
+                  .read(calendarViewModelProvider.notifier)
+                  .selectDate(selectedDay);
             },
+            onPageChanged: (focusedDay) {
+              ref
+                  .read(calendarViewModelProvider.notifier)
+                  .selectMonth(focusedDay);
+            },
+            calendarBuilders: CalendarBuilders<_CalendarMarker>(
+              markerBuilder: (context, day, markers) {
+                if (markers.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Positioned(
+                  bottom: 4,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (markers.contains(_CalendarMarker.plan))
+                        const _MarkerDot(color: NutriPawColors.primary),
+                      if (markers.contains(_CalendarMarker.todo)) ...[
+                        const SizedBox(width: 3),
+                        const _MarkerDot(color: NutriPawColors.info),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: NutriPawSpacing.md),
+          const Wrap(
+            spacing: NutriPawSpacing.md,
+            runSpacing: NutriPawSpacing.sm,
+            children: [
+              _LegendItem(color: NutriPawColors.primary, label: '饮食计划'),
+              _LegendItem(color: NutriPawColors.info, label: '待办'),
+              _LegendItem(color: NutriPawColors.secondary, label: '今天'),
+            ],
           ),
         ],
       ),
     );
   }
+
+  List<_CalendarMarker> _markersFor(DateTime day) {
+    final markers = <_CalendarMarker>[];
+    final entry = state.entryForDate(day);
+    if (entry?.hasPlan == true) {
+      markers.add(_CalendarMarker.plan);
+    }
+    if (state.hasTodoOnDate(day)) {
+      markers.add(_CalendarMarker.todo);
+    }
+    return markers;
+  }
 }
 
-class _CalendarDayCell extends StatelessWidget {
-  const _CalendarDayCell({
-    required this.day,
-    required this.selected,
-    required this.completionRate,
-    required this.hasPlan,
-    required this.onTap,
-  });
+class _SelectedDatePanel extends StatelessWidget {
+  const _SelectedDatePanel({required this.state});
 
-  final int day;
-  final bool selected;
-  final double completionRate;
-  final bool hasPlan;
-  final VoidCallback onTap;
+  final CalendarState state;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = selected
-        ? theme.colorScheme.primary
-        : hasPlan
-        ? NutriPawColors.primary.withValues(alpha: 0.18)
-        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(NutriPawRadius.md),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(NutriPawRadius.md),
-          border: Border.all(color: NutriPawColors.borderFor(theme.brightness)),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Text(
-              '$day',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w900,
+            Expanded(
+              child: SectionHeader(
+                title: _formatSelectedDate(state.selectedDate),
+                subtitle: '查看计划与待办',
               ),
             ),
-            Positioned(
-              left: 6,
-              right: 6,
-              bottom: 5,
-              child: NutriProgressBar(value: completionRate, height: 4),
-            ),
+            if (state.selectedDateIsFuture)
+              const NutriBadge(label: '仅查看', variant: NutriBadgeVariant.info),
           ],
         ),
+        const SizedBox(height: NutriPawSpacing.sm),
+        if (state.petPlanGroups.isEmpty)
+          EmptyStateCard(
+            icon: Icons.restaurant_menu_rounded,
+            title: '当天暂无饮食计划',
+            message: '选择有计划标记的日期，或前往智能规划生成新的饮食计划。',
+          )
+        else
+          for (final group in state.petPlanGroups) ...[
+            _PlanGroupCard(group: group, dateKey: state.selectedDateKey),
+            const SizedBox(height: NutriPawSpacing.sm),
+          ],
+        const SizedBox(height: NutriPawSpacing.lg),
+        _TodoPanel(state: state),
+      ],
+    );
+  }
+}
+
+class _PlanGroupCard extends StatelessWidget {
+  const _PlanGroupCard({required this.group, required this.dateKey});
+
+  final CalendarPetPlanGroup group;
+  final String dateKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (group.progress * 100).round();
+    return NutriDisclosure(
+      title: group.pet.name,
+      subtitle: '${group.completedMeals}/${group.totalMeals} 已完成 · $percent%',
+      leading: NutriPetAvatar(
+        name: group.pet.name,
+        icon: _petTypeIcon(group.pet.type),
+        size: 42,
+      ),
+      initiallyExpanded: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NutriProgressBar(value: group.progress),
+          const SizedBox(height: NutriPawSpacing.md),
+          NutriButton(
+            variant: NutriButtonVariant.outline,
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () => context.go('/dashboard/daily?date=$dateKey'),
+            child: const Text('查看详情'),
+          ),
+        ],
       ),
     );
   }
@@ -273,22 +350,24 @@ class _TodoPanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: 'Todos',
+          title: '待办',
           subtitle: formatDisplayDate(state.selectedDate),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               NutriIconButton(
                 icon: Icons.dashboard_rounded,
-                tooltip: 'Daily dashboard',
-                onPressed: () => context.go('/dashboard/daily'),
+                tooltip: '每日详情',
+                onPressed: () => context.go(
+                  '/dashboard/daily?date=${state.selectedDateKey}',
+                ),
               ),
               const SizedBox(width: NutriPawSpacing.xs),
               NutriButton(
                 size: NutriButtonSize.small,
                 icon: Icons.add_rounded,
                 onPressed: () => _openTodoSheet(context, ref),
-                child: const Text('Add'),
+                child: const Text('新增'),
               ),
             ],
           ),
@@ -297,12 +376,12 @@ class _TodoPanel extends ConsumerWidget {
         if (todos.isEmpty)
           EmptyStateCard(
             icon: Icons.event_available_rounded,
-            title: 'Nothing scheduled',
-            message: 'Add feeding, grooming, health, or shopping reminders.',
+            title: '当天没有待办',
+            message: '添加喂食、健康、护理或采购提醒。',
             action: NutriButton(
               icon: Icons.add_rounded,
               onPressed: () => _openTodoSheet(context, ref),
-              child: const Text('New todo'),
+              child: const Text('新建待办'),
             ),
           )
         else
@@ -310,9 +389,10 @@ class _TodoPanel extends ConsumerWidget {
             NutriListRow(
               title: todo.title,
               subtitle: [
-                if (todo.dueTime != null) todo.dueTime!,
-                todo.category,
-                todo.priority,
+                if (!todo.isAllDay && todo.dueTime != null) todo.dueTime!,
+                _categoryLabel(todo.category),
+                _priorityLabel(todo.priority),
+                if (todo.petName?.isNotEmpty == true) todo.petName!,
               ].join(' · '),
               leading: Icon(categoryIcon(todo.category)),
               trailing: Row(
@@ -327,7 +407,7 @@ class _TodoPanel extends ConsumerWidget {
                       if (context.mounted) {
                         NutriToast.show(
                           context,
-                          value == true ? 'Todo completed.' : 'Todo reopened.',
+                          value == true ? '待办已完成。' : '待办已重新打开。',
                           variant: NutriToastVariant.success,
                           id: 'todo-${todo.id}',
                         );
@@ -338,13 +418,13 @@ class _TodoPanel extends ConsumerWidget {
                     title: todo.title,
                     actions: [
                       NutriActionItem(
-                        label: 'Edit',
+                        label: '编辑',
                         icon: Icons.edit_rounded,
                         onSelected: () =>
                             _openTodoSheet(context, ref, todo: todo),
                       ),
                       NutriActionItem(
-                        label: 'Delete',
+                        label: '删除',
                         icon: Icons.delete_rounded,
                         destructive: true,
                         onSelected: () => _confirmDelete(context, ref, todo),
@@ -367,9 +447,9 @@ class _TodoPanel extends ConsumerWidget {
   ) async {
     final confirmed = await showNutriConfirmDialog(
       context: context,
-      title: 'Delete todo?',
-      message: 'This removes "${todo.title}" from the selected day.',
-      confirmLabel: 'Delete',
+      title: '删除待办？',
+      message: '这会从选中日期移除「${todo.title}」。',
+      confirmLabel: '删除',
       destructive: true,
     );
     if (!confirmed) {
@@ -379,7 +459,7 @@ class _TodoPanel extends ConsumerWidget {
     if (context.mounted) {
       NutriToast.show(
         context,
-        'Todo deleted.',
+        '待办已删除。',
         variant: NutriToastVariant.success,
         id: 'todo-delete',
       );
@@ -422,7 +502,7 @@ class _TodoPanel extends ConsumerWidget {
     if (context.mounted) {
       NutriToast.show(
         context,
-        todo == null ? 'Todo created.' : 'Todo updated.',
+        todo == null ? '待办已创建。' : '待办已更新。',
         variant: NutriToastVariant.success,
         id: 'todo-save',
       );
@@ -691,12 +771,82 @@ class _ChipChoiceField extends StatelessWidget {
   }
 }
 
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _MarkerDot(color: color),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+      ],
+    );
+  }
+}
+
+class _MarkerDot extends StatelessWidget {
+  const _MarkerDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: const SizedBox.square(dimension: 7),
+    );
+  }
+}
+
 class _ChoiceOption {
   const _ChoiceOption(this.value, this.label, this.icon);
 
   final String value;
   final String label;
   final IconData icon;
+}
+
+enum _CalendarMarker { plan, todo }
+
+String _headerSubtitle(CalendarState state) {
+  final count = state.pets.where((pet) => pet.hasPlan).length;
+  if (count <= 0) {
+    return '点击日期管理待办';
+  }
+  return '$count 只宠物有饮食计划';
+}
+
+String _formatMonthTitle(DateTime value) {
+  return '${value.year}年${value.month}月';
+}
+
+String _formatSelectedDate(DateTime value) {
+  const weekLabels = ['一', '二', '三', '四', '五', '六', '日'];
+  return '${value.month}月${value.day}日 · 周${weekLabels[value.weekday - 1]}';
+}
+
+String _categoryLabel(String value) {
+  return switch (value) {
+    'feeding' => '喂食',
+    'health' => '健康',
+    'grooming' => '护理',
+    'shopping' => '采购',
+    _ => '其他',
+  };
+}
+
+String _priorityLabel(String value) {
+  return switch (value) {
+    'low' => '低优先级',
+    'high' => '高优先级',
+    _ => '中优先级',
+  };
 }
 
 IconData _petTypeIcon(String type) {

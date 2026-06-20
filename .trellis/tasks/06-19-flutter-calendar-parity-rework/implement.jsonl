@@ -1,1 +1,7 @@
-{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file":".trellis/spec/mobile-app/frontend/index.md","reason":"Mobile frontend spec index and required guideline routing."}
+{"file":".trellis/spec/mobile-app/frontend/directory-structure.md","reason":"Package ownership and Flutter feature directory boundaries."}
+{"file":".trellis/spec/mobile-app/frontend/architecture-guidelines.md","reason":"Calendar feature state, ViewModel, route, and API boundary rules."}
+{"file":".trellis/spec/mobile-app/frontend/design-system-primitives.md","reason":"NutriScaffold, header, sheet, toast, cards, fields, and wrapper contracts."}
+{"file":".trellis/spec/mobile-app/frontend/quality-guidelines.md","reason":"Required checks, Windows serial execution, and native plugin build guidance."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md","reason":"Source-of-truth Web Calendar layout, selected-date panel, todo, export, and route behavior."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md","reason":"Current Flutter Calendar gaps and recommended package choices."}

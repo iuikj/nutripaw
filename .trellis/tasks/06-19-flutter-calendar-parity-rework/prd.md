@@ -6,9 +6,9 @@ Rebuild the Flutter Calendar tab so it follows the original Web calendar's page 
 
 ## Required Audit Inputs
 
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md`
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.json`
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.json`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md`
 
 Relevant audit sections: Calendar `/calendar`, Drawer And Sheet Contract, Component-Level Implications For Flutter, and `Calendar` under Major Parity Gaps.
 

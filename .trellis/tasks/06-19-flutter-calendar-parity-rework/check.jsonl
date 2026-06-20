@@ -1,1 +1,5 @@
-{"_example": "Fill with {\"file\": \"<path>\", \"reason\": \"<why>\"}. Put spec/research files only — no code paths. Run `python .trellis/scripts/get_context.py --mode packages` to list available specs. Delete this line once real entries are added."}
+{"file":".trellis/spec/mobile-app/frontend/architecture-guidelines.md","reason":"Verify Calendar state/ViewModel/page boundaries and route handoff."}
+{"file":".trellis/spec/mobile-app/frontend/design-system-primitives.md","reason":"Verify Calendar UI uses project-owned wrappers and overlay contracts."}
+{"file":".trellis/spec/mobile-app/frontend/quality-guidelines.md","reason":"Verify required Flutter checks and plugin APK build."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md","reason":"Verify Calendar user-facing behavior against the Web audit."}
+{"file":".trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md","reason":"Verify named Calendar parity gaps are reduced without claiming sibling-task scope."}

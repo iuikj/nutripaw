@@ -30,9 +30,62 @@ class CalendarState {
     return pets.isEmpty ? null : pets.first;
   }
 
+  String get selectedDateKey => formatApiDate(selectedDate);
+
+  CalendarDayEntry? get selectedDayEntry => entryForDate(selectedDate);
+
+  bool get selectedDateIsFuture {
+    final today = DateTime.now();
+    final current = DateTime(today.year, today.month, today.day);
+    final selected = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+    );
+    return selected.isAfter(current);
+  }
+
   List<TodoItem> get selectedTodos {
-    final date = formatApiDate(selectedDate);
-    return todos.where((todo) => todo.dueDate == date).toList();
+    return todosForDate(selectedDate);
+  }
+
+  List<TodoItem> todosForDate(DateTime date) {
+    final dateKey = formatApiDate(date);
+    return todos.where((todo) => todo.dueDate == dateKey).toList();
+  }
+
+  bool hasTodoOnDate(DateTime date) {
+    return todosForDate(date).isNotEmpty;
+  }
+
+  CalendarDayEntry? entryForDate(DateTime date) {
+    final dateKey = formatApiDate(date);
+    for (final entry in calendarDays) {
+      if (entry.date == dateKey) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  List<CalendarPetPlanGroup> get petPlanGroups {
+    final entry = selectedDayEntry;
+    if (entry == null || !entry.hasPlan) {
+      return const [];
+    }
+    final planPets = pets.where((pet) => pet.hasPlan).toList();
+    final visiblePets = planPets.isEmpty
+        ? [if (selectedPet != null) selectedPet!]
+        : planPets;
+    return [
+      for (final pet in visiblePets)
+        CalendarPetPlanGroup(
+          pet: pet,
+          totalMeals: entry.totalMeals,
+          completedMeals: entry.completedMeals,
+          progress: entry.completionRate,
+        ),
+    ];
   }
 
   CalendarState copyWith({
@@ -56,4 +109,18 @@ class CalendarState {
       isMutating: isMutating ?? this.isMutating,
     );
   }
+}
+
+class CalendarPetPlanGroup {
+  const CalendarPetPlanGroup({
+    required this.pet,
+    required this.totalMeals,
+    required this.completedMeals,
+    required this.progress,
+  });
+
+  final Pet pet;
+  final int totalMeals;
+  final int completedMeals;
+  final double progress;
 }

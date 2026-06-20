@@ -10,6 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  add_2_calendar: ^3.1.1
   flutter:
     sdk: flutter
   flutter_local_notifications: ^17.2.4
@@ -24,6 +25,7 @@ dependencies:
   mobile_design_system:
     path: ../../packages/mobile_design_system
   shared_preferences: ^2.5.3
+  table_calendar: ^3.2.0
   webview_flutter: ^4.10.0
 
 dev_dependencies:
