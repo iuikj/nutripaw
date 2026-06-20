@@ -768,3 +768,37 @@ Rebuilt Flutter Recipes parity with grouped saved plans, API-backed ingredient f
 ### Next Steps
 
 - None - task complete
+
+
+## Session 18: Flutter visual parity audit
+
+**Date**: 2026-06-20
+**Task**: Flutter visual parity audit
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Produced Flutter/Web visual parity audit report with screenshot evidence, recorded route coverage and severity-ranked follow-up recommendations, and documented widget-test screenshot capture guidance.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `bc0a54b` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
