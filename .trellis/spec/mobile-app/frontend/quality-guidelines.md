@@ -58,6 +58,67 @@ workspace `build/unit_test_assets/NativeAssetsManifest.json`, causing a
 - Do not put native plugin, WebView, secure storage, or live-network dependent
   widgets directly into Widget Previewer targets.
 
+## Scenario: Visual Audit Screenshot Captures
+
+### 1. Scope / Trigger
+- Trigger: producing Flutter visual-parity evidence when no Android device or
+  emulator is available and widget-test screenshots are used as fallback
+  artifacts.
+
+### 2. Signatures
+- Task-owned capture harness:
+  `.<task-dir>/tools/*_visual_capture_test.dart`
+- Screenshot output:
+  `.<task-dir>/screenshots/flutter/*.png`
+
+### 3. Contracts
+- Prefer Android device/emulator screenshots for final visual parity claims.
+- If widget-test screenshots are used, label them as fallback evidence in the
+  report.
+- Load a real text font and the Flutter Material Icons font in the capture
+  harness; default test fonts can render CJK copy and icons as square glyphs,
+  which makes visual evidence misleading.
+- Keep capture helpers task-owned unless they become a reusable project tool.
+- Treat `RenderFlex overflowed` output during capture as audit evidence. Record
+  the surface, viewport, and widget/file path in the report instead of silently
+  ignoring it.
+
+### 4. Validation & Error Matrix
+- CJK copy or icons render as square glyphs -> load real fonts before capturing.
+- Android device unavailable -> mark screenshots as widget-test fallback, not
+  Android-native proof.
+- Capture emits `RenderFlex overflowed` -> include it as a visual finding and
+  add a future widget test around the affected surface.
+
+### 5. Good/Base/Bad Cases
+- Good: task-owned capture test sets `390x844`, loads fonts, saves PNGs under
+  the task directory, and reports overflow as a finding.
+- Base: browser/Web screenshots prove the Web baseline while Flutter fallback
+  screenshots prove native layout structure only.
+- Bad: report claims Android parity from widget-test screenshots or leaves
+  unreadable square-glyph screenshots as the only evidence.
+
+### 6. Tests Required
+- Re-run the capture harness after formatting or locator changes.
+- Verify every screenshot path referenced by the report exists.
+
+### 7. Wrong vs Correct
+
+#### Wrong
+```dart
+await expectLater(find.byType(MyApp), matchesGoldenFile('route.png'));
+```
+
+#### Correct
+```dart
+await loadRealAuditFonts();
+await tester.binding.setSurfaceSize(const Size(390, 844));
+await expectLater(
+  find.byKey(captureRootKey),
+  matchesGoldenFile('screenshots/flutter/route.png'),
+);
+```
+
 ## Generated Code
 
 - Commit generated Dart files when source DTOs or retrofit clients change.

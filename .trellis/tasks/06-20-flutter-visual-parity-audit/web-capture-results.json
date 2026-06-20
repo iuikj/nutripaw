@@ -1,0 +1,123 @@
+[
+  {
+    "name": "home-initial",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\home-initial.png",
+    "note": "recaptured with domcontentloaded wait"
+  },
+  {
+    "name": "home-expanded-calendar",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\home-expanded-calendar.png"
+  },
+  {
+    "name": "home-meal-detail",
+    "status": "blocked",
+    "reason": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('早餐').first()\u001b[22m\n"
+  },
+  {
+    "name": "home-weight-record-sheet",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\home-weight-record-sheet.png"
+  },
+  {
+    "name": "calendar-initial",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\calendar-initial.png"
+  },
+  {
+    "name": "calendar-todo-sheet",
+    "status": "blocked",
+    "reason": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('新增').first()\u001b[22m\n"
+  },
+  {
+    "name": "recipes-plans",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\recipes-plans.png"
+  },
+  {
+    "name": "recipes-ingredients",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\recipes-ingredients.png"
+  },
+  {
+    "name": "recipes-ingredient-sheet",
+    "status": "blocked",
+    "reason": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('新增自定义').first()\u001b[22m\n"
+  },
+  {
+    "name": "recipes-delete-confirm",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\recipes-delete-confirm.png"
+  },
+  {
+    "name": "plan-create",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\plan-create.png"
+  },
+  {
+    "name": "plan-summary",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\plan-summary.png"
+  },
+  {
+    "name": "plan-summary-meal-detail",
+    "status": "blocked",
+    "reason": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('早餐').first()\u001b[22m\n"
+  },
+  {
+    "name": "profile",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\profile.png"
+  },
+  {
+    "name": "onboarding-step1",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\onboarding-step1.png"
+  },
+  {
+    "name": "onboarding-step2",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\onboarding-step2.png"
+  },
+  {
+    "name": "onboarding-step3",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\onboarding-step3.png"
+  },
+  {
+    "name": "profile-edit",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\profile-edit.png"
+  },
+  {
+    "name": "pet-edit",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\pet-edit.png"
+  },
+  {
+    "name": "pet-delete-confirm",
+    "status": "blocked",
+    "reason": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('删除').first()\u001b[22m\n"
+  },
+  {
+    "name": "weight-trend",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\weight-trend.png"
+  },
+  {
+    "name": "weight-record-sheet",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\weight-record-sheet.png"
+  },
+  {
+    "name": "daily-dashboard",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\daily-dashboard.png"
+  },
+  {
+    "name": "auth-drawer",
+    "status": "captured",
+    "file": "E:\\pet-food-monorepo\\.trellis\\tasks\\06-20-flutter-visual-parity-audit\\screenshots\\web\\auth-drawer.png"
+  }
+]
