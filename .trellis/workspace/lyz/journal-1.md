@@ -734,3 +734,37 @@ Rebuilt the Flutter Calendar tab around audited Web parity: table_calendar month
 ### Next Steps
 
 - None - task complete
+
+
+## Session 17: Recipes ingredient parity rework
+
+**Date**: 2026-06-20
+**Task**: Recipes ingredient parity rework
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Rebuilt Flutter Recipes parity with grouped saved plans, API-backed ingredient filters, full custom ingredient form, mobile API pagination/category/nutrition contracts, tests, and validation.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `b8015bf` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
