@@ -362,7 +362,7 @@ void main() {
     expect(find.text('Daily dashboard'), findsOneWidget);
   });
 
-  testWidgets('ingredient sheet uses long grouped sticky-footer form', (
+  testWidgets('recipes ingredient tab exposes audited form and validation', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1100));
@@ -379,21 +379,27 @@ void main() {
 
     _goTo(tester, '/recipes');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ingredients'));
+    await tester.tap(find.text('食材库'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Add').last);
-    await tester.pumpAndSettle();
+    expect(find.text('全部'), findsWidgets);
+    expect(find.text('系统'), findsWidgets);
+    expect(find.text('我的'), findsOneWidget);
+    expect(find.text('新增自定义'), findsOneWidget);
 
-    expect(find.text('新增食材'), findsOneWidget);
-    expect(find.text('基础分类'), findsOneWidget);
-    expect(find.text('营养数据'), findsOneWidget);
-    expect(find.text('保存'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(TextButton, '保存').last);
+    await tester.tap(find.widgetWithText(TextButton, '新增自定义').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('请输入食材名称'), findsOneWidget);
-    expect(find.text('请输入主分类'), findsOneWidget);
+    expect(find.text('添加自定义食材'), findsOneWidget);
+    expect(find.text('基础信息'), findsOneWidget);
+    expect(find.text('宏量营养（每 100g）'), findsOneWidget);
+    expect(find.text('矿物质'), findsOneWidget);
+    expect(find.text('创建食材'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, '创建食材').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('请输入食材名称'), findsWidgets);
+    expect(find.text('请选择大类别'), findsOneWidget);
   });
 
   testWidgets('daily dashboard toggles meal completion and opens plan sheet', (

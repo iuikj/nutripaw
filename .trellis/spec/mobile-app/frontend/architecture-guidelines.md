@@ -203,6 +203,89 @@ final pets = await ref.read(apiClientProvider).getPets();
 final pets = await ref.read(petRepositoryProvider).listPets();
 ```
 
+## Scenario: Mobile API Paginated And Aggregated List Contracts
+
+### 1. Scope / Trigger
+
+- Trigger: adding or changing a `packages/mobile_api` client method for a backend list endpoint that returns pagination metadata, category/count aggregation, scope filters, or form option data.
+- Applies before page parity work consumes the response in `apps/mobile/lib/features/**`.
+
+### 2. Signatures
+
+```dart
+class IngredientPage {
+  const IngredientPage({
+    required this.items,
+    this.total = 0,
+    this.limit = 0,
+    this.offset = 0,
+  });
+
+  final List<Ingredient> items;
+  final int total;
+  final int limit;
+  final int offset;
+}
+
+Future<IngredientPage> getIngredientPage({
+  String? keyword,
+  String? category,
+  String? subCategory,
+  String? scope,
+  int limit = 50,
+  int offset = 0,
+});
+```
+
+### 3. Contracts
+
+- Preserve backend list metadata (`total`, `limit`, `offset`) in an app model when the UI has load-more or count states.
+- Preserve aggregation rows such as `{category, sub_category, count}` as structured models; derive simple string lists only as compatibility helpers.
+- Pass backend query filters through the client boundary instead of fetching one page and filtering locally when Web parity uses server-side search, scope, category, or subcategory filters.
+- Keep create/update payloads able to round-trip every field the page form exposes. Empty optional numeric fields should serialize as `null` when the backend contract accepts nullable nutrients.
+
+### 4. Validation & Error Matrix
+
+- Endpoint returns `items` plus pagination but client returns only `List<T>` -> load-more/count UI cannot be correct.
+- Category aggregation is collapsed to `List<String>` too early -> subcategory selects and stale validation cannot match Web behavior.
+- Form exposes a field that `IngredientDraft.toJson()` drops -> edits appear successful but backend data is lost.
+- UI filters locally after requesting only the first page -> search/scope/category results are incomplete.
+
+### 5. Good/Base/Bad Cases
+
+- Good: `getIngredientPage()` returns `IngredientPage`, while `getIngredients()` remains as a compatibility wrapper returning `page.items`.
+- Base: a simple endpoint with no pagination or aggregations may return `List<T>` directly.
+- Bad: `getIngredientCategories()` maps backend category rows to strings and the form guesses subcategories from visible ingredient cards.
+
+### 6. Tests Required
+
+- Model tests assert list metadata parsing, item field parsing, and empty/missing list fallback.
+- Aggregation tests assert category, subcategory, and count parsing.
+- Payload tests assert every form-exposed create/update field is present with the backend key name.
+- Page or ViewModel tests assert filter changes call/reload through the API-backed list state rather than only mutating local filters.
+
+### 7. Wrong vs Correct
+
+#### Wrong
+
+```dart
+Future<List<String>> getIngredientCategories() async {
+  final data = await _requireAnyData(await _restClient.getIngredientCategories());
+  return (data as List).map((item) => item['category'].toString()).toSet().toList();
+}
+```
+
+#### Correct
+
+```dart
+Future<List<IngredientCategoryItem>> getIngredientCategoryItems() async {
+  final data = await _requireAnyData(await _restClient.getIngredientCategories());
+  return data is List
+      ? data.map(_asMap).map(IngredientCategoryItem.fromJson).toList()
+      : const [];
+}
+```
+
 ## Scenario: Routing And Page States
 
 ### 1. Scope / Trigger

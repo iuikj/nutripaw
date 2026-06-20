@@ -215,6 +215,7 @@ List<Ingredient> demoIngredients() {
       subCategory: 'Poultry',
       hasNutritionData: true,
       isSystem: true,
+      iconKey: 'emoji:chicken',
       calories: 165,
       protein: 31,
       fat: 3.6,
@@ -227,6 +228,7 @@ List<Ingredient> demoIngredients() {
       subCategory: 'Fiber',
       hasNutritionData: true,
       isSystem: true,
+      iconKey: 'emoji:pumpkin',
       calories: 26,
       protein: 1,
       fat: 0.1,
@@ -239,6 +241,7 @@ List<Ingredient> demoIngredients() {
       subCategory: 'Fish',
       hasNutritionData: true,
       isSystem: true,
+      iconKey: 'emoji:fish',
       calories: 208,
       protein: 20,
       fat: 13,
@@ -251,10 +254,26 @@ List<Ingredient> demoIngredients() {
       subCategory: 'Grain',
       hasNutritionData: true,
       isSystem: true,
+      iconKey: 'emoji:oats',
       calories: 389,
       protein: 16.9,
       fat: 6.9,
       carbohydrates: 66.3,
+    ),
+    Ingredient(
+      id: 'ing-custom-yogurt',
+      name: 'Goat yogurt',
+      category: 'Supplement',
+      subCategory: 'Probiotic',
+      note: 'Small-batch custom ingredient',
+      hasNutritionData: true,
+      isSystem: false,
+      iconKey: 'emoji:milk',
+      calories: 69,
+      protein: 3.6,
+      fat: 4.1,
+      carbohydrates: 4.5,
+      calcium: 120,
     ),
   ];
 }
@@ -272,5 +291,34 @@ WeightRecord demoLatestWeight() {
 }
 
 List<String> demoIngredientCategories() {
-  return ['Protein', 'Vegetable', 'Carbohydrate', 'Supplement'];
+  return demoIngredientCategoryItems()
+      .map((item) => item.category)
+      .toSet()
+      .toList();
+}
+
+List<IngredientCategoryItem> demoIngredientCategoryItems() {
+  return const [
+    IngredientCategoryItem(
+      category: 'Protein',
+      subCategory: 'Poultry',
+      count: 1,
+    ),
+    IngredientCategoryItem(category: 'Protein', subCategory: 'Fish', count: 1),
+    IngredientCategoryItem(
+      category: 'Vegetable',
+      subCategory: 'Fiber',
+      count: 1,
+    ),
+    IngredientCategoryItem(
+      category: 'Carbohydrate',
+      subCategory: 'Grain',
+      count: 1,
+    ),
+    IngredientCategoryItem(
+      category: 'Supplement',
+      subCategory: 'Probiotic',
+      count: 1,
+    ),
+  ];
 }

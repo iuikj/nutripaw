@@ -208,6 +208,25 @@ class NutriPawApiClient {
     int limit = 50,
     int offset = 0,
   }) async {
+    final page = await getIngredientPage(
+      keyword: keyword,
+      category: category,
+      subCategory: subCategory,
+      scope: scope,
+      limit: limit,
+      offset: offset,
+    );
+    return page.items;
+  }
+
+  Future<IngredientPage> getIngredientPage({
+    String? keyword,
+    String? category,
+    String? subCategory,
+    String? scope,
+    int limit = 50,
+    int offset = 0,
+  }) async {
     final data = await _mapData(
       await _restClient.getIngredients(
         keyword,
@@ -218,19 +237,27 @@ class NutriPawApiClient {
         offset,
       ),
     );
-    return _items(data).map(Ingredient.fromJson).toList();
+    return IngredientPage.fromJson(data);
   }
 
   Future<List<String>> getIngredientCategories() async {
+    final items = await getIngredientCategoryItems();
+    return items
+        .map((item) => item.category)
+        .where((item) => item.isNotEmpty)
+        .toSet()
+        .toList();
+  }
+
+  Future<List<IngredientCategoryItem>> getIngredientCategoryItems() async {
     final data = await _requireAnyData(
       await _restClient.getIngredientCategories(),
     );
     if (data is List) {
       return data
           .map(_asMap)
-          .map((item) => item['category']?.toString() ?? '')
-          .where((item) => item.isNotEmpty)
-          .toSet()
+          .map(IngredientCategoryItem.fromJson)
+          .where((item) => item.category.isNotEmpty)
           .toList();
     }
     return const [];

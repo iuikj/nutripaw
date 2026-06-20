@@ -587,6 +587,30 @@ class Ingredient {
     this.protein,
     this.fat,
     this.carbohydrates,
+    this.dietaryFiber,
+    this.water,
+    this.iron,
+    this.zinc,
+    this.manganese,
+    this.magnesium,
+    this.sodium,
+    this.calcium,
+    this.phosphorus,
+    this.copper,
+    this.iodine,
+    this.potassium,
+    this.selenium,
+    this.vitaminA,
+    this.vitaminD,
+    this.vitaminE,
+    this.vitaminB1,
+    this.epa,
+    this.dha,
+    this.epaDha,
+    this.boneContent,
+    this.choline,
+    this.taurine,
+    this.cholesterol,
   });
 
   final String id;
@@ -602,6 +626,30 @@ class Ingredient {
   final double? protein;
   final double? fat;
   final double? carbohydrates;
+  final double? dietaryFiber;
+  final double? water;
+  final double? iron;
+  final double? zinc;
+  final double? manganese;
+  final double? magnesium;
+  final double? sodium;
+  final double? calcium;
+  final double? phosphorus;
+  final double? copper;
+  final double? iodine;
+  final double? potassium;
+  final double? selenium;
+  final double? vitaminA;
+  final double? vitaminD;
+  final double? vitaminE;
+  final double? vitaminB1;
+  final double? epa;
+  final double? dha;
+  final double? epaDha;
+  final double? boneContent;
+  final double? choline;
+  final double? taurine;
+  final double? cholesterol;
 
   factory Ingredient.fromJson(Map<String, dynamic> json) {
     return Ingredient(
@@ -618,6 +666,30 @@ class Ingredient {
       protein: _nullableDouble(json['protein']),
       fat: _nullableDouble(json['fat']),
       carbohydrates: _nullableDouble(json['carbohydrates']),
+      dietaryFiber: _nullableDouble(json['dietary_fiber']),
+      water: _nullableDouble(json['water']),
+      iron: _nullableDouble(json['iron']),
+      zinc: _nullableDouble(json['zinc']),
+      manganese: _nullableDouble(json['manganese']),
+      magnesium: _nullableDouble(json['magnesium']),
+      sodium: _nullableDouble(json['sodium']),
+      calcium: _nullableDouble(json['calcium']),
+      phosphorus: _nullableDouble(json['phosphorus']),
+      copper: _nullableDouble(json['copper']),
+      iodine: _nullableDouble(json['iodine']),
+      potassium: _nullableDouble(json['potassium']),
+      selenium: _nullableDouble(json['selenium']),
+      vitaminA: _nullableDouble(json['vitamin_a']),
+      vitaminD: _nullableDouble(json['vitamin_d']),
+      vitaminE: _nullableDouble(json['vitamin_e']),
+      vitaminB1: _nullableDouble(json['vitamin_b1']),
+      epa: _nullableDouble(json['epa']),
+      dha: _nullableDouble(json['dha']),
+      epaDha: _nullableDouble(json['epa_dha']),
+      boneContent: _nullableDouble(json['bone_content']),
+      choline: _nullableDouble(json['choline']),
+      taurine: _nullableDouble(json['taurine']),
+      cholesterol: _nullableDouble(json['cholesterol']),
     );
   }
 
@@ -634,6 +706,52 @@ class Ingredient {
   }
 }
 
+class IngredientPage {
+  const IngredientPage({
+    required this.items,
+    this.total = 0,
+    this.limit = 0,
+    this.offset = 0,
+  });
+
+  final List<Ingredient> items;
+  final int total;
+  final int limit;
+  final int offset;
+
+  factory IngredientPage.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'];
+    return IngredientPage(
+      items: rawItems is List
+          ? rawItems.map(_map).map(Ingredient.fromJson).toList()
+          : const [],
+      total: _int(json, 'total'),
+      limit: _int(json, 'limit'),
+      offset: _int(json, 'offset'),
+    );
+  }
+}
+
+class IngredientCategoryItem {
+  const IngredientCategoryItem({
+    required this.category,
+    required this.subCategory,
+    this.count = 0,
+  });
+
+  final String category;
+  final String subCategory;
+  final int count;
+
+  factory IngredientCategoryItem.fromJson(Map<String, dynamic> json) {
+    return IngredientCategoryItem(
+      category: _string(json, 'category'),
+      subCategory: _string(json, 'sub_category'),
+      count: _int(json, 'count'),
+    );
+  }
+}
+
 class IngredientDraft {
   const IngredientDraft({
     required this.name,
@@ -641,6 +759,35 @@ class IngredientDraft {
     this.subCategory = '',
     this.note,
     this.hasNutritionData = false,
+    this.iconKey,
+    this.calories,
+    this.protein,
+    this.fat,
+    this.carbohydrates,
+    this.dietaryFiber,
+    this.water,
+    this.iron,
+    this.zinc,
+    this.manganese,
+    this.magnesium,
+    this.sodium,
+    this.calcium,
+    this.phosphorus,
+    this.copper,
+    this.iodine,
+    this.potassium,
+    this.selenium,
+    this.vitaminA,
+    this.vitaminD,
+    this.vitaminE,
+    this.vitaminB1,
+    this.epa,
+    this.dha,
+    this.epaDha,
+    this.boneContent,
+    this.choline,
+    this.taurine,
+    this.cholesterol,
   });
 
   final String name;
@@ -648,6 +795,35 @@ class IngredientDraft {
   final String subCategory;
   final String? note;
   final bool hasNutritionData;
+  final String? iconKey;
+  final double? calories;
+  final double? protein;
+  final double? fat;
+  final double? carbohydrates;
+  final double? dietaryFiber;
+  final double? water;
+  final double? iron;
+  final double? zinc;
+  final double? manganese;
+  final double? magnesium;
+  final double? sodium;
+  final double? calcium;
+  final double? phosphorus;
+  final double? copper;
+  final double? iodine;
+  final double? potassium;
+  final double? selenium;
+  final double? vitaminA;
+  final double? vitaminD;
+  final double? vitaminE;
+  final double? vitaminB1;
+  final double? epa;
+  final double? dha;
+  final double? epaDha;
+  final double? boneContent;
+  final double? choline;
+  final double? taurine;
+  final double? cholesterol;
 
   Map<String, dynamic> toJson() {
     return {
@@ -656,6 +832,35 @@ class IngredientDraft {
       'sub_category': subCategory,
       if (note?.isNotEmpty == true) 'note': note,
       'has_nutrition_data': hasNutritionData,
+      if (iconKey?.isNotEmpty == true) 'icon_key': iconKey,
+      'calories': calories,
+      'protein': protein,
+      'fat': fat,
+      'carbohydrates': carbohydrates,
+      'dietary_fiber': dietaryFiber,
+      'water': water,
+      'iron': iron,
+      'zinc': zinc,
+      'manganese': manganese,
+      'magnesium': magnesium,
+      'sodium': sodium,
+      'calcium': calcium,
+      'phosphorus': phosphorus,
+      'copper': copper,
+      'iodine': iodine,
+      'potassium': potassium,
+      'selenium': selenium,
+      'vitamin_a': vitaminA,
+      'vitamin_d': vitaminD,
+      'vitamin_e': vitaminE,
+      'vitamin_b1': vitaminB1,
+      'epa': epa,
+      'dha': dha,
+      'epa_dha': epaDha,
+      'bone_content': boneContent,
+      'choline': choline,
+      'taurine': taurine,
+      'cholesterol': cholesterol,
     };
   }
 }

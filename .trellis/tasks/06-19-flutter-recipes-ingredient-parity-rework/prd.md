@@ -6,9 +6,9 @@ Rebuild the Flutter Recipes tab so saved plans, ingredient library filters, ingr
 
 ## Required Audit Inputs
 
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md`
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.json`
-- `.trellis/tasks/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.md`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/web-user-interaction-audit.json`
+- `.trellis/tasks/archive/2026-06/06-19-flutter-parity-audit-component-research/flutter-parity-component-audit.md`
 
 Relevant audit sections: Recipes `/recipes`, Ingredient sheet, Drawer And Sheet Contract, and `Recipes` under Major Parity Gaps.
 
@@ -17,6 +17,8 @@ Relevant audit sections: Recipes `/recipes`, Ingredient sheet, Drawer And Sheet 
 - Current Flutter Recipes uses a Material tab pattern and flat saved-plan list.
 - Web target uses a custom icon/title header, pill segmented tabs, collapsible saved-plan groups by pet, sticky ingredient filter block, visible card actions, confirm dialogs, and a large ingredient form sheet.
 - Ingredient sheet parity depends on shared sheet/drawer behavior.
+- Current `packages/mobile_api` ingredient support includes list/create/update/delete endpoints, but the public `Ingredient` and `IngredientDraft` models only expose a subset of Web nutrition fields and return categories as strings instead of `{category, sub_category, count}` items.
+- Current Flutter Recipes ViewModel fetches a single ingredient page (`limit: 80`) and filters keyword/category locally; Web parity requires API-backed keyword/category/subcategory/scope filters, total count, and load-more pagination.
 
 ## Dependencies
 
@@ -54,6 +56,7 @@ Relevant audit sections: Recipes `/recipes`, Ingredient sheet, Drawer And Sheet 
 - [ ] Ingredient add/edit sheet includes the audited full nutrition form and validation behavior.
 - [ ] Destructive actions use confirm dialogs and rollback/error behavior where Web does.
 - [ ] Widget tests cover main interactions and validation.
+- [ ] API-layer models and generated retrofit code support ingredient scope, pagination metadata, category/subcategory aggregation, icon keys, and full nutrition create/update payloads.
 
 ## Out Of Scope
 
