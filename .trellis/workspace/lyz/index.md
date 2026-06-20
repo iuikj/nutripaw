@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 15
-- **Last Active**: 2026-06-19
+- **Total Sessions**: 16
+- **Last Active**: 2026-06-20
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~702 | Active |
+| `journal-1.md` | ~736 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 16 | 2026-06-20 | Flutter calendar parity rework | `38c8645` | `codex/flutter-scaffold` |
 | 15 | 2026-06-19 | Flutter sheet drawer parity rework | `ba39e99` | `codex/flutter-scaffold` |
 | 14 | 2026-06-19 | Finish Flutter parity audit research | - | `codex/flutter-scaffold` |
 | 13 | 2026-06-19 | Flutter secondary flow parity | `bea4b5d` | `codex/flutter-scaffold` |

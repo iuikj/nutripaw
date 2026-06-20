@@ -700,3 +700,37 @@ Implemented shared Flutter sheet/drawer parity foundation: draggable long sheets
 ### Next Steps
 
 - None - task complete
+
+
+## Session 16: Flutter calendar parity rework
+
+**Date**: 2026-06-20
+**Task**: Flutter calendar parity rework
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Rebuilt the Flutter Calendar tab around audited Web parity: table_calendar month grid, Chinese calendar copy, markers and legend, selected-date plan/todo panel, todo export service, date query handoff, tests, and APK verification.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `38c8645` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
