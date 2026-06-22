@@ -287,7 +287,7 @@ class _SheetFooter extends StatelessWidget {
 }
 
 class NutriSheetCloseButton extends StatelessWidget {
-  const NutriSheetCloseButton({this.label = 'Cancel', super.key});
+  const NutriSheetCloseButton({this.label = '取消', super.key});
 
   final String label;
 

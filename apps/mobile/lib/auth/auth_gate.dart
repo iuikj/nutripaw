@@ -97,7 +97,7 @@ class RestrictedPreview extends ConsumerWidget {
                 ),
                 const SizedBox(height: NutriPawSpacing.lg),
                 Text(
-                  strict ? 'Sign in required' : 'Preview mode',
+                  strict ? '需要登录' : '预览模式',
                   style: Theme.of(
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
@@ -121,7 +121,7 @@ class RestrictedPreview extends ConsumerWidget {
                         .read(authControllerProvider.notifier)
                         .promptAuth(target: target, contextLabel: contextLabel);
                   },
-                  child: const Text('Sign in'),
+                  child: const Text('登录'),
                 ),
               ],
             ),

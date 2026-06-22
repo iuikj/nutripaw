@@ -12,4 +12,11 @@ void main() {
     expect(light.colorScheme.primary, NutriPawColors.primary);
     expect(dark.colorScheme.brightness, Brightness.dark);
   });
+
+  test('applies optional app font family to text theme', () {
+    final theme = NutriPawTheme.light(fontFamily: 'NutriPawCjk');
+
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'NutriPawCjk');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'NutriPawCjk');
+  });
 }

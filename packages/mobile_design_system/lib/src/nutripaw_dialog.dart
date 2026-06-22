@@ -12,7 +12,7 @@ Future<void> showNutriAlertDialog({
   required BuildContext context,
   required String title,
   required String message,
-  String actionLabel = 'OK',
+  String actionLabel = '知道了',
 }) {
   return showDialog<void>(
     context: context,
@@ -39,8 +39,8 @@ Future<bool> showNutriConfirmDialog({
   required String title,
   required String message,
   NutriConfirmCallback? onConfirm,
-  String confirmLabel = 'Confirm',
-  String cancelLabel = 'Cancel',
+  String confirmLabel = '确认',
+  String cancelLabel = '取消',
   bool destructive = false,
 }) async {
   final result = await showDialog<bool>(
@@ -66,8 +66,8 @@ class NutriConfirmDialog extends StatefulWidget {
     required this.title,
     required this.message,
     this.onConfirm,
-    this.confirmLabel = 'Confirm',
-    this.cancelLabel = 'Cancel',
+    this.confirmLabel = '确认',
+    this.cancelLabel = '取消',
     this.destructive = false,
     super.key,
   });

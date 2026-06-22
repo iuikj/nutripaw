@@ -26,23 +26,34 @@ void main() {
     expect(find.text('Momo'), findsWidgets);
   });
 
+  testWidgets('uses bundled CJK font family in app theme', (tester) async {
+    await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.text('NutriPaw'));
+    expect(
+      Theme.of(context).textTheme.bodyMedium?.fontFamily,
+      nutriPawCjkFontFamily,
+    );
+  });
+
   testWidgets('protected tab opens auth drawer then continues target', (
     tester,
   ) async {
     await tester.pumpWidget(_testApp());
 
-    await tester.tap(find.text('Calendar'));
+    await tester.tap(find.text('日历').last);
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Sign in to view feeding schedules and todos.'),
+      find.text('登录后查看饮食日程和待办。'),
       findsWidgets,
     );
 
     await tester.enterText(find.byType(TextField).at(0), 'momo@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'password');
     await tester.pump();
-    final signInButton = find.widgetWithText(TextButton, 'Sign in').last;
+    final signInButton = find.widgetWithText(TextButton, '继续').last;
     await tester.ensureVisible(signInButton);
     await tester.tap(signInButton);
     await tester.pump(const Duration(milliseconds: 600));
@@ -59,14 +70,14 @@ void main() {
     _goTo(tester, '/planning/detailed');
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign in required'), findsOneWidget);
-    expect(find.text('Sign in to run detailed AG-UI planning.'), findsWidgets);
+    expect(find.text('需要登录'), findsOneWidget);
+    expect(find.text('登录后运行 AG-UI 详细规划。'), findsWidgets);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Sign in').last);
+    await tester.tap(find.widgetWithText(TextButton, '登录').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Mock auth'), findsNothing);
-    expect(find.text('Sign in to run detailed AG-UI planning.'), findsWidgets);
+    expect(find.text('Mock 登录'), findsNothing);
+    expect(find.text('登录后运行 AG-UI 详细规划。'), findsWidgets);
   });
 
   testWidgets('auth drawer back steps through views before closing', (
@@ -74,28 +85,28 @@ void main() {
   ) async {
     await tester.pumpWidget(_testApp());
 
-    await tester.tap(find.text('Calendar'));
+    await tester.tap(find.text('日历').last);
     await tester.pumpAndSettle();
 
     final createAccountButton = find
-        .widgetWithText(TextButton, 'Create an account')
+        .widgetWithText(TextButton, '还没有账号？创建账号')
         .last;
     await tester.ensureVisible(createAccountButton);
     await tester.tap(createAccountButton);
     await tester.pumpAndSettle();
-    expect(find.text('Create your NutriPaw account'), findsOneWidget);
+    expect(find.text('创建你的宠物档案空间'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Continue your pet nutrition plan'), findsOneWidget);
+    expect(find.text('继续你的宠物营养规划'), findsOneWidget);
     expect(
-      find.text('Sign in to view feeding schedules and todos.'),
+      find.text('登录后查看饮食日程和待办。'),
       findsWidgets,
     );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Continue your pet nutrition plan'), findsNothing);
+    expect(find.text('继续你的宠物营养规划'), findsNothing);
   });
 
   testWidgets('/login exposes mock controls and signs in', (tester) async {
@@ -104,12 +115,12 @@ void main() {
     _goTo(tester, '/login');
     await tester.pumpAndSettle();
 
-    expect(find.text('Mock auth'), findsOneWidget);
+    expect(find.text('Mock 登录'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(0), 'momo@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'password');
     await tester.pump();
-    await tester.tap(find.widgetWithText(TextButton, 'Sign in').last);
+    await tester.tap(find.widgetWithText(TextButton, '继续').last);
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -131,10 +142,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Plan').last);
+    await tester.tap(find.text('规划').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Plan Summary'), findsWidgets);
+    expect(find.text('专属计划'), findsWidgets);
     expect(find.text('4 week balanced nutrition plan'), findsOneWidget);
   });
 
@@ -192,23 +203,23 @@ void main() {
 
     _goTo(tester, '/profile/edit');
     await tester.pumpAndSettle();
-    expect(find.text('Edit profile'), findsWidgets);
-    expect(find.text('Save profile'), findsOneWidget);
+    expect(find.text('编辑资料'), findsWidgets);
+    expect(find.text('保存资料'), findsOneWidget);
 
     _goTo(tester, '/pet/edit/momo');
     await tester.pumpAndSettle();
-    expect(find.text('Edit Momo'), findsOneWidget);
-    expect(find.text('Delete pet'), findsOneWidget);
+    expect(find.text('编辑 Momo'), findsOneWidget);
+    expect(find.text('删除宠物'), findsOneWidget);
 
     _goTo(tester, '/pet/momo/weight');
     await tester.pumpAndSettle();
-    expect(find.text('Weight trend'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
+    expect(find.text('体重趋势'), findsOneWidget);
+    expect(find.text('历史'), findsOneWidget);
 
     _goTo(tester, '/dashboard/daily');
     await tester.pumpAndSettle();
-    expect(find.text('Daily dashboard'), findsOneWidget);
-    expect(find.text('Meals'), findsWidgets);
+    expect(find.text('每日看板'), findsOneWidget);
+    expect(find.text('餐食'), findsWidgets);
   });
 
   testWidgets('onboarding preserves draft data across steps', (tester) async {
@@ -225,19 +236,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Baozi');
     await tester.pump();
-    await tester.tap(find.widgetWithText(TextButton, 'Next').last);
+    await tester.tap(find.widgetWithText(TextButton, '下一步').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Pet details'), findsOneWidget);
+    expect(find.text('宠物信息'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Next').last);
+    await tester.tap(find.widgetWithText(TextButton, '下一步').last);
     await tester.pumpAndSettle();
-    expect(find.text('Health notes'), findsOneWidget);
+    expect(find.text('健康备注'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Finish onboarding').last);
+    await tester.tap(find.widgetWithText(TextButton, '完成档案').last);
     await tester.pumpAndSettle();
-    expect(find.text('Profile'), findsWidgets);
-    expect(find.text('Pet profile created.'), findsOneWidget);
+    expect(find.text('我的'), findsWidgets);
+    expect(find.text('宠物档案已创建。'), findsOneWidget);
   });
 
   testWidgets('pet edit delete and weight record use native overlays', (
@@ -257,17 +268,17 @@ void main() {
 
     _goTo(tester, '/pet/edit/momo');
     await tester.pumpAndSettle();
-    final deletePetButton = find.widgetWithText(TextButton, 'Delete pet').last;
+    final deletePetButton = find.widgetWithText(TextButton, '删除宠物').last;
     await tester.ensureVisible(deletePetButton);
     await tester.tap(deletePetButton);
     await tester.pumpAndSettle();
-    expect(find.text('Delete Momo?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel').last);
+    expect(find.text('删除 Momo？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '取消').last);
     await tester.pumpAndSettle();
 
     _goTo(tester, '/pet/momo/weight');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Record').last);
+    await tester.tap(find.widgetWithText(TextButton, '记录').last);
     await tester.pumpAndSettle();
     expect(find.text('记录体重'), findsWidgets);
     expect(find.text('保存'), findsOneWidget);
@@ -359,7 +370,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_currentLocation(tester), contains('/dashboard/daily?date='));
-    expect(find.text('Daily dashboard'), findsOneWidget);
+    expect(find.text('每日看板'), findsOneWidget);
   });
 
   testWidgets('recipes ingredient tab exposes audited form and validation', (
@@ -419,7 +430,7 @@ void main() {
 
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
-    expect(find.text('Meal reopened.'), findsOneWidget);
+    expect(find.text('餐食已重新打开。'), findsOneWidget);
 
     await tester.tap(find.text('Chicken pumpkin breakfast').first);
     await tester.pumpAndSettle();

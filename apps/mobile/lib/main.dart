@@ -24,6 +24,8 @@ import 'features/recipes/recipes_page.dart';
 import 'features/secondary_flows/secondary_flow_pages.dart';
 import 'shared/nutri_shell.dart';
 
+const nutriPawCjkFontFamily = 'NutriPawCjk';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final environment = await MobileEnvironment.load();
@@ -56,8 +58,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/calendar',
                 builder: (context, state) => const PreviewableRoute(
-                  title: 'Calendar',
-                  contextLabel: 'Sign in to view feeding schedules and todos.',
+                  title: '饮食日历',
+                  contextLabel: '登录后查看饮食日程和待办。',
                   target: '/calendar',
                   child: CalendarPage(),
                 ),
@@ -69,9 +71,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/plan/create',
                 builder: (context, state) => const PreviewableRoute(
-                  title: 'Create Plan',
-                  contextLabel:
-                      'Sign in to continue creating a nutrition plan.',
+                  title: '创建饮食计划',
+                  contextLabel: '登录后继续创建营养计划。',
                   target: '/plan/create',
                   child: CreatePlanPage(),
                 ),
@@ -79,8 +80,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/plan/summary',
                 builder: (context, state) => PreviewableRoute(
-                  title: 'Plan Summary',
-                  contextLabel: 'Sign in to view saved plan results.',
+                  title: '专属计划',
+                  contextLabel: '登录后查看已保存的计划结果。',
                   target: '/plan/summary',
                   child: PlanSummaryPage(
                     planId:
@@ -96,8 +97,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/recipes',
                 builder: (context, state) => const PreviewableRoute(
-                  title: 'Recipes',
-                  contextLabel: 'Sign in to manage diet plans and ingredients.',
+                  title: '食谱库',
+                  contextLabel: '登录后管理饮食计划和食材库。',
                   target: '/recipes',
                   child: RecipesPage(),
                 ),
@@ -109,9 +110,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/profile',
                 builder: (context, state) => const PreviewableRoute(
-                  title: 'Profile',
-                  contextLabel:
-                      'Sign in to manage pet profiles and account settings.',
+                  title: '我的',
+                  contextLabel: '登录后管理宠物档案和账号设置。',
                   target: '/profile',
                   child: ProfilePage(),
                 ),
@@ -128,8 +128,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/planning',
         builder: (context, state) => const ProtectedRoute(
-          title: 'Planning',
-          contextLabel: 'Sign in to continue the current generation run.',
+          title: '正在生成计划',
+          contextLabel: '登录后继续当前计划生成任务。',
           target: '/planning',
           child: PlanGenerationPage(),
         ),
@@ -137,8 +137,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/planning/detailed',
         builder: (context, state) => const ProtectedRoute(
-          title: 'Detailed Plan WebView',
-          contextLabel: 'Sign in to run detailed AG-UI planning.',
+          title: '详细规划 WebView',
+          contextLabel: '登录后运行 AG-UI 详细规划。',
           target: '/planning/detailed',
           child: AguiWebViewPage(),
         ),
@@ -146,8 +146,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding/step1',
         builder: (context, state) => ProtectedRoute(
-          title: 'Pet onboarding',
-          contextLabel: 'Sign in to add a pet profile.',
+          title: '创建宠物档案',
+          contextLabel: '登录后添加宠物档案。',
           target: state.uri.toString(),
           child: OnboardingStep1Page(
             referrer: state.uri.queryParameters['from'],
@@ -157,8 +157,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding/step2',
         builder: (context, state) => ProtectedRoute(
-          title: 'Pet onboarding',
-          contextLabel: 'Sign in to continue pet onboarding.',
+          title: '创建宠物档案',
+          contextLabel: '登录后继续填写宠物档案。',
           target: state.uri.toString(),
           child: const OnboardingStep2Page(),
         ),
@@ -166,8 +166,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding/step3',
         builder: (context, state) => ProtectedRoute(
-          title: 'Pet onboarding',
-          contextLabel: 'Sign in to finish pet onboarding.',
+          title: '创建宠物档案',
+          contextLabel: '登录后完成宠物档案。',
           target: state.uri.toString(),
           child: const OnboardingStep3Page(),
         ),
@@ -175,8 +175,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile/edit',
         builder: (context, state) => const ProtectedRoute(
-          title: 'Edit profile',
-          contextLabel: 'Sign in to edit your profile.',
+          title: '编辑资料',
+          contextLabel: '登录后编辑你的资料。',
           target: '/profile/edit',
           child: ProfileEditPage(),
         ),
@@ -184,8 +184,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/pet/edit/:id',
         builder: (context, state) => ProtectedRoute(
-          title: 'Edit pet',
-          contextLabel: 'Sign in to edit pet details.',
+          title: '编辑宠物',
+          contextLabel: '登录后编辑宠物资料。',
           target: state.uri.toString(),
           child: PetEditPage(petId: state.pathParameters['id'] ?? ''),
         ),
@@ -193,8 +193,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/pet/:id/weight',
         builder: (context, state) => ProtectedRoute(
-          title: 'Weight trend',
-          contextLabel: 'Sign in to view weight trends.',
+          title: '体重趋势',
+          contextLabel: '登录后查看体重趋势。',
           target: state.uri.toString(),
           child: WeightTrendPage(petId: state.pathParameters['id'] ?? ''),
         ),
@@ -206,8 +206,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             state.uri.queryParameters['date'] ?? '',
           );
           return ProtectedRoute(
-            title: 'Daily dashboard',
-            contextLabel: 'Sign in to view the daily dashboard.',
+            title: '每日看板',
+            contextLabel: '登录后查看每日执行看板。',
             target: state.uri.toString(),
             child: DailyDashboardPage(initialDate: date),
           );
@@ -225,8 +225,8 @@ class NutriPawMobileApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'NutriPaw',
-      theme: NutriPawTheme.light(),
-      darkTheme: NutriPawTheme.dark(),
+      theme: NutriPawTheme.light(fontFamily: nutriPawCjkFontFamily),
+      darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
       builder: (context, child) {
         return NutriToastHost(
           child: AuthDrawerHost(
@@ -249,26 +249,26 @@ class _TabShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.path;
     final tabs = const [
-      NutriBottomNavItem(path: '/', label: 'Home', icon: Icons.home_rounded),
+      NutriBottomNavItem(path: '/', label: '主页', icon: Icons.home_rounded),
       NutriBottomNavItem(
         path: '/calendar',
-        label: 'Calendar',
+        label: '日历',
         icon: Icons.calendar_month_rounded,
       ),
       NutriBottomNavItem(
         path: '/plan/create',
-        label: 'Plan',
-        icon: Icons.auto_awesome_rounded,
+        label: '规划',
+        icon: Icons.menu_book_rounded,
         activePaths: ['/plan/create', '/plan/summary', '/planning'],
       ),
       NutriBottomNavItem(
         path: '/recipes',
-        label: 'Recipes',
+        label: '食谱',
         icon: Icons.restaurant_menu_rounded,
       ),
       NutriBottomNavItem(
         path: '/profile',
-        label: 'Profile',
+        label: '我的',
         icon: Icons.person_rounded,
       ),
     ];
@@ -279,7 +279,9 @@ class _TabShell extends ConsumerWidget {
         items: tabs,
         currentPath: location,
         onSelected: (item) {
-          final target = item.label == 'Plan' ? _planTarget(ref) : item.path;
+          final target = item.path == '/plan/create'
+              ? _planTarget(ref)
+              : item.path;
           final branchIndex = tabs.indexOf(item);
           final auth = ref.read(authControllerProvider);
           if (target != '/' && !auth.isAuthenticated) {
@@ -315,19 +317,19 @@ String _planTarget(WidgetRef ref) {
 
 String _authContextForTarget(String target) {
   if (target.startsWith('/calendar')) {
-    return 'Sign in to view feeding schedules and todos.';
+    return '登录后查看饮食日程和待办。';
   }
   if (target.startsWith('/recipes')) {
-    return 'Sign in to manage diet plans and ingredients.';
+    return '登录后管理饮食计划和食材库。';
   }
   if (target.startsWith('/plan/summary')) {
-    return 'Sign in to view saved plan results.';
+    return '登录后查看已保存的计划结果。';
   }
   if (target.startsWith('/plan') || target.startsWith('/planning')) {
-    return 'Sign in to continue creating a nutrition plan.';
+    return '登录后继续创建营养计划。';
   }
   if (target.startsWith('/profile')) {
-    return 'Sign in to manage pet profiles and account settings.';
+    return '登录后管理宠物档案和账号设置。';
   }
-  return 'Sign in to continue.';
+  return '登录后继续。';
 }

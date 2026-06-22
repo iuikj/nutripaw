@@ -49,8 +49,8 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
     final state = ref.watch(secondaryFlowViewModelProvider);
     final draft = state.onboardingDraft;
     return _SecondaryScaffold(
-      title: 'Pet onboarding',
-      subtitle: 'Step 1 of 3',
+      title: '创建宠物档案',
+      subtitle: '第 1 步，共 3 步',
       backTarget: draft.referrer,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,14 +58,14 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
           const NutriStepIndicator(totalSteps: 3, currentStep: 1),
           const SizedBox(height: NutriPawSpacing.lg),
           _AvatarActionCard(
-            title: 'Profile photo',
-            subtitle: 'Camera and gallery entry points are native actions.',
+            title: '宠物头像',
+            subtitle: '拍照或从相册选择头像。',
             onPressed: () => _showAvatarActions(context),
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriTextField(
             controller: _name,
-            label: 'Pet name',
+            label: '宠物名称',
             hintText: 'Momo',
             required: true,
             errorText: state.errorMessage,
@@ -73,11 +73,11 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriSelect<String>(
-            label: 'Species',
+            label: '类型',
             value: draft.species,
             options: const [
-              NutriSelectOption(value: 'dog', label: 'Dog'),
-              NutriSelectOption(value: 'cat', label: 'Cat'),
+              NutriSelectOption(value: 'dog', label: '狗'),
+              NutriSelectOption(value: 'cat', label: '猫'),
             ],
             onChanged: (value) =>
                 _update(draft.copyWith(species: value ?? draft.species)),
@@ -99,7 +99,7 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
                 '/onboarding/step2?from=${Uri.encodeComponent(draft.referrer)}',
               );
             },
-            child: const Text('Next'),
+            child: const Text('下一步'),
           ),
         ],
       ),
@@ -120,7 +120,7 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
       final status = ref.read(secondaryFlowViewModelProvider).avatarStatus;
       NutriToast.show(
         context,
-        status ?? 'Avatar action finished.',
+        status ?? '头像操作已完成。',
         variant: NutriToastVariant.info,
         id: 'onboarding-avatar',
       );
@@ -136,8 +136,8 @@ class OnboardingStep2Page extends ConsumerWidget {
     final draft = ref.watch(secondaryFlowViewModelProvider).onboardingDraft;
     final viewModel = ref.read(secondaryFlowViewModelProvider.notifier);
     return _SecondaryScaffold(
-      title: 'Pet details',
-      subtitle: 'Step 2 of 3',
+      title: '宠物信息',
+      subtitle: '第 2 步，共 3 步',
       backTarget:
           '/onboarding/step1?from=${Uri.encodeComponent(draft.referrer)}',
       body: Column(
@@ -146,7 +146,7 @@ class OnboardingStep2Page extends ConsumerWidget {
           const NutriStepIndicator(totalSteps: 3, currentStep: 2),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriTextField(
-            label: 'Breed',
+            label: '品种',
             hintText: draft.species == 'cat'
                 ? 'British Shorthair'
                 : 'Golden Retriever',
@@ -156,7 +156,7 @@ class OnboardingStep2Page extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           _PickerRow(
-            label: 'Age',
+            label: '年龄',
             value: '${draft.ageMonths} months',
             icon: Icons.cake_rounded,
             onTap: () async {
@@ -165,7 +165,7 @@ class OnboardingStep2Page extends ConsumerWidget {
                 min: 1,
                 max: 240,
                 initialValue: draft.ageMonths,
-                title: 'Choose age',
+                title: '选择年龄',
                 suffix: 'm',
               );
               if (value != null) {
@@ -175,7 +175,7 @@ class OnboardingStep2Page extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           _PickerRow(
-            label: 'Weight',
+            label: '体重',
             value: '${draft.weightKg.toStringAsFixed(1)} kg',
             icon: Icons.monitor_weight_rounded,
             onTap: () async {
@@ -190,12 +190,12 @@ class OnboardingStep2Page extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriSelect<String>(
-            label: 'Gender',
+            label: '性别',
             value: draft.gender,
             options: const [
-              NutriSelectOption(value: 'female', label: 'Female'),
-              NutriSelectOption(value: 'male', label: 'Male'),
-              NutriSelectOption(value: 'unknown', label: 'Unknown'),
+              NutriSelectOption(value: 'female', label: '雌性'),
+              NutriSelectOption(value: 'male', label: '雄性'),
+              NutriSelectOption(value: 'unknown', label: '未知'),
             ],
             onChanged: (value) =>
                 viewModel.updateOnboarding(draft.copyWith(gender: value)),
@@ -208,7 +208,7 @@ class OnboardingStep2Page extends ConsumerWidget {
             onPressed: () => context.go(
               '/onboarding/step3?from=${Uri.encodeComponent(draft.referrer)}',
             ),
-            child: const Text('Next'),
+            child: const Text('下一步'),
           ),
         ],
       ),
@@ -225,8 +225,8 @@ class OnboardingStep3Page extends ConsumerWidget {
     final draft = state.onboardingDraft;
     final viewModel = ref.read(secondaryFlowViewModelProvider.notifier);
     return _SecondaryScaffold(
-      title: 'Health notes',
-      subtitle: 'Step 3 of 3',
+      title: '健康备注',
+      subtitle: '第 3 步，共 3 步',
       backTarget:
           '/onboarding/step2?from=${Uri.encodeComponent(draft.referrer)}',
       body: Column(
@@ -235,7 +235,7 @@ class OnboardingStep3Page extends ConsumerWidget {
           const NutriStepIndicator(totalSteps: 3, currentStep: 3),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriChipInput(
-            label: 'Allergens',
+            label: '过敏源',
             hintText: 'beef',
             values: draft.allergens,
             onChanged: (values) =>
@@ -243,7 +243,7 @@ class OnboardingStep3Page extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriChipInput(
-            label: 'Health issues',
+            label: '健康问题',
             hintText: 'joint support',
             values: draft.healthIssues,
             onChanged: (values) => viewModel.updateOnboarding(
@@ -252,8 +252,8 @@ class OnboardingStep3Page extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextarea(
-            label: 'Care notes',
-            hintText: 'Food preferences, medication, or behavior notes',
+            label: '护理备注',
+            hintText: '饮食偏好、用药或行为备注',
             controller: TextEditingController(text: draft.notes),
             onChanged: (value) =>
                 viewModel.updateOnboarding(draft.copyWith(notes: value)),
@@ -276,13 +276,13 @@ class OnboardingStep3Page extends ConsumerWidget {
               }
               NutriToast.show(
                 context,
-                'Pet profile created.',
+                '宠物档案已创建。',
                 variant: NutriToastVariant.success,
                 id: 'onboarding-complete',
               );
               context.go(draft.referrer);
             },
-            child: const Text('Finish onboarding'),
+            child: const Text('完成档案'),
           ),
         ],
       ),
@@ -324,21 +324,21 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     final state = ref.watch(secondaryFlowViewModelProvider);
     final draft = state.profileDraft;
     return _SecondaryScaffold(
-      title: 'Edit profile',
-      subtitle: 'Avatar, name, phone, and email',
+      title: '编辑资料',
+      subtitle: '头像、姓名、手机号和邮箱',
       backTarget: '/profile',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _AvatarActionCard(
             title: state.user.displayName,
-            subtitle: state.avatarStatus ?? 'Choose camera or gallery.',
+            subtitle: state.avatarStatus ?? '选择拍照或相册上传。',
             onPressed: () => _showAvatarActions(context),
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriTextField(
             controller: _name,
-            label: 'Name',
+            label: '名称',
             required: true,
             errorText: state.errorMessage,
             onChanged: (value) => _update(draft.copyWith(displayName: value)),
@@ -346,14 +346,14 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextField(
             controller: _phone,
-            label: 'Phone',
+            label: '手机号',
             keyboardType: TextInputType.phone,
             onChanged: (value) => _update(draft.copyWith(phone: value)),
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextField(
             controller: _email,
-            label: 'Email',
+            label: '邮箱',
             keyboardType: TextInputType.emailAddress,
             required: true,
             onChanged: (value) => _update(draft.copyWith(email: value)),
@@ -371,14 +371,14 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
               if (saved && context.mounted) {
                 NutriToast.show(
                   context,
-                  'Profile saved.',
+                  '资料已保存。',
                   variant: NutriToastVariant.success,
                   id: 'profile-save',
                 );
                 context.go('/profile');
               }
             },
-            child: const Text('Save profile'),
+            child: const Text('保存资料'),
           ),
         ],
       ),
@@ -399,7 +399,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       NutriToast.show(
         context,
         ref.read(secondaryFlowViewModelProvider).avatarStatus ??
-            'Avatar action finished.',
+            '头像操作已完成。',
         variant: NutriToastVariant.info,
         id: 'profile-avatar',
       );
@@ -419,16 +419,16 @@ class PetEditPage extends ConsumerWidget {
     final draft = state.petDrafts[petId];
     if (pet == null || draft == null) {
       return _SecondaryScaffold(
-        title: 'Pet edit',
+        title: '编辑宠物',
         backTarget: '/profile',
         body: EmptyStateCard(
           icon: Icons.pets_rounded,
-          title: 'Pet not found',
-          message: 'The profile may have been deleted.',
+          title: '未找到宠物',
+          message: '这个档案可能已被删除。',
           action: NutriButton(
             icon: Icons.arrow_back_rounded,
             onPressed: () => context.go('/profile'),
-            child: const Text('Back to profile'),
+            child: const Text('返回我的'),
           ),
         ),
       );
@@ -436,7 +436,7 @@ class PetEditPage extends ConsumerWidget {
 
     final viewModel = ref.read(secondaryFlowViewModelProvider.notifier);
     return _SecondaryScaffold(
-      title: 'Edit ${pet.name}',
+      title: '编辑 ${pet.name}',
       subtitle: pet.subtitle,
       backTarget: '/profile',
       body: Column(
@@ -445,7 +445,7 @@ class PetEditPage extends ConsumerWidget {
           _AvatarActionCard(
             title: draft.name,
             subtitle:
-                state.avatarStatus ?? 'Pet avatar uses native image actions.',
+                state.avatarStatus ?? '宠物头像使用原生图片选择。',
             icon: draft.species == 'cat'
                 ? Icons.pets_rounded
                 : Icons.cruelty_free_rounded,
@@ -458,7 +458,7 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriTextField(
-            label: 'Name',
+            label: '名称',
             required: true,
             controller: TextEditingController(text: draft.name),
             errorText: state.errorMessage,
@@ -467,11 +467,11 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriSelect<String>(
-            label: 'Species',
+            label: '类型',
             value: draft.species,
             options: const [
-              NutriSelectOption(value: 'dog', label: 'Dog'),
-              NutriSelectOption(value: 'cat', label: 'Cat'),
+              NutriSelectOption(value: 'dog', label: '狗'),
+              NutriSelectOption(value: 'cat', label: '猫'),
             ],
             onChanged: (value) => viewModel.updatePetDraft(
               petId,
@@ -480,14 +480,14 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextField(
-            label: 'Breed',
+            label: '品种',
             controller: TextEditingController(text: draft.breed),
             onChanged: (value) =>
                 viewModel.updatePetDraft(petId, draft.copyWith(breed: value)),
           ),
           const SizedBox(height: NutriPawSpacing.md),
           _PickerRow(
-            label: 'Age',
+            label: '年龄',
             value: '${draft.ageMonths} months',
             icon: Icons.cake_rounded,
             onTap: () async {
@@ -496,7 +496,7 @@ class PetEditPage extends ConsumerWidget {
                 min: 1,
                 max: 240,
                 initialValue: draft.ageMonths,
-                title: 'Choose age',
+                title: '选择年龄',
                 suffix: 'm',
               );
               if (value != null) {
@@ -509,7 +509,7 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           _PickerRow(
-            label: 'Weight',
+            label: '体重',
             value: '${draft.weightKg.toStringAsFixed(1)} kg',
             icon: Icons.monitor_weight_rounded,
             onTap: () async {
@@ -527,7 +527,7 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriChipInput(
-            label: 'Allergens',
+            label: '过敏源',
             values: draft.allergens,
             onChanged: (values) => viewModel.updatePetDraft(
               petId,
@@ -536,7 +536,7 @@ class PetEditPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriChipInput(
-            label: 'Health issues',
+            label: '健康问题',
             values: draft.healthIssues,
             onChanged: (values) => viewModel.updatePetDraft(
               petId,
@@ -554,14 +554,14 @@ class PetEditPage extends ConsumerWidget {
               if (saved && context.mounted) {
                 NutriToast.show(
                   context,
-                  'Pet profile saved.',
+                  '宠物资料已保存。',
                   variant: NutriToastVariant.success,
                   id: 'pet-save',
                 );
                 context.go('/profile');
               }
             },
-            child: const Text('Save pet'),
+            child: const Text('保存宠物'),
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriButton(
@@ -569,7 +569,7 @@ class PetEditPage extends ConsumerWidget {
             variant: NutriButtonVariant.destructive,
             icon: Icons.delete_rounded,
             onPressed: () => _confirmDelete(context, ref, pet),
-            child: const Text('Delete pet'),
+            child: const Text('删除宠物'),
           ),
         ],
       ),
@@ -583,9 +583,9 @@ class PetEditPage extends ConsumerWidget {
   ) async {
     final confirmed = await showNutriConfirmDialog(
       context: context,
-      title: 'Delete ${pet.name}?',
-      message: 'This removes the pet profile from the native app view.',
-      confirmLabel: 'Delete',
+      title: '删除 ${pet.name}？',
+      message: '这会从原生应用视图中移除该宠物档案。',
+      confirmLabel: '删除',
       destructive: true,
     );
     if (!confirmed) {
@@ -595,7 +595,7 @@ class PetEditPage extends ConsumerWidget {
     if (context.mounted) {
       NutriToast.show(
         context,
-        '${pet.name} deleted.',
+        '${pet.name} 已删除。',
         variant: NutriToastVariant.success,
         id: 'pet-delete',
       );
@@ -618,7 +618,7 @@ class WeightTrendPage extends ConsumerWidget {
         .toList();
     final latest = records.isEmpty ? null : records.first;
     return _SecondaryScaffold(
-      title: 'Weight trend',
+      title: '体重趋势',
       subtitle: pet.name,
       backTarget: '/profile',
       body: Column(
@@ -628,7 +628,7 @@ class WeightTrendPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: NutriMetricCard(
-                  label: 'Latest',
+                  label: '最新',
                   value: latest == null
                       ? '-- kg'
                       : '${latest.weight.toStringAsFixed(1)} kg',
@@ -639,9 +639,9 @@ class WeightTrendPage extends ConsumerWidget {
               const SizedBox(width: NutriPawSpacing.sm),
               Expanded(
                 child: NutriMetricCard(
-                  label: 'Records',
+                  label: '记录',
                   value: '${records.length}',
-                  subtitle: 'history entries',
+                  subtitle: '历史条目',
                   icon: Icons.insights_rounded,
                   accentColor: NutriPawColors.info,
                 ),
@@ -654,8 +654,8 @@ class WeightTrendPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SectionHeader(
-                  title: 'Trend',
-                  subtitle: 'Recent weight records',
+                  title: '趋势',
+                  subtitle: '最近体重记录',
                 ),
                 const SizedBox(height: NutriPawSpacing.md),
                 for (final record in records) ...[
@@ -678,24 +678,24 @@ class WeightTrendPage extends ConsumerWidget {
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           SectionHeader(
-            title: 'History',
+            title: '历史',
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.add_rounded,
               onPressed: () => _recordWeight(context, ref, pet),
-              child: const Text('Record'),
+              child: const Text('记录'),
             ),
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           if (records.isEmpty)
             EmptyStateCard(
               icon: Icons.monitor_weight_rounded,
-              title: 'No weight records',
-              message: 'Record the first weight to start the chart.',
+              title: '暂无体重记录',
+              message: '记录第一次体重后即可查看趋势。',
               action: NutriButton(
                 icon: Icons.add_rounded,
                 onPressed: () => _recordWeight(context, ref, pet),
-                child: const Text('Record weight'),
+                child: const Text('记录体重'),
               ),
             )
           else
@@ -708,7 +708,7 @@ class WeightTrendPage extends ConsumerWidget {
                   title: record.recordedDate,
                   actions: [
                     NutriActionItem(
-                      label: 'Delete',
+                      label: '删除',
                       icon: Icons.delete_rounded,
                       destructive: true,
                       onSelected: () => _deleteWeight(context, ref, record),
@@ -746,7 +746,7 @@ class WeightTrendPage extends ConsumerWidget {
     if (context.mounted) {
       NutriToast.show(
         context,
-        'Weight recorded.',
+        '体重已记录。',
         variant: NutriToastVariant.success,
         id: 'weight-record',
       );
@@ -760,10 +760,10 @@ class WeightTrendPage extends ConsumerWidget {
   ) async {
     final confirmed = await showNutriConfirmDialog(
       context: context,
-      title: 'Delete weight record?',
+      title: '删除体重记录？',
       message:
-          '${record.weight.toStringAsFixed(1)} kg on ${record.recordedDate}',
-      confirmLabel: 'Delete',
+          '${record.recordedDate} · ${record.weight.toStringAsFixed(1)} kg',
+      confirmLabel: '删除',
       destructive: true,
     );
     if (!confirmed) {
@@ -799,7 +799,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
     final pet = state.selectedPet;
     final completed = state.meals.where((meal) => meal.isCompleted).length;
     return _SecondaryScaffold(
-      title: 'Daily dashboard',
+      title: '每日看板',
       subtitle: '${pet.name} · ${_formatLongDate(state.selectedDate)}',
       backTarget: '/calendar',
       body: Column(
@@ -809,7 +809,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
             children: [
               Expanded(
                 child: NutriMetricCard(
-                  label: 'Meals',
+                  label: '餐食',
                   value: '$completed/${state.meals.length}',
                   progress: state.meals.isEmpty
                       ? 0
@@ -820,9 +820,9 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
               const SizedBox(width: NutriPawSpacing.sm),
               Expanded(
                 child: NutriMetricCard(
-                  label: 'Calories',
+                  label: '热量',
                   value: '780',
-                  subtitle: 'of 1320 kcal',
+                  subtitle: '共 1320 kcal',
                   progress: 0.59,
                   icon: Icons.local_fire_department_rounded,
                   accentColor: NutriPawColors.warning,
@@ -850,12 +850,12 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           SectionHeader(
-            title: 'Meals',
+            title: '餐食',
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.monitor_weight_rounded,
               onPressed: () => _recordWeight(context, ref, pet),
-              child: const Text('Weight'),
+              child: const Text('体重'),
             ),
           ),
           const SizedBox(height: NutriPawSpacing.sm),
@@ -872,7 +872,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
                     .toggleMeal(meal.id, value);
                 NutriToast.show(
                   context,
-                  value ? 'Meal completed.' : 'Meal reopened.',
+                  value ? '餐食已完成。' : '餐食已重新打开。',
                   variant: NutriToastVariant.success,
                   id: 'meal-${meal.id}',
                 );
@@ -894,7 +894,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
             const SizedBox(height: NutriPawSpacing.sm),
           ],
           const SizedBox(height: NutriPawSpacing.lg),
-          SectionHeader(title: 'Plan details', subtitle: state.plan.title),
+          SectionHeader(title: '计划详情', subtitle: state.plan.title),
           const SizedBox(height: NutriPawSpacing.sm),
           for (final day in state.plan.days.take(1))
             for (final meal in day.meals) ...[
@@ -941,7 +941,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
       if (context.mounted) {
         NutriToast.show(
           context,
-          'Weight recorded.',
+          '体重已记录。',
           variant: NutriToastVariant.success,
           id: 'daily-weight',
         );
@@ -1034,7 +1034,7 @@ class _AvatarActionCard extends StatelessWidget {
           ),
           NutriIconButton(
             icon: Icons.add_a_photo_rounded,
-            tooltip: 'Choose image',
+            tooltip: '选择图片',
             onPressed: onPressed,
           ),
         ],
@@ -1071,19 +1071,19 @@ class _PickerRow extends StatelessWidget {
 Future<ImageSource?> _pickImageSource(BuildContext context) {
   return showNutriSheet<ImageSource>(
     context: context,
-    title: 'Choose image',
+    title: '选择图片',
     builder: (context) => Column(
       children: [
         NutriListRow(
-          title: 'Camera',
-          subtitle: 'Take a new photo',
+          title: '拍照',
+          subtitle: '拍摄一张新照片',
           leading: const Icon(Icons.photo_camera_rounded),
           onTap: () => Navigator.of(context).pop(ImageSource.camera),
         ),
         const SizedBox(height: NutriPawSpacing.sm),
         NutriListRow(
-          title: 'Gallery',
-          subtitle: 'Select from device photos',
+          title: '相册',
+          subtitle: '从设备照片中选择',
           leading: const Icon(Icons.photo_library_rounded),
           onTap: () => Navigator.of(context).pop(ImageSource.gallery),
         ),

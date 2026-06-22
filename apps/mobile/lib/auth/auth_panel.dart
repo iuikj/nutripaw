@@ -71,9 +71,9 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
         ],
         Text(
           switch (view) {
-            AuthView.login => 'Continue your pet nutrition plan',
-            AuthView.register => 'Create your NutriPaw account',
-            AuthView.reset => 'Reset your password',
+            AuthView.login => '继续你的宠物营养规划',
+            AuthView.register => '创建你的宠物档案空间',
+            AuthView.reset => '找回访问权限',
           },
           style: Theme.of(
             context,
@@ -82,11 +82,9 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
         const SizedBox(height: NutriPawSpacing.sm),
         Text(
           switch (view) {
-            AuthView.login =>
-              'Sign in to sync pets, meals, plans, and reminders.',
-            AuthView.register =>
-              'Save pet profiles and personalized diet plans.',
-            AuthView.reset => 'Verify your email, then choose a new password.',
+            AuthView.login => '登录后同步宠物档案、饮食计划和提醒。',
+            AuthView.register => '创建账号后即可保存宠物档案和专属饮食计划。',
+            AuthView.reset => '输入注册邮箱，完成验证后设置新密码。',
           },
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: NutriPawColors.textMutedFor(Theme.of(context).brightness),
@@ -95,7 +93,7 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
         if (_error != null) ...[
           const SizedBox(height: NutriPawSpacing.md),
           NutriInlineAlert(
-            title: 'Auth issue',
+            title: '登录异常',
             message: _error!,
             variant: NutriBadgeVariant.destructive,
             icon: Icons.error_rounded,
@@ -159,10 +157,8 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
             type: MaterialType.transparency,
             child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Mock auth'),
-              subtitle: const Text(
-                'Uses local secure mock tokens until backend auth endpoints land.',
-              ),
+              title: const Text('Mock 登录'),
+              subtitle: const Text('使用本地 Mock token，便于在后端登录接口接入前调试。'),
               value: auth.mockMode,
               onChanged: controller.setMockMode,
             ),
@@ -196,7 +192,7 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
     }
     NutriToast.show(
       context,
-      auth.view == AuthView.register ? 'Account created' : 'Signed in',
+      auth.view == AuthView.register ? '账号已创建' : '已登录',
       variant: NutriToastVariant.success,
     );
     widget.onSuccess(ref.read(authControllerProvider).target);
@@ -218,7 +214,7 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
     }
     NutriToast.show(
       context,
-      'Password reset. Sign in with the new password.',
+      '密码已重置，请使用新密码登录。',
       variant: NutriToastVariant.success,
     );
     _identityController.text = _resetEmailController.text.trim().toLowerCase();
@@ -239,7 +235,7 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
     });
     NutriToast.show(
       context,
-      'Verification code sent',
+      '验证码已发送',
       variant: NutriToastVariant.info,
       id: 'register-code',
     );
@@ -252,7 +248,7 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
     }
     NutriToast.show(
       context,
-      'Reset code sent',
+      '重置验证码已发送',
       variant: NutriToastVariant.info,
       id: 'reset-code',
     );
@@ -269,21 +265,21 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
         errors['identity'] = emailError;
       }
       if (_usernameController.text.trim().length < 3) {
-        errors['username'] = 'Use at least 3 characters';
+        errors['username'] = '用户名需至少 3 个字符';
       }
       if (_code.isNotEmpty && !RegExp(r'^\d{6}$').hasMatch(_code)) {
-        errors['code'] = 'Use a 6 digit code';
+        errors['code'] = '验证码需为 6 位数字';
       }
     } else if (identity.isEmpty) {
-      errors['identity'] = 'Enter username or email';
+      errors['identity'] = '请输入用户名或邮箱';
     }
 
     if (password.length < 6) {
-      errors['password'] = 'Use at least 6 characters';
+      errors['password'] = '密码至少需要 6 个字符';
     }
 
     setState(() {
-      _error = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _error = errors.isEmpty ? null : '请检查标记的字段。';
       _fieldErrors
         ..clear()
         ..addAll(errors);
@@ -298,13 +294,13 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
       errors['resetEmail'] = emailError;
     }
     if (!RegExp(r'^\d{6}$').hasMatch(_resetCode)) {
-      errors['resetCode'] = 'Use a 6 digit code';
+      errors['resetCode'] = '验证码需为 6 位数字';
     }
     if (_resetPasswordController.text.length < 6) {
-      errors['resetPassword'] = 'Use at least 6 characters';
+      errors['resetPassword'] = '密码至少需要 6 个字符';
     }
     setState(() {
-      _error = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _error = errors.isEmpty ? null : '请检查标记的字段。';
       _fieldErrors
         ..clear()
         ..addAll(errors);
@@ -315,10 +311,10 @@ class _AuthPanelState extends ConsumerState<AuthPanel> {
   String? _emailError(String value) {
     final email = value.trim().toLowerCase();
     if (email.isEmpty) {
-      return 'Enter email';
+      return '请输入邮箱地址';
     }
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      return 'Enter a valid email';
+      return '请输入有效的邮箱地址';
     }
     return null;
   }
@@ -391,8 +387,8 @@ class _LoginRegisterForm extends StatelessWidget {
         if (view == AuthView.register) ...[
           NutriTextField(
             controller: usernameController,
-            label: 'Username',
-            hintText: 'Momo parent',
+            label: '用户名',
+            hintText: '支持中文、字母、数字、_-',
             prefixIcon: const Icon(Icons.person_rounded),
             errorText: errors['username'],
           ),
@@ -400,10 +396,10 @@ class _LoginRegisterForm extends StatelessWidget {
         ],
         NutriTextField(
           controller: identityController,
-          label: view == AuthView.register ? 'Email' : 'Username or email',
+          label: view == AuthView.register ? '电子邮箱' : '用户名或邮箱',
           hintText: view == AuthView.register
               ? 'example@email.com'
-              : 'momo@example.com',
+              : '请输入用户名或邮箱',
           prefixIcon: const Icon(Icons.email_rounded),
           keyboardType: view == AuthView.register
               ? TextInputType.emailAddress
@@ -413,11 +409,11 @@ class _LoginRegisterForm extends StatelessWidget {
         const SizedBox(height: NutriPawSpacing.md),
         NutriTextField(
           controller: passwordController,
-          label: 'Password',
-          hintText: 'At least 6 characters',
+          label: '密码',
+          hintText: view == AuthView.register ? '至少 6 个字符，最多 72 字节' : '请输入密码',
           prefixIcon: const Icon(Icons.lock_rounded),
           suffixIcon: IconButton(
-            tooltip: passwordVisible ? 'Hide password' : 'Show password',
+            tooltip: passwordVisible ? '隐藏密码' : '显示密码',
             onPressed: onPasswordVisibilityChanged,
             icon: Icon(
               passwordVisible
@@ -431,13 +427,11 @@ class _LoginRegisterForm extends StatelessWidget {
         if (view == AuthView.register) ...[
           const SizedBox(height: NutriPawSpacing.md),
           NutriOtpField(
-            label: 'Verification code',
+            label: '验证码（可选）',
             length: 6,
             value: code,
             onChanged: onCodeChanged,
-            helperText: codeSent
-                ? 'Code sent to this email.'
-                : 'Optional for mock mode.',
+            helperText: codeSent ? '验证码已发送到当前邮箱。' : '可直接注册；如需先校验邮箱，请发送验证码。',
             errorText: errors['code'],
           ),
           const SizedBox(height: NutriPawSpacing.sm),
@@ -447,7 +441,7 @@ class _LoginRegisterForm extends StatelessWidget {
               variant: NutriButtonVariant.ghost,
               size: NutriButtonSize.small,
               onPressed: submitting ? null : onSendCode,
-              child: Text(codeSent ? 'Resend code' : 'Send code'),
+              child: Text(codeSent ? '重新发送' : '发送验证码'),
             ),
           ),
         ] else ...[
@@ -458,7 +452,7 @@ class _LoginRegisterForm extends StatelessWidget {
               variant: NutriButtonVariant.ghost,
               size: NutriButtonSize.small,
               onPressed: submitting ? null : onResetPassword,
-              child: const Text('Forgot password?'),
+              child: const Text('忘记密码？'),
             ),
           ),
         ],
@@ -467,18 +461,14 @@ class _LoginRegisterForm extends StatelessWidget {
           fullWidth: true,
           isLoading: submitting,
           onPressed: submitting ? null : onSubmit,
-          child: Text(view == AuthView.register ? 'Create account' : 'Sign in'),
+          child: Text(view == AuthView.register ? '创建账号' : '继续'),
         ),
         const SizedBox(height: NutriPawSpacing.sm),
         NutriButton(
           fullWidth: true,
           variant: NutriButtonVariant.ghost,
           onPressed: submitting ? null : onSwitchView,
-          child: Text(
-            view == AuthView.register
-                ? 'Already have an account?'
-                : 'Create an account',
-          ),
+          child: Text(view == AuthView.register ? '已有账号？登录' : '还没有账号？创建账号'),
         ),
       ],
     );
@@ -519,7 +509,7 @@ class _ResetForm extends StatelessWidget {
       children: [
         NutriTextField(
           controller: emailController,
-          label: 'Email',
+          label: '注册邮箱',
           hintText: 'example@email.com',
           prefixIcon: const Icon(Icons.email_rounded),
           keyboardType: TextInputType.emailAddress,
@@ -527,7 +517,7 @@ class _ResetForm extends StatelessWidget {
         ),
         const SizedBox(height: NutriPawSpacing.md),
         NutriOtpField(
-          label: 'Reset code',
+          label: '重置验证码',
           length: 6,
           value: code,
           onChanged: onCodeChanged,
@@ -540,17 +530,17 @@ class _ResetForm extends StatelessWidget {
             variant: NutriButtonVariant.ghost,
             size: NutriButtonSize.small,
             onPressed: submitting ? null : onSendCode,
-            child: const Text('Send reset code'),
+            child: const Text('发送重置验证码'),
           ),
         ),
         const SizedBox(height: NutriPawSpacing.md),
         NutriTextField(
           controller: passwordController,
-          label: 'New password',
-          hintText: 'At least 6 characters',
+          label: '新密码',
+          hintText: '至少 6 个字符，最多 72 字节',
           prefixIcon: const Icon(Icons.lock_rounded),
           suffixIcon: IconButton(
-            tooltip: passwordVisible ? 'Hide password' : 'Show password',
+            tooltip: passwordVisible ? '隐藏密码' : '显示密码',
             onPressed: onPasswordVisibilityChanged,
             icon: Icon(
               passwordVisible
@@ -566,14 +556,14 @@ class _ResetForm extends StatelessWidget {
           fullWidth: true,
           isLoading: submitting,
           onPressed: submitting ? null : onSubmit,
-          child: const Text('Reset password'),
+          child: const Text('重置密码'),
         ),
         const SizedBox(height: NutriPawSpacing.sm),
         NutriButton(
           fullWidth: true,
           variant: NutriButtonVariant.ghost,
           onPressed: submitting ? null : onBackToLogin,
-          child: const Text('Back to sign in'),
+          child: const Text('返回登录'),
         ),
       ],
     );

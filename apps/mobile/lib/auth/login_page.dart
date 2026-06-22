@@ -16,7 +16,7 @@ class LoginPage extends ConsumerWidget {
 
     return NutriScaffold(
       header: NutriHeader(
-        title: 'Sign in',
+        title: '登录',
         onBack: () => context.canPop() ? context.pop() : context.go('/'),
       ),
       body: Center(
@@ -24,7 +24,7 @@ class LoginPage extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 420),
           child: NutriPawCard(
             child: AuthPanel(
-              contextLabel: auth.mockMode ? 'Mock auth mode' : 'Account access',
+              contextLabel: auth.mockMode ? 'Mock 登录模式' : '账号访问',
               showMockControls: true,
               onSuccess: (target) =>
                   context.go(target == '/login' ? '/' : target),

@@ -5,25 +5,25 @@ import 'package:nutripaw_mobile/shared/nutri_shell.dart';
 
 void main() {
   const tabs = [
-    NutriBottomNavItem(path: '/', label: 'Home', icon: Icons.home_rounded),
+    NutriBottomNavItem(path: '/', label: '主页', icon: Icons.home_rounded),
     NutriBottomNavItem(
       path: '/calendar',
-      label: 'Calendar',
+      label: '日历',
       icon: Icons.calendar_month_rounded,
     ),
     NutriBottomNavItem(
       path: '/plan/create',
-      label: 'Plan',
-      icon: Icons.auto_awesome_rounded,
+      label: '规划',
+      icon: Icons.menu_book_rounded,
     ),
     NutriBottomNavItem(
       path: '/recipes',
-      label: 'Recipes',
+      label: '食谱',
       icon: Icons.restaurant_menu_rounded,
     ),
     NutriBottomNavItem(
       path: '/profile',
-      label: 'Profile',
+      label: '我的',
       icon: Icons.person_rounded,
     ),
   ];
@@ -59,7 +59,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Home'), findsNothing);
+    expect(find.text('主页'), findsNothing);
     expect(find.byType(NutriBottomNav), findsOneWidget);
   });
 
@@ -79,10 +79,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Plan'));
+    await tester.tap(find.text('规划'));
     await tester.pump();
 
-    expect(selected?.label, 'Plan');
+    expect(selected?.label, '规划');
     final selectedRecipesIcon = tester.widget<Icon>(
       find.descendant(
         of: find.widgetWithIcon(InkWell, Icons.restaurant_menu_rounded),
@@ -105,8 +105,8 @@ void main() {
           ),
           child: const Scaffold(
             body: NutriHeader(
-              title: 'Profile',
-              subtitle: 'Manage pets',
+              title: '我的',
+              subtitle: '管理宠物',
               right: NutriBadge(label: 'Demo'),
               bottom: Text('Bottom slot'),
             ),
@@ -115,8 +115,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Manage pets'), findsOneWidget);
+    expect(find.text('我的'), findsOneWidget);
+    expect(find.text('管理宠物'), findsOneWidget);
     expect(find.text('Demo'), findsOneWidget);
     expect(find.text('Bottom slot'), findsOneWidget);
 

@@ -421,7 +421,7 @@ void main() {
 
     await tester.tap(find.text('Open picker'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
     expect(selected, 200);

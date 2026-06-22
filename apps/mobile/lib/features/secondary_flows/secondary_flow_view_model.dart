@@ -27,7 +27,7 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
   bool completeOnboarding() {
     final draft = state.onboardingDraft;
     if (draft.name.trim().isEmpty) {
-      state = state.copyWith(errorMessage: 'Pet name is required.');
+      state = state.copyWith(errorMessage: '请输入宠物名称。');
       return false;
     }
     final pet = Pet(
@@ -39,7 +39,7 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
       weight: draft.weightKg,
       gender: draft.gender,
       healthStatus: draft.healthIssues.isEmpty
-          ? 'New profile'
+          ? '新建档案'
           : draft.healthIssues.join(', '),
       specialRequirements: draft.notes.trim().isEmpty
           ? null
@@ -63,11 +63,11 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
   Future<bool> saveProfile() async {
     final draft = state.profileDraft;
     if (draft.displayName.trim().isEmpty) {
-      state = state.copyWith(errorMessage: 'Display name is required.');
+      state = state.copyWith(errorMessage: '请输入显示名称。');
       return false;
     }
     if (!draft.email.contains('@')) {
-      state = state.copyWith(errorMessage: 'Email format looks invalid.');
+      state = state.copyWith(errorMessage: '邮箱格式看起来不正确。');
       return false;
     }
     state = state.copyWith(isSaving: true, clearError: true);
@@ -82,7 +82,7 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
         isPro: state.user.isPro,
       ),
       isSaving: false,
-      avatarStatus: 'Profile saved locally.',
+      avatarStatus: '资料已在本地保存。',
     );
     return true;
   }
@@ -97,15 +97,15 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
   Future<bool> savePet(String petId) async {
     final draft = state.petDrafts[petId];
     if (draft == null) {
-      state = state.copyWith(errorMessage: 'Pet profile was not found.');
+      state = state.copyWith(errorMessage: '未找到宠物档案。');
       return false;
     }
     if (draft.name.trim().isEmpty) {
-      state = state.copyWith(errorMessage: 'Pet name is required.');
+      state = state.copyWith(errorMessage: '请输入宠物名称。');
       return false;
     }
     if (draft.weightKg <= 0) {
-      state = state.copyWith(errorMessage: 'Weight must be greater than zero.');
+      state = state.copyWith(errorMessage: '体重必须大于 0。');
       return false;
     }
     state = state.copyWith(isSaving: true, clearError: true);
@@ -189,12 +189,12 @@ class SecondaryFlowViewModel extends Notifier<SecondaryFlowState> {
       );
       state = state.copyWith(
         avatarStatus: image == null
-            ? 'Avatar selection cancelled.'
-            : 'Avatar selected: ${image.name}',
+            ? '已取消选择头像。'
+            : '已选择头像：${image.name}',
       );
     } catch (_) {
       state = state.copyWith(
-        avatarStatus: 'Avatar picker is unavailable in this environment.',
+        avatarStatus: '当前环境无法使用图片选择器。',
       );
     }
   }

@@ -49,6 +49,7 @@ class NutriHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.onBack,
+    this.left,
     this.right,
     this.bottom,
     super.key,
@@ -57,6 +58,7 @@ class NutriHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final VoidCallback? onBack;
+  final Widget? left;
   final Widget? right;
   final Widget? bottom;
 
@@ -82,35 +84,37 @@ class NutriHeader extends StatelessWidget {
                 if (onBack != null)
                   NutriIconButton(
                     icon: Icons.arrow_back_rounded,
-                    tooltip: 'Back',
+                    tooltip: '返回',
                     onPressed: onBack,
                   )
                 else
                   const SizedBox(width: 8),
                 const SizedBox(width: 4),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: NutriPawColors.textMutedFor(
-                              theme.brightness,
+                  child:
+                      left ??
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
-                        ),
-                      ],
-                    ],
-                  ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle!,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: NutriPawColors.textMutedFor(
+                                  theme.brightness,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                 ),
                 if (right != null) ...[const SizedBox(width: 12), right!],
               ],

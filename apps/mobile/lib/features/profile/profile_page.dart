@@ -17,15 +17,12 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileViewModelProvider);
     return NutriScaffold(
-      header: const NutriHeader(
-        title: 'Profile',
-        subtitle: 'Account, pets, and preferences',
-      ),
+      header: const NutriHeader(title: '我的', subtitle: '账号、宠物和偏好设置'),
       body: profile.when(
         loading: () => const PageSkeleton(),
         error: (error, _) => MainTabContent(
           child: NutriInlineAlert(
-            title: 'Profile unavailable',
+            title: '资料暂不可用',
             message: error.toString(),
             variant: NutriBadgeVariant.destructive,
           ),
@@ -57,33 +54,33 @@ class _ProfileContent extends ConsumerWidget {
           _UserCard(user: state.user),
           const SizedBox(height: NutriPawSpacing.lg),
           SectionHeader(
-            title: 'Pets',
-            subtitle: '${state.pets.length} profiles',
+            title: '宠物',
+            subtitle: '${state.pets.length} 个档案',
             trailing: NutriButton(
               size: NutriButtonSize.small,
               icon: Icons.add_rounded,
               onPressed: () {
                 NutriToast.show(
                   context,
-                  'Opening pet onboarding.',
+                  '正在打开宠物档案创建。',
                   variant: NutriToastVariant.info,
                   id: 'profile-onboarding',
                 );
                 context.go('/onboarding/step1?from=/profile');
               },
-              child: const Text('Add'),
+              child: const Text('新增'),
             ),
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           if (state.pets.isEmpty)
             EmptyStateCard(
               icon: Icons.pets_rounded,
-              title: 'No pets yet',
-              message: 'Add your first pet to unlock plans and reminders.',
+              title: '还没有宠物',
+              message: '添加第一只宠物后即可生成计划和提醒。',
               action: NutriButton(
                 icon: Icons.add_rounded,
                 onPressed: () => context.go('/onboarding/step1?from=/profile'),
-                child: const Text('Add pet'),
+                child: const Text('添加宠物'),
               ),
             )
           else
@@ -100,7 +97,7 @@ class _ProfileContent extends ConsumerWidget {
                 onTap: () {
                   NutriToast.show(
                     context,
-                    'Opening ${pet.name}.',
+                    '正在打开 ${pet.name}。',
                     variant: NutriToastVariant.info,
                     id: 'pet-open',
                   );
@@ -121,9 +118,9 @@ class _ProfileContent extends ConsumerWidget {
   Future<void> _deletePet(BuildContext context, WidgetRef ref, Pet pet) async {
     final confirmed = await showNutriConfirmDialog(
       context: context,
-      title: 'Delete ${pet.name}?',
-      message: 'This removes the pet profile from this device view.',
-      confirmLabel: 'Delete',
+      title: '删除 ${pet.name}？',
+      message: '这会从当前设备视图移除该宠物档案。',
+      confirmLabel: '删除',
       destructive: true,
     );
     if (!confirmed) {
@@ -133,7 +130,7 @@ class _ProfileContent extends ConsumerWidget {
     if (context.mounted) {
       NutriToast.show(
         context,
-        '${pet.name} deleted.',
+        '${pet.name} 已删除。',
         variant: NutriToastVariant.success,
         id: 'delete-pet',
       );
@@ -204,14 +201,14 @@ class _SettingsCard extends ConsumerWidget {
             color: Colors.transparent,
             child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Dark mode'),
-              subtitle: const Text('Preference state is preserved in Flutter.'),
+              title: const Text('深色模式'),
+              subtitle: const Text('偏好状态会保留在 Flutter 端。'),
               value: state.darkMode,
               onChanged: (value) {
                 ref.read(profileViewModelProvider.notifier).toggleTheme(value);
                 NutriToast.show(
                   context,
-                  value ? 'Dark mode selected.' : 'Light mode selected.',
+                  value ? '已切换为深色模式。' : '已切换为浅色模式。',
                   variant: NutriToastVariant.info,
                   id: 'theme-toggle',
                 );
@@ -220,23 +217,23 @@ class _SettingsCard extends ConsumerWidget {
           ),
           const NutriSeparator(),
           NutriListRow(
-            title: 'Edit profile',
-            subtitle: 'Name, phone, and avatar route is preserved.',
+            title: '编辑资料',
+            subtitle: '姓名、手机号和头像入口保持可用。',
             leading: const Icon(Icons.edit_rounded),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.go('/profile/edit'),
           ),
           const SizedBox(height: NutriPawSpacing.sm),
           NutriListRow(
-            title: 'Delete account',
-            subtitle: 'Destructive account flow remains guarded.',
+            title: '删除账号',
+            subtitle: '危险操作仍需要确认。',
             leading: const Icon(Icons.warning_rounded),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => showNutriConfirmDialog(
               context: context,
-              title: 'Delete account?',
-              message: 'Account deletion is disabled in this native preview.',
-              confirmLabel: 'Understood',
+              title: '删除账号？',
+              message: '原生预览中暂不启用账号删除。',
+              confirmLabel: '知道了',
               destructive: true,
             ),
           ),
@@ -246,7 +243,7 @@ class _SettingsCard extends ConsumerWidget {
             variant: NutriButtonVariant.destructive,
             icon: Icons.logout_rounded,
             onPressed: () => _logout(context, ref),
-            child: const Text('Log out'),
+            child: const Text('退出登录'),
           ),
         ],
       ),
@@ -256,9 +253,9 @@ class _SettingsCard extends ConsumerWidget {
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showNutriConfirmDialog(
       context: context,
-      title: 'Log out?',
-      message: 'You can sign back in from any protected tab.',
-      confirmLabel: 'Log out',
+      title: '退出登录？',
+      message: '之后可以从任意受保护页面重新登录。',
+      confirmLabel: '退出登录',
       destructive: true,
     );
     if (!confirmed) {
@@ -270,7 +267,7 @@ class _SettingsCard extends ConsumerWidget {
       context.go('/');
       NutriToast.show(
         context,
-        'Logged out.',
+        '已退出登录。',
         variant: NutriToastVariant.success,
         id: 'logout',
       );

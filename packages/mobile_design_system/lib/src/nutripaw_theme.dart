@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'nutripaw_colors.dart';
 
 abstract final class NutriPawTheme {
-  static ThemeData light() {
-    return _theme(Brightness.light);
+  static ThemeData light({String? fontFamily}) {
+    return _theme(Brightness.light, fontFamily: fontFamily);
   }
 
-  static ThemeData dark() {
-    return _theme(Brightness.dark);
+  static ThemeData dark({String? fontFamily}) {
+    return _theme(Brightness.dark, fontFamily: fontFamily);
   }
 
-  static ThemeData _theme(Brightness brightness) {
+  static ThemeData _theme(Brightness brightness, {String? fontFamily}) {
     final isDark = brightness == Brightness.dark;
     final theme = FlexThemeData.light(
       colors: const FlexSchemeColor(
@@ -37,20 +37,24 @@ abstract final class NutriPawTheme {
           error: NutriPawColors.destructive,
         );
 
+    final textTheme = theme.textTheme
+        .apply(
+          bodyColor: isDark
+              ? NutriPawColors.textMainDark
+              : NutriPawColors.textMainLight,
+          displayColor: isDark
+              ? NutriPawColors.textMainDark
+              : NutriPawColors.textMainLight,
+        )
+        .apply(fontFamily: fontFamily);
+
     final base = theme.copyWith(
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: isDark
           ? NutriPawColors.backgroundDark
           : NutriPawColors.backgroundLight,
-      textTheme: theme.textTheme.apply(
-        bodyColor: isDark
-            ? NutriPawColors.textMainDark
-            : NutriPawColors.textMainLight,
-        displayColor: isDark
-            ? NutriPawColors.textMainDark
-            : NutriPawColors.textMainLight,
-      ),
+      textTheme: textTheme,
     );
 
     return base.copyWith(

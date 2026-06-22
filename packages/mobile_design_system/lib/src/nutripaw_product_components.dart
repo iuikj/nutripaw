@@ -132,13 +132,13 @@ class NutriPetCard extends StatelessWidget {
               actions: [
                 if (onEdit != null)
                   NutriActionItem(
-                    label: 'Edit',
+                    label: '编辑',
                     icon: Icons.edit_rounded,
                     onSelected: onEdit!,
                   ),
                 if (onDelete != null)
                   NutriActionItem(
-                    label: 'Delete',
+                    label: '删除',
                     icon: Icons.delete_rounded,
                     destructive: true,
                     onSelected: onDelete!,

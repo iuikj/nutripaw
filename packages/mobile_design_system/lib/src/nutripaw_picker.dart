@@ -46,7 +46,7 @@ Future<int?> showNutriNumberPicker({
   required int max,
   int? initialValue,
   int step = 1,
-  String title = 'Choose a number',
+  String title = '选择数字',
   String? subtitle,
   String suffix = '',
 }) {
@@ -82,8 +82,8 @@ Future<double?> showNutriWeightPicker({
 
   return showNutriWheelPicker<double>(
     context: context,
-    title: 'Record weight',
-    subtitle: 'Wheel picker matches the mobile weight sheet interaction.',
+    title: '记录体重',
+    subtitle: '滚轮选择器与移动端体重记录交互保持一致。',
     options: options,
     initialValue: initialValue,
   );
@@ -155,12 +155,12 @@ class _NutriWheelPickerSheetState<T> extends State<_NutriWheelPickerSheet<T>> {
         NutriButton(
           variant: NutriButtonVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('取消'),
         ),
         NutriButton(
           onPressed: () =>
               Navigator.of(context).pop(widget.options[_selectedIndex].value),
-          child: const Text('Done'),
+          child: const Text('完成'),
         ),
       ],
       child: SizedBox(
