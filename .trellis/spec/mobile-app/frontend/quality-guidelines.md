@@ -58,6 +58,67 @@ workspace `build/unit_test_assets/NativeAssetsManifest.json`, causing a
 - Do not put native plugin, WebView, secure storage, or live-network dependent
   widgets directly into Widget Previewer targets.
 
+## Scenario: Production CJK Font Contract
+
+### 1. Scope / Trigger
+- Trigger: adding or expanding Chinese-first Flutter UI copy, route chrome, or
+  screenshot evidence where CJK glyph coverage must be reliable on Android.
+
+### 2. Signatures
+- App font asset directory:
+  `apps/mobile/assets/fonts/<font-family>/`
+- App `pubspec.yaml` declaration:
+  `flutter.fonts[].family`
+- App/theme wiring:
+  `NutriPawTheme.light(fontFamily: '<family>')` and
+  `NutriPawTheme.dark(fontFamily: '<family>')`
+
+### 3. Contracts
+- Do not rely on emulator/device system fonts for first-release Chinese text.
+- Bundle an OFL-compatible CJK font or another explicitly approved licensed
+  asset with source and license notes stored beside the font file.
+- Keep `uses-material-design: true` so Flutter Material Icons continue to load
+  through Flutter's Material icon asset path.
+- Keep the design-system theme default font optional; app-level code supplies
+  the app font family so package previews/tests can still run without app
+  assets.
+
+### 4. Validation & Error Matrix
+- Chinese text renders as square glyphs in app or widget screenshots -> add or
+  fix the bundled app font family before claiming visual parity.
+- `pubspec.yaml` declares a missing font path -> `flutter pub get` or APK build
+  fails; fix the path instead of falling back to system fonts.
+- Material icons render as boxes after font changes -> verify
+  `uses-material-design: true` remains enabled and Material icon fonts were not
+  replaced.
+
+### 5. Good/Base/Bad Cases
+- Good: app declares `NutriPawCjk`, applies it through `NutriPawTheme`, tracks
+  `OFL.txt`, and tests the theme text family.
+- Base: a task-owned screenshot harness loads a real local CJK font while the
+  production app font contract is not yet in scope.
+- Bad: screenshots depend on a Windows font path while Android production
+  rendering still has no bundled CJK font.
+
+### 6. Tests Required
+- App/widget test asserts the app theme exposes the expected CJK font family.
+- `flutter pub get`, `flutter analyze`, relevant widget tests, and
+  `cd apps/mobile; flutter build apk --debug` must pass after changing font
+  declarations or theme wiring.
+
+### 7. Wrong vs Correct
+#### Wrong
+```dart
+theme: NutriPawTheme.light(),
+darkTheme: NutriPawTheme.dark(),
+```
+
+#### Correct
+```dart
+theme: NutriPawTheme.light(fontFamily: nutriPawCjkFontFamily),
+darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
+```
+
 ## Scenario: Visual Audit Screenshot Captures
 
 ### 1. Scope / Trigger
