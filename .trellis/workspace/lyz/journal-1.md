@@ -802,3 +802,38 @@ Produced Flutter/Web visual parity audit report with screenshot evidence, record
 ### Next Steps
 
 - None - task complete
+
+
+## Session 19: Flutter global copy shell parity
+
+**Date**: 2026-06-22
+**Task**: Flutter global copy shell parity
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Localized Flutter shell/auth/secondary chrome to Chinese, bundled Noto Sans SC for CJK glyph coverage, and documented the production CJK font contract.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ae0b8bc` | (see git log) |
+| `51252a9` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
