@@ -3,6 +3,7 @@ import 'package:mobile_api/mobile_api.dart';
 
 import '../../app_providers.dart';
 import '../../auth/auth_controller.dart';
+import '../../parity/parity_fixture.dart';
 import '../main_tabs/main_tab_demo_data.dart';
 import 'home_state.dart';
 
@@ -22,11 +23,12 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       final api = ref.read(apiClientProvider);
       final pets = await api.listPets();
       final selectedPet = pets.isEmpty ? null : pets.first;
-      final today = DateTime.now();
+      final today = appLogicalNow(ref);
       if (selectedPet == null) {
         return HomeState(
           pets: pets,
           selectedPetId: null,
+          logicalToday: today,
           selectedDate: today,
           calendarDays: const [],
           meals: const [],
@@ -49,6 +51,7 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       return HomeState(
         pets: pets,
         selectedPetId: selectedPet.id,
+        logicalToday: today,
         selectedDate: today,
         calendarDays: calendar.days,
         meals: meals.meals,
@@ -86,7 +89,7 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       );
       return;
     }
-    final today = DateTime.now();
+    final today = readAppLogicalNow(ref);
     try {
       final results = await Future.wait<dynamic>([
         ref
@@ -133,7 +136,7 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
   }
 
   Future<void> selectToday() {
-    return selectDate(DateTime.now());
+    return selectDate(readAppLogicalNow(ref));
   }
 
   Future<void> selectDate(DateTime date) async {
@@ -254,16 +257,17 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
   }
 
   HomeState _preview({String? errorMessage}) {
-    final today = DateTime.now();
+    final today = appLogicalNow(ref);
     final pets = demoPets();
     return HomeState(
       pets: pets,
       selectedPetId: pets.first.id,
+      logicalToday: today,
       selectedDate: today,
       calendarDays: demoMonthlyCalendar(today).days,
       meals: demoMeals(),
       nutritionSummary: demoNutritionSummary(),
-      latestWeight: demoLatestWeight(),
+      latestWeight: demoLatestWeight(now: today),
       errorMessage: errorMessage,
       isPreview: true,
     );

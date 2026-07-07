@@ -7,18 +7,26 @@ class NutriPawCard extends StatelessWidget {
   const NutriPawCard({
     required this.child,
     this.padding = const EdgeInsets.all(16),
+    this.visualVariant,
     this.onTap,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final NutriPawVisualVariant? visualVariant;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final radius = BorderRadius.circular(NutriPawRadius.card);
+    final resolvedVariant =
+        visualVariant ?? NutriPawVisualVariantScope.of(context);
+    final radius = BorderRadius.circular(
+      resolvedVariant == NutriPawVisualVariant.webParity
+          ? NutriPawRadius.lg
+          : NutriPawRadius.card,
+    );
     final content = DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,

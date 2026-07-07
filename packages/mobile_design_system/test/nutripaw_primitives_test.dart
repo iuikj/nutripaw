@@ -74,6 +74,67 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('web parity scope tightens buttons and compact fields render', (
+    tester,
+  ) async {
+    String selected = 'plans';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: NutriPawVisualVariantScope(
+          variant: NutriPawVisualVariant.webParity,
+          child: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const NutriButton(
+                        onPressed: null,
+                        child: Text('Parity button'),
+                      ),
+                      const NutriTextField(
+                        label: 'Calories',
+                        density: NutriFieldDensity.compact,
+                      ),
+                      NutriSegmentedControl<String>(
+                        value: selected,
+                        options: const [
+                          NutriSegmentedOption(
+                            value: 'plans',
+                            label: '食谱',
+                            icon: Icons.menu_book_rounded,
+                          ),
+                          NutriSegmentedOption(
+                            value: 'ingredients',
+                            label: '食材库',
+                            icon: Icons.inventory_2_rounded,
+                          ),
+                        ],
+                        onChanged: (value) => setState(() => selected = value),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Parity button'), findsOneWidget);
+    expect(find.text('Calories'), findsOneWidget);
+    expect(find.text('食材库'), findsOneWidget);
+
+    await tester.tap(find.text('食材库'));
+    await tester.pumpAndSettle();
+
+    expect(selected, 'ingredients');
+  });
+
   testWidgets('OTP field distributes pasted digits', (tester) async {
     var value = '';
 
@@ -253,6 +314,69 @@ void main() {
     expect(find.byType(DraggableScrollableSheet), findsOneWidget);
     expect(find.text('Long sheet'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Save'), findsOneWidget);
+  });
+
+  testWidgets('web parity sheet opens above nested shell footer', (
+    tester,
+  ) async {
+    var footerTaps = 0;
+    const footerKey = ValueKey('shell-footer');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NutriPawTheme.light(),
+        home: NutriPawVisualVariantScope(
+          variant: NutriPawVisualVariant.webParity,
+          child: Scaffold(
+            body: Navigator(
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (nestedContext) => Scaffold(
+                  body: Center(
+                    child: NutriButton(
+                      onPressed: () {
+                        showNutriSheet<void>(
+                          context: nestedContext,
+                          title: 'Nested sheet',
+                          actions: [
+                            const NutriSheetCloseButton(),
+                            NutriButton(
+                              onPressed: () {},
+                              child: const Text('Save'),
+                            ),
+                          ],
+                          builder: (_) => const Text('Sheet body'),
+                        );
+                      },
+                      child: const Text('Open nested sheet'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            bottomNavigationBar: SizedBox(
+              key: footerKey,
+              height: 72,
+              child: TextButton(
+                onPressed: () {
+                  footerTaps += 1;
+                },
+                child: const Text('Shell footer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open nested sheet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nested sheet'), findsOneWidget);
+
+    await tester.tapAt(tester.getCenter(find.byKey(footerKey)));
+    await tester.pumpAndSettle();
+
+    expect(footerTaps, isZero);
   });
 
   testWidgets('weight record sheet validates missing weight in sticky footer', (

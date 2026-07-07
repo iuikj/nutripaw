@@ -308,7 +308,7 @@ class _WeekStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final days = List<DateTime>.generate(
       7,
-      (index) => _dateOnly(DateTime.now()).add(Duration(days: index - 2)),
+      (index) => _dateOnly(state.logicalToday).add(Duration(days: index - 2)),
     );
     return SizedBox(
       height: 78,
@@ -817,12 +817,12 @@ Future<void> _recordWeight(
   final data = await showNutriWeightRecordSheet(
     context: context,
     initialValue: state.latestWeight == null
-        ? NutriWeightRecordData(weightKg: pet.weight, date: DateTime.now())
+        ? NutriWeightRecordData(weightKg: pet.weight, date: state.logicalToday)
         : NutriWeightRecordData(
             weightKg: state.latestWeight!.weight,
             date:
                 DateTime.tryParse(state.latestWeight!.recordedDate) ??
-                DateTime.now(),
+                state.logicalToday,
             note: state.latestWeight!.notes,
           ),
     petName: pet.name,

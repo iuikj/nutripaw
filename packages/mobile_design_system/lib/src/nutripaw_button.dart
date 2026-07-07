@@ -14,6 +14,7 @@ class NutriButton extends StatelessWidget {
     this.icon,
     this.variant = NutriButtonVariant.primary,
     this.size = NutriButtonSize.medium,
+    this.visualVariant,
     this.fullWidth = false,
     this.isLoading = false,
     super.key,
@@ -24,14 +25,17 @@ class NutriButton extends StatelessWidget {
   final IconData? icon;
   final NutriButtonVariant variant;
   final NutriButtonSize size;
+  final NutriPawVisualVariant? visualVariant;
   final bool fullWidth;
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedVariant =
+        visualVariant ?? NutriPawVisualVariantScope.of(context);
     final colors = _ButtonColors.resolve(context, variant);
     final enabled = onPressed != null && !isLoading;
-    final metrics = _ButtonMetrics.resolve(size);
+    final metrics = _ButtonMetrics.resolve(size, resolvedVariant);
 
     return SizedBox(
       width: fullWidth ? double.infinity : null,
@@ -106,6 +110,7 @@ class NutriIconButton extends StatelessWidget {
     required this.tooltip,
     this.onPressed,
     this.variant = NutriButtonVariant.ghost,
+    this.visualVariant,
     this.isLoading = false,
     super.key,
   });
@@ -114,6 +119,7 @@ class NutriIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
   final NutriButtonVariant variant;
+  final NutriPawVisualVariant? visualVariant;
   final bool isLoading;
 
   @override
@@ -124,6 +130,7 @@ class NutriIconButton extends StatelessWidget {
         onPressed: onPressed,
         variant: variant,
         size: NutriButtonSize.icon,
+        visualVariant: visualVariant,
         isLoading: isLoading,
         child: Icon(icon, size: 20),
       ),
@@ -176,7 +183,43 @@ class _ButtonMetrics {
   final double radius;
   final double spinnerSize;
 
-  static _ButtonMetrics resolve(NutriButtonSize size) {
+  static _ButtonMetrics resolve(
+    NutriButtonSize size,
+    NutriPawVisualVariant visualVariant,
+  ) {
+    if (visualVariant == NutriPawVisualVariant.webParity) {
+      return switch (size) {
+        NutriButtonSize.small => const _ButtonMetrics(
+          height: 36,
+          minWidth: 68,
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          radius: NutriPawRadius.md,
+          spinnerSize: 15,
+        ),
+        NutriButtonSize.medium => const _ButtonMetrics(
+          height: 44,
+          minWidth: 92,
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          radius: NutriPawRadius.lg,
+          spinnerSize: 18,
+        ),
+        NutriButtonSize.large => const _ButtonMetrics(
+          height: 48,
+          minWidth: 112,
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          radius: NutriPawRadius.lg,
+          spinnerSize: 20,
+        ),
+        NutriButtonSize.icon => const _ButtonMetrics(
+          height: 40,
+          minWidth: 40,
+          padding: EdgeInsets.zero,
+          radius: NutriPawRadius.lg,
+          spinnerSize: 18,
+        ),
+      };
+    }
+
     return switch (size) {
       NutriButtonSize.small => const _ButtonMetrics(
         height: 40,

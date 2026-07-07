@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'nutripaw_colors.dart';
 import 'nutripaw_theme.dart';
 
+enum NutriFieldDensity { standard, compact }
+
 class NutriField extends StatelessWidget {
   const NutriField({
     required this.child,
@@ -12,6 +14,7 @@ class NutriField extends StatelessWidget {
     this.errorText,
     this.required = false,
     this.enabled = true,
+    this.density = NutriFieldDensity.standard,
     super.key,
   });
 
@@ -21,6 +24,7 @@ class NutriField extends StatelessWidget {
   final String? errorText;
   final bool required;
   final bool enabled;
+  final NutriFieldDensity density;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,11 @@ class NutriField extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: NutriPawSpacing.sm),
+          SizedBox(
+            height: density == NutriFieldDensity.compact
+                ? NutriPawSpacing.xs
+                : NutriPawSpacing.sm,
+          ),
         ],
         child,
         if (supportText != null) ...[
@@ -85,6 +93,8 @@ class NutriTextField extends StatelessWidget {
     this.enabled = true,
     this.loading = false,
     this.required = false,
+    this.density = NutriFieldDensity.standard,
+    this.visualVariant,
     this.maxLength,
     super.key,
   });
@@ -104,6 +114,8 @@ class NutriTextField extends StatelessWidget {
   final bool enabled;
   final bool loading;
   final bool required;
+  final NutriFieldDensity density;
+  final NutriPawVisualVariant? visualVariant;
   final int? maxLength;
 
   @override
@@ -117,9 +129,12 @@ class NutriTextField extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: isEnabled,
+      density: density,
       child: _InputSurface(
         enabled: isEnabled,
         error: hasError,
+        density: density,
+        visualVariant: visualVariant,
         child: TextField(
           controller: controller,
           decoration: nutriInputDecoration(
@@ -128,6 +143,8 @@ class NutriTextField extends StatelessWidget {
             error: hasError,
             prefixIcon: prefixIcon,
             suffixIcon: loading ? const _FieldSpinner() : suffixIcon,
+            density: density,
+            visualVariant: visualVariant,
           ),
           enabled: isEnabled,
           keyboardType: keyboardType,
@@ -153,6 +170,8 @@ class NutriTextarea extends StatelessWidget {
     this.enabled = true,
     this.loading = false,
     this.required = false,
+    this.density = NutriFieldDensity.standard,
+    this.visualVariant,
     this.minLines = 3,
     this.maxLines = 6,
     super.key,
@@ -167,6 +186,8 @@ class NutriTextarea extends StatelessWidget {
   final bool enabled;
   final bool loading;
   final bool required;
+  final NutriFieldDensity density;
+  final NutriPawVisualVariant? visualVariant;
   final int minLines;
   final int maxLines;
 
@@ -181,9 +202,12 @@ class NutriTextarea extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: isEnabled,
+      density: density,
       child: _InputSurface(
         enabled: isEnabled,
         error: hasError,
+        density: density,
+        visualVariant: visualVariant,
         radius: NutriPawRadius.lg,
         child: TextField(
           controller: controller,
@@ -192,6 +216,8 @@ class NutriTextarea extends StatelessWidget {
             hintText: hintText,
             error: hasError,
             suffixIcon: loading ? const _FieldSpinner() : null,
+            density: density,
+            visualVariant: visualVariant,
           ),
           enabled: isEnabled,
           minLines: minLines,
@@ -231,6 +257,8 @@ class NutriSelect<T> extends StatelessWidget {
     this.enabled = true,
     this.loading = false,
     this.required = false,
+    this.density = NutriFieldDensity.standard,
+    this.visualVariant,
     super.key,
   });
 
@@ -244,6 +272,8 @@ class NutriSelect<T> extends StatelessWidget {
   final bool enabled;
   final bool loading;
   final bool required;
+  final NutriFieldDensity density;
+  final NutriPawVisualVariant? visualVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -256,17 +286,24 @@ class NutriSelect<T> extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: isEnabled,
+      density: density,
       child: _InputSurface(
         enabled: isEnabled,
         error: hasError,
+        density: density,
+        visualVariant: visualVariant,
         child: InputDecorator(
           decoration:
               nutriInputDecoration(
                 context,
                 error: hasError,
                 suffixIcon: loading ? const _FieldSpinner() : null,
+                density: density,
+                visualVariant: visualVariant,
               ).copyWith(
-                contentPadding: const EdgeInsets.only(left: 18, right: 12),
+                contentPadding: density == NutriFieldDensity.compact
+                    ? const EdgeInsets.only(left: 12, right: 10)
+                    : const EdgeInsets.only(left: 18, right: 12),
               ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<T>(
@@ -474,12 +511,16 @@ class _InputSurface extends StatelessWidget {
     required this.child,
     required this.enabled,
     required this.error,
+    this.density = NutriFieldDensity.standard,
+    this.visualVariant,
     this.radius = NutriPawRadius.xxl,
   });
 
   final Widget child;
   final bool enabled;
   final bool error;
+  final NutriFieldDensity density;
+  final NutriPawVisualVariant? visualVariant;
   final double radius;
 
   @override
@@ -492,11 +533,18 @@ class _InputSurface extends StatelessWidget {
     final borderColor = error
         ? NutriPawColors.destructive
         : NutriPawColors.borderFor(brightness).withValues(alpha: 0.35);
+    final resolvedVariant =
+        visualVariant ?? NutriPawVisualVariantScope.of(context);
+    final resolvedRadius =
+        density == NutriFieldDensity.compact ||
+            resolvedVariant == NutriPawVisualVariant.webParity
+        ? NutriPawRadius.md
+        : radius;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: enabled ? fill : theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(resolvedRadius),
         border: Border.all(color: borderColor),
         boxShadow: enabled ? NutriPawShadows.soft(context) : const [],
       ),
@@ -511,15 +559,25 @@ InputDecoration nutriInputDecoration(
   bool error = false,
   Widget? prefixIcon,
   Widget? suffixIcon,
+  NutriFieldDensity density = NutriFieldDensity.standard,
+  NutriPawVisualVariant? visualVariant,
 }) {
   final theme = Theme.of(context);
   final focusedColor = error
       ? NutriPawColors.destructive
       : NutriPawColors.primary;
 
+  final resolvedVariant =
+      visualVariant ?? NutriPawVisualVariantScope.of(context);
+  final radius =
+      density == NutriFieldDensity.compact ||
+          resolvedVariant == NutriPawVisualVariant.webParity
+      ? NutriPawRadius.md
+      : NutriPawRadius.xxl;
+
   OutlineInputBorder border(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NutriPawRadius.xxl),
+      borderRadius: BorderRadius.circular(radius),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -535,7 +593,9 @@ InputDecoration nutriInputDecoration(
     suffixIconColor: NutriPawColors.textMutedFor(theme.brightness),
     filled: true,
     fillColor: Colors.transparent,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+    contentPadding: density == NutriFieldDensity.compact
+        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
+        : const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
     counterText: '',
     enabledBorder: border(Colors.transparent),
     disabledBorder: border(Colors.transparent),

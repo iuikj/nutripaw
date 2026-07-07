@@ -21,13 +21,17 @@ class NutriScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visualVariant = NutriPawVisualVariantScope.of(context);
+    final resolvedPadding = visualVariant == NutriPawVisualVariant.webParity
+        ? const EdgeInsets.fromLTRB(20, 10, 20, 22)
+        : padding;
     final content = scrollable
         ? ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: padding,
+            padding: resolvedPadding,
             children: [body],
           )
-        : Padding(padding: padding, child: body);
+        : Padding(padding: resolvedPadding, child: body);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -65,7 +69,10 @@ class NutriHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final top = MediaQuery.paddingOf(context).top + 12;
+    final visualVariant = NutriPawVisualVariantScope.of(context);
+    final top =
+        MediaQuery.paddingOf(context).top +
+        (visualVariant == NutriPawVisualVariant.webParity ? 10 : 12);
 
     return DecoratedBox(
       decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
@@ -158,19 +165,24 @@ class NutriBottomNav extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
+    final visualVariant = NutriPawVisualVariantScope.of(context);
+    final radius = visualVariant == NutriPawVisualVariant.webParity
+        ? NutriPawRadius.xl
+        : NutriPawRadius.xl;
+    final padding = visualVariant == NutriPawVisualVariant.webParity
+        ? const EdgeInsets.fromLTRB(10, 6, 10, 7)
+        : const EdgeInsets.fromLTRB(10, 8, 10, 8);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(NutriPawRadius.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
         boxShadow: NutriPawShadows.soft(context),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+          padding: padding,
           child: Row(
             children: [
               for (var index = 0; index < items.length; index++)

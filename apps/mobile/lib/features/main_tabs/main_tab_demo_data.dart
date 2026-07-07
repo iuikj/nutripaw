@@ -133,7 +133,8 @@ List<TodoItem> demoTodos(DateTime date) {
   ];
 }
 
-List<DietPlanSummary> demoPlanSummaries() {
+List<DietPlanSummary> demoPlanSummaries({DateTime? now}) {
+  final anchor = now ?? DateTime.now();
   return [
     DietPlanSummary(
       id: 'plan-momo-active',
@@ -144,8 +145,8 @@ List<DietPlanSummary> demoPlanSummaries() {
       petWeight: 28.4,
       healthStatus: '关节养护',
       isActive: true,
-      appliedAt: DateTime.now().subtract(const Duration(days: 3)),
-      createdAt: DateTime.now().subtract(const Duration(days: 4)),
+      appliedAt: anchor.subtract(const Duration(days: 3)),
+      createdAt: anchor.subtract(const Duration(days: 4)),
     ),
     DietPlanSummary(
       id: 'plan-mikan-draft',
@@ -155,7 +156,7 @@ List<DietPlanSummary> demoPlanSummaries() {
       petAge: 18,
       petWeight: 5.2,
       healthStatus: '日常养护',
-      createdAt: DateTime.now().subtract(const Duration(days: 10)),
+      createdAt: anchor.subtract(const Duration(days: 10)),
     ),
   ];
 }
@@ -282,14 +283,13 @@ List<Ingredient> demoIngredients() {
   ];
 }
 
-WeightRecord demoLatestWeight() {
+WeightRecord demoLatestWeight({DateTime? now}) {
+  final anchor = now ?? DateTime.now();
   return WeightRecord(
     id: 'weight-latest',
     petId: 'momo',
     weight: 28.4,
-    recordedDate: formatApiDate(
-      DateTime.now().subtract(const Duration(days: 2)),
-    ),
+    recordedDate: formatApiDate(anchor.subtract(const Duration(days: 2))),
     notes: 'Stable after plan adjustment.',
   );
 }

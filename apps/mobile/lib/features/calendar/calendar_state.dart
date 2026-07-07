@@ -4,6 +4,7 @@ class CalendarState {
   const CalendarState({
     required this.pets,
     required this.selectedPetId,
+    required this.logicalToday,
     required this.focusedMonth,
     required this.selectedDate,
     required this.calendarDays,
@@ -14,6 +15,7 @@ class CalendarState {
 
   final List<Pet> pets;
   final String? selectedPetId;
+  final DateTime logicalToday;
   final DateTime focusedMonth;
   final DateTime selectedDate;
   final List<CalendarDayEntry> calendarDays;
@@ -35,8 +37,11 @@ class CalendarState {
   CalendarDayEntry? get selectedDayEntry => entryForDate(selectedDate);
 
   bool get selectedDateIsFuture {
-    final today = DateTime.now();
-    final current = DateTime(today.year, today.month, today.day);
+    final current = DateTime(
+      logicalToday.year,
+      logicalToday.month,
+      logicalToday.day,
+    );
     final selected = DateTime(
       selectedDate.year,
       selectedDate.month,
@@ -91,6 +96,7 @@ class CalendarState {
   CalendarState copyWith({
     List<Pet>? pets,
     String? selectedPetId,
+    DateTime? logicalToday,
     DateTime? focusedMonth,
     DateTime? selectedDate,
     List<CalendarDayEntry>? calendarDays,
@@ -101,6 +107,7 @@ class CalendarState {
     return CalendarState(
       pets: pets ?? this.pets,
       selectedPetId: selectedPetId ?? this.selectedPetId,
+      logicalToday: logicalToday ?? this.logicalToday,
       focusedMonth: focusedMonth ?? this.focusedMonth,
       selectedDate: selectedDate ?? this.selectedDate,
       calendarDays: calendarDays ?? this.calendarDays,

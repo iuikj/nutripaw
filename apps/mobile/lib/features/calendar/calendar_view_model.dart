@@ -3,6 +3,7 @@ import 'package:mobile_api/mobile_api.dart';
 
 import '../../app_providers.dart';
 import '../../auth/auth_controller.dart';
+import '../../parity/parity_fixture.dart';
 import '../main_tabs/main_tab_demo_data.dart';
 import 'calendar_state.dart';
 
@@ -23,11 +24,12 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
       final api = ref.read(apiClientProvider);
       final pets = await api.listPets();
       final selectedPet = pets.isEmpty ? null : pets.first;
-      final today = DateTime.now();
+      final today = appLogicalNow(ref);
       if (selectedPet == null) {
         return CalendarState(
           pets: pets,
           selectedPetId: null,
+          logicalToday: today,
           focusedMonth: DateTime(today.year, today.month),
           selectedDate: today,
           calendarDays: const [],
@@ -46,6 +48,7 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
       return CalendarState(
         pets: pets,
         selectedPetId: selectedPet.id,
+        logicalToday: today,
         focusedMonth: DateTime(today.year, today.month),
         selectedDate: today,
         calendarDays: month.days,
@@ -68,7 +71,7 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
   }
 
   Future<void> goToday() async {
-    final today = _dateOnly(DateTime.now());
+    final today = _dateOnly(readAppLogicalNow(ref));
     final current = state.valueOrNull;
     if (current == null) {
       return;
@@ -250,12 +253,13 @@ class CalendarViewModel extends AsyncNotifier<CalendarState> {
   }
 
   CalendarState _preview({String? errorMessage}) {
-    final today = DateTime.now();
+    final today = appLogicalNow(ref);
     final month = DateTime(today.year, today.month);
     final pets = demoPets();
     return CalendarState(
       pets: pets,
       selectedPetId: pets.first.id,
+      logicalToday: today,
       focusedMonth: month,
       selectedDate: today,
       calendarDays: demoMonthlyCalendar(month).days,

@@ -57,6 +57,10 @@ Core widgets exported by `mobile_design_system.dart`:
 - Sheet wrappers own safe-area bottom spacing, keyboard `viewInsets`,
   scroll containment, drag handle, Android back close, and busy-state back
   swallowing.
+- WebParity sheets opened from tab or nested navigator contexts must cover the
+  shell bottom nav. `showNutriSheet` defaults to the root navigator when
+  `NutriPawVisualVariant.webParity` is active; keep ordinary production sheets
+  on the local navigator unless a caller explicitly passes `useRootNavigator`.
 - Primitive source behavior and intentional Flutter deviations are recorded in
   `NutriPrimitiveCatalog`; update that catalog when adding a new primitive.
 - Markdown surfaces must use `NutriMarkdown` instead of raw `MarkdownBody` or
@@ -71,6 +75,9 @@ Core widgets exported by `mobile_design_system.dart`:
 - `ListTile` / `SwitchListTile` inside a decorated sheet, disclosure, or card ->
   wrap the tile in its own transparent `Material` so ink and tile backgrounds
   are not hidden by the surrounding `DecoratedBox`.
+- WebParity sheet footer reveals the shell bottom nav -> verify the app is
+  wrapped in `NutriPawVisualVariantScope.webParity` and the sheet is using the
+  root navigator, then add a nested-navigator/footer widget regression test.
 - Repeated toast with the same id -> existing toast moves to top and increments
   a repeat count instead of stacking duplicates.
 - Markdown image content -> renders a safe placeholder unless a feature task
@@ -102,6 +109,9 @@ Core widgets exported by `mobile_design_system.dart`:
 - Overlay changes -> run `flutter analyze`, relevant `flutter test` targets,
   and `flutter build apk --debug` from `apps/mobile` when Android behavior is
   affected.
+- WebParity sheet layering changes -> add a widget test that opens the sheet
+  from inside a nested `Navigator` and asserts the shell footer cannot receive
+  taps while the sheet is open.
 
 ### 7. Wrong vs Correct
 

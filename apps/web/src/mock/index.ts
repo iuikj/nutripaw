@@ -10,6 +10,7 @@ export { mockAuthApi } from './handlers/auth';
 export { mockPetsApi } from './handlers/pets';
 export { mockMealsApi } from './handlers/meals';
 export { mockPlansApi } from './handlers/plans';
+export { mockIngredientsApi } from './handlers/ingredients';
 
 // Calendar & Analysis（简单模块，直接在此导出 handler 对象）
 import type { ApiResponse, MonthlyCalendarResponse, WeeklyCalendarResponse, NutritionAnalysisResponse, TodoListResponse, TodoItem } from '../api/types';

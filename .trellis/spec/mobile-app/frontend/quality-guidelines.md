@@ -125,17 +125,30 @@ darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
 - Trigger: producing Flutter visual-parity evidence when no Android device or
   emulator is available and widget-test screenshots are used as fallback
   artifacts.
+- Also applies to Web pixel-replication foundation tasks that compare Web
+  baselines and Flutter WebParity fallback screenshots.
 
 ### 2. Signatures
 - Task-owned capture harness:
   `.<task-dir>/tools/*_visual_capture_test.dart`
 - Screenshot output:
   `.<task-dir>/screenshots/flutter/*.png`
+- Pixel-replication fixture override:
+  `parityFixtureProvider.overrideWithValue(ParityFixture.foundation)`
+- WebParity wrapper:
+  `NutriPawVisualVariantScope(variant: NutriPawVisualVariant.webParity, child: ...)`
 
 ### 3. Contracts
 - Prefer Android device/emulator screenshots for final visual parity claims.
 - If widget-test screenshots are used, label them as fallback evidence in the
   report.
+- Pixel-replication foundation captures must pin the fixture state before
+  comparing pages: viewport `390x844`, logical date, selected pet, and the same
+  representative plan/meal/auth context on both Web and Flutter.
+- Flutter fallback captures for Web replication should wrap the app in
+  `NutriPawVisualVariantScope.webParity` and inject `ParityFixture.foundation`
+  explicitly. Do not alter production demo defaults just to make screenshots
+  match.
 - Load a real text font and the Flutter Material Icons font in the capture
   harness; default test fonts can render CJK copy and icons as square glyphs,
   which makes visual evidence misleading.
@@ -143,6 +156,12 @@ darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
 - Treat `RenderFlex overflowed` output during capture as audit evidence. Record
   the surface, viewport, and widget/file path in the report instead of silently
   ignoring it.
+- Compact two-column form grids in sheet captures should use
+  `NutriFieldDensity.compact` plus a stable grid aspect ratio. A 390-wide
+  ingredient-form overflow is a blocker, not a cosmetic difference.
+- Sheets and drawers in WebParity captures must not reveal the shell bottom nav;
+  verify layer ordering with screenshots and a focused widget test when the
+  sheet is opened from a nested tab context.
 
 ### 4. Validation & Error Matrix
 - CJK copy or icons render as square glyphs -> load real fonts before capturing.
@@ -150,18 +169,32 @@ darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
   Android-native proof.
 - Capture emits `RenderFlex overflowed` -> include it as a visual finding and
   add a future widget test around the affected surface.
+- Web baseline and Flutter screenshot use different dates or pets -> add an
+  explicit parity fixture/clock seam before visual review.
+- WebParity sheet footer shows app bottom nav underneath -> use the root
+  navigator for the WebParity sheet path and add a nested shell/footer
+  regression test.
 
 ### 5. Good/Base/Bad Cases
 - Good: task-owned capture test sets `390x844`, loads fonts, saves PNGs under
   the task directory, and reports overflow as a finding.
+- Good: Web and Flutter captures both use `2026-06-20`, pet `小鸡毛`, write
+  `screenshots/web/*.png`, `screenshots/flutter/*.png`, and generate
+  `screenshots/comparisons/*-side-by-side.png` before writing
+  `visual-review.md`.
 - Base: browser/Web screenshots prove the Web baseline while Flutter fallback
   screenshots prove native layout structure only.
 - Bad: report claims Android parity from widget-test screenshots or leaves
   unreadable square-glyph screenshots as the only evidence.
+- Bad: a page changes production demo data or global component defaults only to
+  satisfy a screenshot fixture.
 
 ### 6. Tests Required
 - Re-run the capture harness after formatting or locator changes.
 - Verify every screenshot path referenced by the report exists.
+- Run the task-owned Web capture command, Flutter capture command, comparison
+  generator, `flutter analyze`, relevant Flutter test targets, and
+  `cd apps/mobile; flutter build apk --debug` before claiming the visual gate.
 
 ### 7. Wrong vs Correct
 

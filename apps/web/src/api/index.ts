@@ -29,6 +29,7 @@ import {
   mockAnalysisApi,
   mockPlansApi,
   mockTodosApi,
+  mockIngredientsApi,
 } from '../mock';
 
 /**
@@ -54,8 +55,7 @@ export const todosApi = proxyApi(realTodosApi, mockTodosApi);
 // weightsApi 无 mock 模式，直接导出
 export const weightsApi = realWeightsApi;
 
-// ingredientsApi 无 mock 模式，直接导出
-export const ingredientsApi = realIngredientsApi;
+export const ingredientsApi = proxyApi(realIngredientsApi, mockIngredientsApi);
 
 // 透传不需要 proxy 的导出
 export { default as apiClient } from './client';

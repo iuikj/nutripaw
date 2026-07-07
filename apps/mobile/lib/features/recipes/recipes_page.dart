@@ -1701,14 +1701,19 @@ class _NumberGrid extends StatelessWidget {
       crossAxisCount: 2,
       mainAxisSpacing: NutriPawSpacing.md,
       crossAxisSpacing: NutriPawSpacing.sm,
-      childAspectRatio: 2.55,
+      childAspectRatio: 2.15,
       children: [
         for (final field in fields)
           NutriField(
             label: '${field.label} (${field.unit})',
+            density: NutriFieldDensity.compact,
             child: TextField(
               controller: controllers[field.key],
-              decoration: nutriInputDecoration(context, hintText: '-'),
+              decoration: nutriInputDecoration(
+                context,
+                hintText: '-',
+                density: NutriFieldDensity.compact,
+              ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),

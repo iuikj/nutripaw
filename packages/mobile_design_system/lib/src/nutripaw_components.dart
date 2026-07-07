@@ -417,6 +417,136 @@ class NutriStepIndicator extends StatelessWidget {
   }
 }
 
+class NutriSegmentedOption<T> {
+  const NutriSegmentedOption({
+    required this.value,
+    required this.label,
+    this.icon,
+  });
+
+  final T value;
+  final String label;
+  final IconData? icon;
+}
+
+class NutriSegmentedControl<T> extends StatelessWidget {
+  const NutriSegmentedControl({
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.visualVariant,
+    super.key,
+  });
+
+  final List<NutriSegmentedOption<T>> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  final NutriPawVisualVariant? visualVariant;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final resolvedVariant =
+        visualVariant ?? NutriPawVisualVariantScope.of(context);
+    final outerRadius = resolvedVariant == NutriPawVisualVariant.webParity
+        ? NutriPawRadius.lg
+        : NutriPawRadius.lg;
+    final innerRadius = resolvedVariant == NutriPawVisualVariant.webParity
+        ? NutriPawRadius.md
+        : NutriPawRadius.md;
+    final verticalPadding = resolvedVariant == NutriPawVisualVariant.webParity
+        ? 8.0
+        : 10.0;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(outerRadius),
+        border: Border.all(color: NutriPawColors.borderFor(theme.brightness)),
+        boxShadow: NutriPawShadows.soft(context),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final option in options)
+              Expanded(
+                child: _SegmentButton<T>(
+                  option: option,
+                  selected: option.value == value,
+                  radius: innerRadius,
+                  verticalPadding: verticalPadding,
+                  onTap: () => onChanged(option.value),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SegmentButton<T> extends StatelessWidget {
+  const _SegmentButton({
+    required this.option,
+    required this.selected,
+    required this.radius,
+    required this.verticalPadding,
+    required this.onTap,
+  });
+
+  final NutriSegmentedOption<T> option;
+  final bool selected;
+  final double radius;
+  final double verticalPadding;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = selected
+        ? NutriPawColors.textMainLight
+        : NutriPawColors.textMutedFor(theme.brightness);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(radius),
+        child: AnimatedContainer(
+          duration: NutriPawMotion.control,
+          padding: EdgeInsets.symmetric(vertical: verticalPadding),
+          decoration: BoxDecoration(
+            color: selected ? theme.colorScheme.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(radius),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (option.icon != null) ...[
+                Icon(option.icon, color: foreground, size: 18),
+                const SizedBox(width: NutriPawSpacing.xs),
+              ],
+              Flexible(
+                child: Text(
+                  option.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class NutriTagSelect extends StatelessWidget {
   const NutriTagSelect({
     required this.options,

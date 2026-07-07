@@ -25,7 +25,8 @@
     "06-18-flutter-secondary-flow-pages-parity",
     "06-18-flutter-legacy-planning-flow-parity",
     "06-18-flutter-toolchain-widget-previewer",
-    "06-24-flutter-screenshot-guided-visual-parity-rework"
+    "06-24-flutter-screenshot-guided-visual-parity-rework",
+    "07-07-07-07-flutter-web-pixel-replication-foundation"
   ],
   "parent": "06-17-flutter-android-client",
   "relatedFiles": [],

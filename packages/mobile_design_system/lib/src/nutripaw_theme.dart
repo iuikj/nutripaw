@@ -3,6 +3,37 @@ import 'package:flutter/material.dart';
 
 import 'nutripaw_colors.dart';
 
+enum NutriPawVisualVariant { standard, webParity }
+
+class NutriPawVisualVariantScope extends InheritedWidget {
+  const NutriPawVisualVariantScope({
+    required this.variant,
+    required super.child,
+    super.key,
+  });
+
+  final NutriPawVisualVariant variant;
+
+  static NutriPawVisualVariant of(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<NutriPawVisualVariantScope>()
+            ?.variant ??
+        NutriPawVisualVariant.standard;
+  }
+
+  static NutriPawVisualVariant maybeOf(BuildContext context) {
+    return context
+            .getInheritedWidgetOfExactType<NutriPawVisualVariantScope>()
+            ?.variant ??
+        NutriPawVisualVariant.standard;
+  }
+
+  @override
+  bool updateShouldNotify(covariant NutriPawVisualVariantScope oldWidget) {
+    return oldWidget.variant != variant;
+  }
+}
+
 abstract final class NutriPawTheme {
   static ThemeData light({String? fontFamily}) {
     return _theme(Brightness.light, fontFamily: fontFamily);

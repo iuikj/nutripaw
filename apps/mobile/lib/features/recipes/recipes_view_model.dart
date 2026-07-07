@@ -3,6 +3,7 @@ import 'package:mobile_api/mobile_api.dart';
 
 import '../../app_providers.dart';
 import '../../auth/auth_controller.dart';
+import '../../parity/parity_fixture.dart';
 import '../main_tabs/main_tab_demo_data.dart';
 import 'recipes_state.dart';
 
@@ -526,10 +527,11 @@ class RecipesViewModel extends AsyncNotifier<RecipesState> {
   }
 
   RecipesState _preview({String? errorMessage}) {
+    final today = appLogicalNow(ref);
     final ingredients = demoIngredients();
     return RecipesState(
       pets: demoPets(),
-      plans: demoPlanSummaries(),
+      plans: demoPlanSummaries(now: today),
       ingredients: ingredients,
       ingredientTotal: ingredients.length,
       ingredientOffset: ingredients.length,

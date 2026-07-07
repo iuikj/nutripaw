@@ -18,10 +18,16 @@ Future<T?> showNutriSheet<T>({
   double minChildSize = 0.48,
   double initialChildSize = 0.9,
   bool showCloseButton = false,
+  NutriPawVisualVariant? visualVariant,
+  bool? useRootNavigator,
 }) {
+  final resolvedVariant =
+      visualVariant ?? NutriPawVisualVariantScope.maybeOf(context);
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator:
+        useRootNavigator ?? resolvedVariant == NutriPawVisualVariant.webParity,
     useSafeArea: true,
     isDismissible: !busy,
     enableDrag: !busy,
@@ -40,6 +46,7 @@ Future<T?> showNutriSheet<T>({
         minChildSize: minChildSize,
         initialChildSize: initialChildSize,
         showCloseButton: showCloseButton,
+        visualVariant: resolvedVariant,
         child: builder(sheetContext),
       );
     },
@@ -60,6 +67,7 @@ class NutriSheet extends StatelessWidget {
     this.minChildSize = 0.48,
     this.initialChildSize = 0.9,
     this.showCloseButton = false,
+    this.visualVariant,
     super.key,
   });
 
@@ -75,6 +83,7 @@ class NutriSheet extends StatelessWidget {
   final double minChildSize;
   final double initialChildSize;
   final bool showCloseButton;
+  final NutriPawVisualVariant? visualVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +117,7 @@ class NutriSheet extends StatelessWidget {
                       scrollable: scrollable,
                       showDragHandle: showDragHandle,
                       showCloseButton: showCloseButton,
+                      visualVariant: visualVariant,
                       scrollController: scrollController,
                       child: child,
                     ),
@@ -125,6 +135,7 @@ class NutriSheet extends StatelessWidget {
                     scrollable: scrollable,
                     showDragHandle: showDragHandle,
                     showCloseButton: showCloseButton,
+                    visualVariant: visualVariant,
                     child: child,
                   ),
                 ),
@@ -141,6 +152,7 @@ class _SheetFrame extends StatelessWidget {
     required this.scrollable,
     required this.showDragHandle,
     required this.showCloseButton,
+    this.visualVariant,
     this.title,
     this.subtitle,
     this.scrollController,
@@ -153,25 +165,30 @@ class _SheetFrame extends StatelessWidget {
   final bool scrollable;
   final bool showDragHandle;
   final bool showCloseButton;
+  final NutriPawVisualVariant? visualVariant;
   final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final resolvedVariant =
+        visualVariant ?? NutriPawVisualVariantScope.of(context);
+    final frameRadius = resolvedVariant == NutriPawVisualVariant.webParity
+        ? NutriPawRadius.xl
+        : NutriPawRadius.xl;
+    final bodyPadding = resolvedVariant == NutriPawVisualVariant.webParity
+        ? const EdgeInsets.fromLTRB(24, 6, 24, 18)
+        : const EdgeInsets.fromLTRB(20, 8, 20, 20);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(NutriPawRadius.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(frameRadius)),
         border: Border.all(color: NutriPawColors.borderFor(theme.brightness)),
         boxShadow: NutriPawShadows.medium(context),
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(NutriPawRadius.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(frameRadius)),
         child: SafeArea(
           top: false,
           child: Column(
@@ -191,15 +208,13 @@ class _SheetFrame extends StatelessWidget {
                         controller: scrollController,
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                        padding: bodyPadding,
                         child: child,
                       )
-                    : Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                        child: child,
-                      ),
+                    : Padding(padding: bodyPadding, child: child),
               ),
-              if (actions.isNotEmpty) _SheetFooter(actions: actions),
+              if (actions.isNotEmpty)
+                _SheetFooter(actions: actions, visualVariant: resolvedVariant),
             ],
           ),
         ),
@@ -299,14 +314,18 @@ class _SheetHeader extends StatelessWidget {
 }
 
 class _SheetFooter extends StatelessWidget {
-  const _SheetFooter({required this.actions});
+  const _SheetFooter({required this.actions, required this.visualVariant});
 
   final List<Widget> actions;
+  final NutriPawVisualVariant visualVariant;
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final bottomPadding = media.viewPadding.bottom > 0 ? 8.0 : 16.0;
+    final horizontalPadding = visualVariant == NutriPawVisualVariant.webParity
+        ? 24.0
+        : 20.0;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -317,7 +336,12 @@ class _SheetFooter extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, bottomPadding),
+        padding: EdgeInsets.fromLTRB(
+          horizontalPadding,
+          12,
+          horizontalPadding,
+          bottomPadding,
+        ),
         child: Row(
           children: [
             for (var index = 0; index < actions.length; index++) ...[
