@@ -446,14 +446,31 @@ class _LoginRegisterForm extends StatelessWidget {
           ),
         ] else ...[
           const SizedBox(height: NutriPawSpacing.sm),
-          Align(
-            alignment: Alignment.centerRight,
-            child: NutriButton(
-              variant: NutriButtonVariant.ghost,
-              size: NutriButtonSize.small,
-              onPressed: submitting ? null : onResetPassword,
-              child: const Text('忘记密码？'),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '支持使用用户名或邮箱登录',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: NutriPawColors.textMutedFor(
+                      Theme.of(context).brightness,
+                    ),
+                  ),
+                ),
+              ),
+              NutriButton(
+                variant: NutriButtonVariant.ghost,
+                size: NutriButtonSize.small,
+                onPressed: submitting ? null : onResetPassword,
+                child: Text(
+                  '忘记密码？',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: NutriPawColors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: NutriPawSpacing.lg),
@@ -468,7 +485,13 @@ class _LoginRegisterForm extends StatelessWidget {
           fullWidth: true,
           variant: NutriButtonVariant.ghost,
           onPressed: submitting ? null : onSwitchView,
-          child: Text(view == AuthView.register ? '已有账号？登录' : '还没有账号？创建账号'),
+          child: Text(
+            view == AuthView.register ? '已有账号？登录' : '还没有账号？创建账号',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: NutriPawColors.primary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ),
       ],
     );

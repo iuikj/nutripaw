@@ -171,30 +171,16 @@ class PetSummaryRow extends StatelessWidget {
 }
 
 String formatDisplayDate(DateTime value) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${months[value.month - 1]} ${value.day}';
+  return '${value.month}月${value.day}日';
 }
 
 String mealTypeLabel(String type) {
   return switch (type) {
-    'breakfast' => 'Breakfast',
-    'lunch' => 'Lunch',
-    'dinner' => 'Dinner',
-    'snack' => 'Snack',
-    _ => 'Meal',
+    'breakfast' => '早餐',
+    'lunch' => '午餐',
+    'dinner' => '晚餐',
+    'snack' => '加餐',
+    _ => '餐食',
   };
 }
 

@@ -189,14 +189,14 @@ class _ButtonMetrics {
         height: 48,
         minWidth: 96,
         padding: EdgeInsets.symmetric(horizontal: 18),
-        radius: NutriPawRadius.lg,
+        radius: NutriPawRadius.pill,
         spinnerSize: 18,
       ),
       NutriButtonSize.large => const _ButtonMetrics(
         height: 54,
         minWidth: 120,
         padding: EdgeInsets.symmetric(horizontal: 22),
-        radius: NutriPawRadius.lg,
+        radius: NutriPawRadius.pill,
         spinnerSize: 20,
       ),
       NutriButtonSize.icon => const _ButtonMetrics(

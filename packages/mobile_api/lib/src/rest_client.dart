@@ -13,11 +13,25 @@ abstract class NutriPawRestClient {
   @GET('/auth/me')
   Future<HttpResponse<dynamic>> getMe();
 
+  @PUT('/auth/profile')
+  Future<HttpResponse<dynamic>> updateProfile(
+    @Body() Map<String, dynamic> data,
+  );
+
   @GET('/pets/')
   Future<HttpResponse<dynamic>> listPets(@Query('is_active') bool isActive);
 
   @GET('/pets/{petId}')
   Future<HttpResponse<dynamic>> getPet(@Path('petId') String petId);
+
+  @POST('/pets/')
+  Future<HttpResponse<dynamic>> createPet(@Body() Map<String, dynamic> data);
+
+  @PUT('/pets/{petId}')
+  Future<HttpResponse<dynamic>> updatePet(
+    @Path('petId') String petId,
+    @Body() Map<String, dynamic> data,
+  );
 
   @DELETE('/pets/{petId}')
   Future<HttpResponse<dynamic>> deletePet(@Path('petId') String petId);
@@ -128,4 +142,9 @@ abstract class NutriPawRestClient {
 
   @GET('/weights/latest')
   Future<HttpResponse<dynamic>> getLatestWeight(@Query('pet_id') String petId);
+
+  @DELETE('/weights/{recordId}')
+  Future<HttpResponse<dynamic>> deleteWeightRecord(
+    @Path('recordId') String recordId,
+  );
 }

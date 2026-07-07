@@ -68,12 +68,7 @@ class NutriHeader extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top + 12;
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          bottom: BorderSide(color: NutriPawColors.borderFor(theme.brightness)),
-        ),
-      ),
+      decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, top, 16, 12),
         child: Column(
@@ -170,10 +165,7 @@ class NutriBottomNav extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(NutriPawRadius.xl),
         ),
-        border: Border(
-          top: BorderSide(color: NutriPawColors.borderFor(theme.brightness)),
-        ),
-        boxShadow: NutriPawShadows.medium(context),
+        boxShadow: NutriPawShadows.soft(context),
       ),
       child: SafeArea(
         top: false,
@@ -229,6 +221,7 @@ class _BottomNavButton extends StatelessWidget {
         : NutriPawColors.textMutedFor(theme.brightness);
 
     if (prominent) {
+      final prominentBackground = NutriPawColors.textMainFor(theme.brightness);
       return Semantics(
         button: true,
         selected: selected,
@@ -239,23 +232,30 @@ class _BottomNavButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(NutriPawRadius.pill),
-                  boxShadow: NutriPawShadows.glow(theme.colorScheme.primary),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(13),
-                  child: Icon(item.icon, color: NutriPawColors.textMainLight),
+              Transform.translate(
+                offset: const Offset(0, -10),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: prominentBackground,
+                    borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+                    boxShadow: NutriPawShadows.medium(context),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(13),
+                    child: Icon(
+                      item.icon,
+                      color: theme.colorScheme.surface,
+                      size: 24,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 0),
               Text(
                 item.label,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: selected
-                      ? NutriPawColors.textMainFor(theme.brightness)
+                      ? theme.colorScheme.primary
                       : NutriPawColors.textMutedFor(theme.brightness),
                   fontWeight: FontWeight.w800,
                 ),

@@ -17,6 +17,7 @@ Future<T?> showNutriSheet<T>({
   bool draggable = false,
   double minChildSize = 0.48,
   double initialChildSize = 0.9,
+  bool showCloseButton = false,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -38,6 +39,7 @@ Future<T?> showNutriSheet<T>({
         draggable: draggable,
         minChildSize: minChildSize,
         initialChildSize: initialChildSize,
+        showCloseButton: showCloseButton,
         child: builder(sheetContext),
       );
     },
@@ -57,6 +59,7 @@ class NutriSheet extends StatelessWidget {
     this.draggable = false,
     this.minChildSize = 0.48,
     this.initialChildSize = 0.9,
+    this.showCloseButton = false,
     super.key,
   });
 
@@ -71,6 +74,7 @@ class NutriSheet extends StatelessWidget {
   final bool draggable;
   final double minChildSize;
   final double initialChildSize;
+  final bool showCloseButton;
 
   @override
   Widget build(BuildContext context) {
@@ -96,14 +100,17 @@ class NutriSheet extends StatelessWidget {
                 initialChildSize: initialSize,
                 maxChildSize: maxChildSize,
                 builder: (context, scrollController) {
-                  return _SheetFrame(
-                    title: title,
-                    subtitle: subtitle,
-                    actions: actions,
-                    scrollable: scrollable,
-                    showDragHandle: showDragHandle,
-                    scrollController: scrollController,
-                    child: child,
+                  return SizedBox.expand(
+                    child: _SheetFrame(
+                      title: title,
+                      subtitle: subtitle,
+                      actions: actions,
+                      scrollable: scrollable,
+                      showDragHandle: showDragHandle,
+                      showCloseButton: showCloseButton,
+                      scrollController: scrollController,
+                      child: child,
+                    ),
                   );
                 },
               )
@@ -117,6 +124,7 @@ class NutriSheet extends StatelessWidget {
                     actions: actions,
                     scrollable: scrollable,
                     showDragHandle: showDragHandle,
+                    showCloseButton: showCloseButton,
                     child: child,
                   ),
                 ),
@@ -132,6 +140,7 @@ class _SheetFrame extends StatelessWidget {
     required this.actions,
     required this.scrollable,
     required this.showDragHandle,
+    required this.showCloseButton,
     this.title,
     this.subtitle,
     this.scrollController,
@@ -143,6 +152,7 @@ class _SheetFrame extends StatelessWidget {
   final List<Widget> actions;
   final bool scrollable;
   final bool showDragHandle;
+  final bool showCloseButton;
   final ScrollController? scrollController;
 
   @override
@@ -168,7 +178,11 @@ class _SheetFrame extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showDragHandle) const _SheetHandle(),
+              if (showDragHandle || showCloseButton)
+                _SheetTopBar(
+                  showDragHandle: showDragHandle,
+                  showCloseButton: showCloseButton,
+                ),
               if (title != null || subtitle != null)
                 _SheetHeader(title: title, subtitle: subtitle),
               Flexible(
@@ -194,6 +208,39 @@ class _SheetFrame extends StatelessWidget {
   }
 }
 
+class _SheetTopBar extends StatelessWidget {
+  const _SheetTopBar({
+    required this.showDragHandle,
+    required this.showCloseButton,
+  });
+
+  final bool showDragHandle;
+  final bool showCloseButton;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 42,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (showDragHandle) const _SheetHandle(),
+          if (showCloseButton)
+            Positioned(
+              top: 2,
+              right: 14,
+              child: IconButton(
+                tooltip: '关闭',
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SheetHandle extends StatelessWidget {
   const _SheetHandle();
 
@@ -204,7 +251,6 @@ class _SheetHandle extends StatelessWidget {
       child: Container(
         width: 42,
         height: 5,
-        margin: const EdgeInsets.only(top: 10, bottom: 8),
         decoration: BoxDecoration(
           color: NutriPawColors.textMutedFor(
             theme.brightness,

@@ -14,6 +14,7 @@ class OnboardingDraft {
     this.allergens = const [],
     this.healthIssues = const [],
     this.notes = '',
+    this.avatar,
   });
 
   final String referrer;
@@ -26,6 +27,7 @@ class OnboardingDraft {
   final List<String> allergens;
   final List<String> healthIssues;
   final String notes;
+  final AvatarUploadFile? avatar;
 
   OnboardingDraft copyWith({
     String? referrer,
@@ -38,6 +40,8 @@ class OnboardingDraft {
     List<String>? allergens,
     List<String>? healthIssues,
     String? notes,
+    AvatarUploadFile? avatar,
+    bool clearAvatar = false,
   }) {
     return OnboardingDraft(
       referrer: referrer ?? this.referrer,
@@ -50,6 +54,22 @@ class OnboardingDraft {
       allergens: allergens ?? this.allergens,
       healthIssues: healthIssues ?? this.healthIssues,
       notes: notes ?? this.notes,
+      avatar: clearAvatar ? null : avatar ?? this.avatar,
+    );
+  }
+
+  PetDraft toPetDraft() {
+    return PetDraft(
+      name: name.trim(),
+      type: species,
+      breed: breed.trim().isEmpty ? null : breed.trim(),
+      age: ageMonths,
+      weight: weightKg,
+      gender: gender,
+      healthStatus: healthIssues.isEmpty ? null : healthIssues.join(', '),
+      specialRequirements: notes.trim().isEmpty ? null : notes.trim(),
+      allergens: allergens,
+      healthIssues: healthIssues,
     );
   }
 }
@@ -59,21 +79,33 @@ class ProfileEditDraft {
     required this.displayName,
     required this.email,
     this.phone = '',
+    this.avatar,
   });
 
   final String displayName;
   final String email;
   final String phone;
+  final AvatarUploadFile? avatar;
 
   ProfileEditDraft copyWith({
     String? displayName,
     String? email,
     String? phone,
+    AvatarUploadFile? avatar,
+    bool clearAvatar = false,
   }) {
     return ProfileEditDraft(
       displayName: displayName ?? this.displayName,
       email: email ?? this.email,
       phone: phone ?? this.phone,
+      avatar: clearAvatar ? null : avatar ?? this.avatar,
+    );
+  }
+
+  ProfileDraft toProfileDraft() {
+    return ProfileDraft(
+      nickname: displayName.trim(),
+      phone: phone.trim().isEmpty ? null : phone.trim(),
     );
   }
 }
@@ -90,6 +122,7 @@ class PetEditDraft {
     this.allergens = const [],
     this.healthIssues = const [],
     this.notes = '',
+    this.avatar,
   });
 
   final String id;
@@ -102,6 +135,7 @@ class PetEditDraft {
   final List<String> allergens;
   final List<String> healthIssues;
   final String notes;
+  final AvatarUploadFile? avatar;
 
   factory PetEditDraft.fromPet(Pet pet) {
     return PetEditDraft(
@@ -128,6 +162,8 @@ class PetEditDraft {
     List<String>? allergens,
     List<String>? healthIssues,
     String? notes,
+    AvatarUploadFile? avatar,
+    bool clearAvatar = false,
   }) {
     return PetEditDraft(
       id: id,
@@ -140,6 +176,22 @@ class PetEditDraft {
       allergens: allergens ?? this.allergens,
       healthIssues: healthIssues ?? this.healthIssues,
       notes: notes ?? this.notes,
+      avatar: clearAvatar ? null : avatar ?? this.avatar,
+    );
+  }
+
+  PetDraft toPetDraft() {
+    return PetDraft(
+      name: name.trim(),
+      type: species,
+      breed: breed.trim().isEmpty ? null : breed.trim(),
+      age: ageMonths,
+      weight: weightKg,
+      gender: gender,
+      healthStatus: healthIssues.isEmpty ? null : healthIssues.join(', '),
+      specialRequirements: notes.trim().isEmpty ? null : notes.trim(),
+      allergens: allergens,
+      healthIssues: healthIssues,
     );
   }
 }
@@ -156,16 +208,35 @@ class SecondaryFlowState {
     required this.todos,
     required this.plan,
     required this.selectedDate,
+    this.selectedPetId,
+    this.weightRangeDays = 90,
+    this.isLoading = false,
+    this.isPreview = false,
     this.isSaving = false,
     this.errorMessage,
     this.avatarStatus,
   });
 
-  factory SecondaryFlowState.demo() {
+  factory SecondaryFlowState.loading() {
+    return SecondaryFlowState(
+      user: const AppUser(id: 'loading', username: 'NutriPaw', email: ''),
+      pets: const [],
+      profileDraft: const ProfileEditDraft(displayName: '', email: ''),
+      petDrafts: const {},
+      onboardingDraft: const OnboardingDraft(),
+      weightRecords: const [],
+      meals: const [],
+      todos: const [],
+      plan: demoPlanDetail(),
+      selectedDate: DateTime.now(),
+      isLoading: true,
+    );
+  }
+
+  factory SecondaryFlowState.demo({bool isPreview = true}) {
     final user = demoUser();
     final pets = demoPets();
     final today = DateTime.now();
-    final latest = demoLatestWeight();
     return SecondaryFlowState(
       user: user,
       pets: pets,
@@ -176,26 +247,13 @@ class SecondaryFlowState {
       ),
       petDrafts: {for (final pet in pets) pet.id: PetEditDraft.fromPet(pet)},
       onboardingDraft: const OnboardingDraft(),
-      weightRecords: [
-        latest,
-        WeightRecord(
-          id: 'weight-2',
-          petId: latest.petId,
-          weight: 28.1,
-          recordedDate: formatApiDate(today.subtract(const Duration(days: 9))),
-          notes: 'After lighter dinner rotation.',
-        ),
-        WeightRecord(
-          id: 'weight-3',
-          petId: latest.petId,
-          weight: 27.8,
-          recordedDate: formatApiDate(today.subtract(const Duration(days: 16))),
-        ),
-      ],
+      weightRecords: const [],
       meals: demoMeals(),
       todos: demoTodos(today),
       plan: demoPlanDetail(),
       selectedDate: today,
+      selectedPetId: pets.first.id,
+      isPreview: isPreview,
     );
   }
 
@@ -209,6 +267,10 @@ class SecondaryFlowState {
   final List<TodoItem> todos;
   final DietPlanDetail plan;
   final DateTime selectedDate;
+  final String? selectedPetId;
+  final int weightRangeDays;
+  final bool isLoading;
+  final bool isPreview;
   final bool isSaving;
   final String? errorMessage;
   final String? avatarStatus;
@@ -222,7 +284,17 @@ class SecondaryFlowState {
     return null;
   }
 
-  Pet get selectedPet => pets.first;
+  Pet get selectedPet {
+    if (pets.isEmpty) {
+      return const Pet(id: '', name: '宠物', type: 'dog');
+    }
+    for (final pet in pets) {
+      if (pet.id == selectedPetId) {
+        return pet;
+      }
+    }
+    return pets.first;
+  }
 
   WeightRecord? latestWeightFor(String petId) {
     final records = weightRecords.where((record) => record.petId == petId);
@@ -240,6 +312,10 @@ class SecondaryFlowState {
     List<TodoItem>? todos,
     DietPlanDetail? plan,
     DateTime? selectedDate,
+    String? selectedPetId,
+    int? weightRangeDays,
+    bool? isLoading,
+    bool? isPreview,
     bool? isSaving,
     String? errorMessage,
     bool clearError = false,
@@ -257,6 +333,10 @@ class SecondaryFlowState {
       todos: todos ?? this.todos,
       plan: plan ?? this.plan,
       selectedDate: selectedDate ?? this.selectedDate,
+      selectedPetId: selectedPetId ?? this.selectedPetId,
+      weightRangeDays: weightRangeDays ?? this.weightRangeDays,
+      isLoading: isLoading ?? this.isLoading,
+      isPreview: isPreview ?? this.isPreview,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       avatarStatus: clearAvatarStatus

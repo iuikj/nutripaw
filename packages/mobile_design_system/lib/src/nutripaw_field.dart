@@ -108,28 +108,35 @@ class NutriTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = enabled && !loading;
+    final hasError = errorText != null;
+
     return NutriField(
       label: label,
       helperText: helperText,
       errorText: errorText,
       required: required,
-      enabled: enabled && !loading,
-      child: TextField(
-        controller: controller,
-        decoration: nutriInputDecoration(
-          context,
-          hintText: hintText,
-          error: errorText != null,
-          prefixIcon: prefixIcon,
-          suffixIcon: loading ? const _FieldSpinner() : suffixIcon,
+      enabled: isEnabled,
+      child: _InputSurface(
+        enabled: isEnabled,
+        error: hasError,
+        child: TextField(
+          controller: controller,
+          decoration: nutriInputDecoration(
+            context,
+            hintText: hintText,
+            error: hasError,
+            prefixIcon: prefixIcon,
+            suffixIcon: loading ? const _FieldSpinner() : suffixIcon,
+          ),
+          enabled: isEnabled,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          obscureText: obscureText,
+          maxLength: maxLength,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
         ),
-        enabled: enabled && !loading,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        obscureText: obscureText,
-        maxLength: maxLength,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
       ),
     );
   }
@@ -165,26 +172,34 @@ class NutriTextarea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = enabled && !loading;
+    final hasError = errorText != null;
+
     return NutriField(
       label: label,
       helperText: helperText,
       errorText: errorText,
       required: required,
-      enabled: enabled && !loading,
-      child: TextField(
-        controller: controller,
-        decoration: nutriInputDecoration(
-          context,
-          hintText: hintText,
-          error: errorText != null,
-          suffixIcon: loading ? const _FieldSpinner() : null,
+      enabled: isEnabled,
+      child: _InputSurface(
+        enabled: isEnabled,
+        error: hasError,
+        radius: NutriPawRadius.lg,
+        child: TextField(
+          controller: controller,
+          decoration: nutriInputDecoration(
+            context,
+            hintText: hintText,
+            error: hasError,
+            suffixIcon: loading ? const _FieldSpinner() : null,
+          ),
+          enabled: isEnabled,
+          minLines: minLines,
+          maxLines: maxLines,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          onChanged: onChanged,
         ),
-        enabled: enabled && !loading,
-        minLines: minLines,
-        maxLines: maxLines,
-        keyboardType: TextInputType.multiline,
-        textInputAction: TextInputAction.newline,
-        onChanged: onChanged,
       ),
     );
   }
@@ -232,43 +247,53 @@ class NutriSelect<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = enabled && !loading;
+    final hasError = errorText != null;
+
     return NutriField(
       label: label,
       helperText: helperText,
       errorText: errorText,
       required: required,
-      enabled: enabled && !loading,
-      child: InputDecorator(
-        decoration: nutriInputDecoration(
-          context,
-          error: errorText != null,
-          suffixIcon: loading ? const _FieldSpinner() : null,
-        ).copyWith(contentPadding: const EdgeInsets.only(left: 14, right: 10)),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<T>(
-            value: _containsValue ? value : null,
-            isExpanded: true,
-            hint: hintText == null ? null : Text(hintText!),
-            icon: loading
-                ? const SizedBox.shrink()
-                : const Icon(Icons.keyboard_arrow_down_rounded),
-            items: [
-              for (final option in options)
-                DropdownMenuItem<T>(
-                  value: option.value,
-                  enabled: option.enabled,
-                  child: Row(
-                    children: [
-                      if (option.icon != null) ...[
-                        Icon(option.icon, size: 18),
-                        const SizedBox(width: NutriPawSpacing.sm),
+      enabled: isEnabled,
+      child: _InputSurface(
+        enabled: isEnabled,
+        error: hasError,
+        child: InputDecorator(
+          decoration:
+              nutriInputDecoration(
+                context,
+                error: hasError,
+                suffixIcon: loading ? const _FieldSpinner() : null,
+              ).copyWith(
+                contentPadding: const EdgeInsets.only(left: 18, right: 12),
+              ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              value: _containsValue ? value : null,
+              isExpanded: true,
+              hint: hintText == null ? null : Text(hintText!),
+              icon: loading
+                  ? const SizedBox.shrink()
+                  : const Icon(Icons.keyboard_arrow_down_rounded),
+              items: [
+                for (final option in options)
+                  DropdownMenuItem<T>(
+                    value: option.value,
+                    enabled: option.enabled,
+                    child: Row(
+                      children: [
+                        if (option.icon != null) ...[
+                          Icon(option.icon, size: 18),
+                          const SizedBox(width: NutriPawSpacing.sm),
+                        ],
+                        Flexible(child: Text(option.label)),
                       ],
-                      Flexible(child: Text(option.label)),
-                    ],
+                    ),
                   ),
-                ),
-            ],
-            onChanged: enabled && !loading ? onChanged : null,
+              ],
+              onChanged: isEnabled ? onChanged : null,
+            ),
           ),
         ),
       ),
@@ -444,6 +469,42 @@ class _NutriOtpFieldState extends State<NutriOtpField> {
   }
 }
 
+class _InputSurface extends StatelessWidget {
+  const _InputSurface({
+    required this.child,
+    required this.enabled,
+    required this.error,
+    this.radius = NutriPawRadius.xxl,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final bool error;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brightness = theme.brightness;
+    final fill = brightness == Brightness.dark
+        ? NutriPawColors.surfaceDark
+        : NutriPawColors.surfaceLight;
+    final borderColor = error
+        ? NutriPawColors.destructive
+        : NutriPawColors.borderFor(brightness).withValues(alpha: 0.35);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: enabled ? fill : theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: borderColor),
+        boxShadow: enabled ? NutriPawShadows.soft(context) : const [],
+      ),
+      child: child,
+    );
+  }
+}
+
 InputDecoration nutriInputDecoration(
   BuildContext context, {
   String? hintText,
@@ -452,19 +513,13 @@ InputDecoration nutriInputDecoration(
   Widget? suffixIcon,
 }) {
   final theme = Theme.of(context);
-  final borderColor = error
-      ? NutriPawColors.destructive
-      : NutriPawColors.borderFor(theme.brightness);
   final focusedColor = error
       ? NutriPawColors.destructive
       : NutriPawColors.primary;
-  final fill = theme.brightness == Brightness.dark
-      ? NutriPawColors.surfaceDark
-      : NutriPawColors.surfaceLight;
 
   OutlineInputBorder border(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(NutriPawRadius.lg),
+      borderRadius: BorderRadius.circular(NutriPawRadius.xxl),
       borderSide: BorderSide(color: color, width: width),
     );
   }
@@ -476,14 +531,16 @@ InputDecoration nutriInputDecoration(
     ),
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
+    prefixIconColor: NutriPawColors.textMutedFor(theme.brightness),
+    suffixIconColor: NutriPawColors.textMutedFor(theme.brightness),
     filled: true,
-    fillColor: fill,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    fillColor: Colors.transparent,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
     counterText: '',
-    enabledBorder: border(borderColor),
-    disabledBorder: border(borderColor.withValues(alpha: 0.60)),
+    enabledBorder: border(Colors.transparent),
+    disabledBorder: border(Colors.transparent),
     focusedBorder: border(focusedColor, width: 1.5),
-    errorBorder: border(NutriPawColors.destructive),
+    errorBorder: border(Colors.transparent),
     focusedErrorBorder: border(NutriPawColors.destructive, width: 1.5),
   );
 }

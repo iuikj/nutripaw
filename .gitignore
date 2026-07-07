@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.*.example
+test.pem
 
 # Node
 node_modules/

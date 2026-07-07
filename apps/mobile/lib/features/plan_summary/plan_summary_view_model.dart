@@ -22,10 +22,17 @@ class PlanSummaryViewModel
     if ((arg == null || arg.isEmpty) && generatedPlan != null) {
       return PlanSummaryState(planId: null, plan: generatedPlan);
     }
-    if (arg == null || arg.isEmpty || !auth.isAuthenticated || auth.mockMode) {
+    if (arg == null || arg.isEmpty) {
+      return PlanSummaryState(
+        planId: null,
+        plan: demoEmptyPlanDetail(),
+        pendingSave: false,
+      );
+    }
+    if (!auth.isAuthenticated || auth.mockMode) {
       return PlanSummaryState(
         planId: arg,
-        plan: demoPlanDetail(id: arg ?? 'generated-plan'),
+        plan: demoPlanDetail(id: arg),
       );
     }
     try {
@@ -40,6 +47,34 @@ class PlanSummaryViewModel
     }
   }
 
+  void selectWeek(int index) {
+    final current = state.valueOrNull;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(current.copyWith(activeWeekIndex: index));
+  }
+
+  void togglePrinciples() {
+    final current = state.valueOrNull;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(expandedPrinciples: !current.expandedPrinciples),
+    );
+  }
+
+  void toggleSuggestions() {
+    final current = state.valueOrNull;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(expandedSuggestions: !current.expandedSuggestions),
+    );
+  }
+
   Future<void> confirmPlan() async {
     final current = state.valueOrNull;
     final planId = current?.planId ?? current?.plan.id;
@@ -50,20 +85,40 @@ class PlanSummaryViewModel
     final auth = ref.read(authControllerProvider);
     if (!auth.isAuthenticated || auth.mockMode) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
-      state = AsyncData(current.copyWith(isConfirming: false, confirmed: true));
+      state = AsyncData(
+        current.copyWith(
+          isConfirming: false,
+          confirmed: true,
+          pendingSave: false,
+        ),
+      );
       return;
     }
     try {
       await ref.read(apiClientProvider).confirmPlan(planId);
-      state = AsyncData(current.copyWith(isConfirming: false, confirmed: true));
+      state = AsyncData(
+        current.copyWith(
+          isConfirming: false,
+          confirmed: true,
+          pendingSave: false,
+        ),
+      );
     } catch (_) {
       state = AsyncData(
         current.copyWith(
           isConfirming: false,
           confirmed: true,
-          errorMessage: 'Plan confirmation is queued for this preview session.',
+          locallyApplied: true,
+          pendingSave: false,
+          errorMessage: '计划已在本地应用，联网后可再次同步保存。',
         ),
       );
     }
+  }
+
+  Future<void> retryCreate() async {
+    await ref
+        .read(planGenerationViewModelProvider.notifier)
+        .resetGeneration(keepHandoff: false);
   }
 }

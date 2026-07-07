@@ -74,4 +74,59 @@ void main() {
     expect(json['vitamin_d'], 0.2);
     expect(json['epa_dha'], 0);
   });
+
+  test('serializes pet and profile drafts for secondary flows', () {
+    final petJson = const PetDraft(
+      name: 'Baozi',
+      type: 'dog',
+      breed: 'Corgi',
+      age: 18,
+      weight: 10.5,
+      gender: 'female',
+      healthStatus: 'joint support',
+      specialRequirements: 'Avoid beef',
+      allergens: ['beef'],
+      healthIssues: ['joints'],
+    ).toJson();
+
+    expect(petJson['name'], 'Baozi');
+    expect(petJson['type'], 'dog');
+    expect(petJson['weight'], 10.5);
+    expect(petJson['health_status'], 'joint support');
+    expect(petJson['special_requirements'], 'Avoid beef');
+    expect(petJson['allergens'], ['beef']);
+
+    final profileJson = const ProfileDraft(
+      nickname: 'Luna',
+      phone: '13800000000',
+    ).toJson();
+
+    expect(profileJson['nickname'], 'Luna');
+    expect(profileJson['phone'], '13800000000');
+  });
+
+  test('infers supported avatar upload content types', () {
+    expect(
+      const AvatarUploadFile(
+        path: '/tmp/avatar',
+        fileName: 'avatar.jpg',
+      ).resolvedContentType,
+      'image/jpeg',
+    );
+    expect(
+      const AvatarUploadFile(
+        path: '/tmp/avatar',
+        fileName: 'avatar.png',
+        contentType: 'IMAGE/PNG',
+      ).resolvedContentType,
+      'image/png',
+    );
+    expect(
+      const AvatarUploadFile(
+        path: '/tmp/avatar',
+        fileName: 'avatar.gif',
+      ).resolvedContentType,
+      isNull,
+    );
+  });
 }

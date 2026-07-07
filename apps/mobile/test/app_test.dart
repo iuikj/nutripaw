@@ -20,21 +20,75 @@ void main() {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('NutriPaw'), findsOneWidget);
-    expect(find.text('Today nutrition and care'), findsOneWidget);
-    expect(find.text('Nutrition progress'), findsOneWidget);
-    expect(find.text('Momo'), findsWidgets);
+    expect(find.text('计划用于'), findsOneWidget);
+    expect(find.text('日历'), findsWidgets);
+    expect(find.text('营养进度'), findsOneWidget);
+    expect(find.text('小鸡毛'), findsWidgets);
   });
 
   testWidgets('uses bundled CJK font family in app theme', (tester) async {
     await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
 
-    final context = tester.element(find.text('NutriPaw'));
+    final context = tester.element(find.text('营养进度'));
     expect(
       Theme.of(context).textTheme.bodyMedium?.fontFamily,
       nutriPawCjkFontFamily,
     );
+  });
+
+  testWidgets('home calendar expands and meal details open', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('展开月历'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('饮食计划'), findsOneWidget);
+    expect(find.text('今天'), findsOneWidget);
+
+    await tester.tap(find.textContaining('富含Omega-3').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingredients'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
+  });
+
+  testWidgets('home weight actions route and open record sheet', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final weightTrendButton = find.widgetWithText(TextButton, '体重趋势').last;
+    await tester.ensureVisible(weightTrendButton);
+    await tester.tap(weightTrendButton);
+    await tester.pumpAndSettle();
+
+    expect(_currentLocation(tester), '/pet/momo/weight');
+    expect(find.text('体重曲线'), findsOneWidget);
+
+    _goTo(tester, '/');
+    await tester.pumpAndSettle();
+    final recordWeightButton = find.widgetWithText(TextButton, '记录体重').last;
+    await tester.ensureVisible(recordWeightButton);
+    await tester.tap(recordWeightButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('记录体重'), findsWidgets);
+    expect(find.text('保存'), findsOneWidget);
   });
 
   testWidgets('protected tab opens auth drawer then continues target', (
@@ -45,10 +99,7 @@ void main() {
     await tester.tap(find.text('日历').last);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('登录后查看饮食日程和待办。'),
-      findsWidgets,
-    );
+    expect(find.text('登录后查看饮食日程和待办。'), findsWidgets);
 
     await tester.enterText(find.byType(TextField).at(0), 'momo@example.com');
     await tester.enterText(find.byType(TextField).at(1), 'password');
@@ -99,10 +150,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('继续你的宠物营养规划'), findsOneWidget);
-    expect(
-      find.text('登录后查看饮食日程和待办。'),
-      findsWidgets,
-    );
+    expect(find.text('登录后查看饮食日程和待办。'), findsWidgets);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -124,7 +172,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Today nutrition and care'), findsOneWidget);
+    expect(find.text('营养进度'), findsOneWidget);
   });
 
   testWidgets('plan action follows completed status route', (tester) async {
@@ -146,7 +194,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('专属计划'), findsWidgets);
-    expect(find.text('4 week balanced nutrition plan'), findsOneWidget);
+    expect(find.text('暂无计划数据'), findsOneWidget);
+  });
+
+  testWidgets('plan summary supports week guidance meal and save actions', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _testApp(
+        tokenStore: _MemoryTokenStore(
+          const AuthTokens(accessToken: 'access', refreshToken: 'refresh'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _goTo(tester, '/plan/summary?planId=plan-momo-active');
+    await tester.pumpAndSettle();
+
+    expect(find.text('专属计划'), findsWidgets);
+    expect(find.text('周计划'), findsOneWidget);
+    expect(find.text('营养概览'), findsOneWidget);
+    expect(find.text('规划原则'), findsOneWidget);
+
+    await tester.tap(find.text('喂养建议'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('每周复盘体重趋势'), findsOneWidget);
+
+    await tester.tap(find.text('第 2 天'));
+    await tester.pumpAndSettle();
+    expect(find.text('火鸡胡萝卜晚餐'), findsOneWidget);
+
+    await tester.tap(find.text('火鸡胡萝卜晚餐'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ingredients'), findsOneWidget);
+    expect(find.text('Nutrition'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byKey(const Key('plan-summary-save-apply'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('计划已保存并应用。'), findsOneWidget);
+
+    final retryButton = find.byKey(const Key('plan-summary-retry-create'));
+    await tester.ensureVisible(retryButton);
+    await tester.tap(retryButton);
+    await tester.pumpAndSettle();
+    expect(_currentLocation(tester), '/plan/create');
   });
 
   testWidgets('legacy planning route starts preview and confirms back', (
@@ -164,7 +265,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final context = tester.element(find.text('Today nutrition and care'));
+    final context = tester.element(find.text('营养进度'));
     final container = ProviderScope.containerOf(context);
     container
         .read(planGenerationViewModelProvider.notifier)
@@ -203,18 +304,19 @@ void main() {
 
     _goTo(tester, '/profile/edit');
     await tester.pumpAndSettle();
-    expect(find.text('编辑资料'), findsWidgets);
-    expect(find.text('保存资料'), findsOneWidget);
+    expect(find.text('编辑个人资料'), findsWidgets);
+    expect(find.text('保存修改'), findsOneWidget);
 
     _goTo(tester, '/pet/edit/momo');
     await tester.pumpAndSettle();
-    expect(find.text('编辑 Momo'), findsOneWidget);
+    expect(find.text('编辑 小鸡毛'), findsOneWidget);
     expect(find.text('删除宠物'), findsOneWidget);
 
     _goTo(tester, '/pet/momo/weight');
     await tester.pumpAndSettle();
-    expect(find.text('体重趋势'), findsOneWidget);
-    expect(find.text('历史'), findsOneWidget);
+    expect(find.text('体重曲线'), findsOneWidget);
+    expect(find.text('90 天'), findsOneWidget);
+    expect(find.text('记录历史'), findsOneWidget);
 
     _goTo(tester, '/dashboard/daily');
     await tester.pumpAndSettle();
@@ -272,13 +374,13 @@ void main() {
     await tester.ensureVisible(deletePetButton);
     await tester.tap(deletePetButton);
     await tester.pumpAndSettle();
-    expect(find.text('删除 Momo？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '取消').last);
+    expect(find.text('删除 小鸡毛？'), findsOneWidget);
+    await tester.tap(find.text('取消').last);
     await tester.pumpAndSettle();
 
     _goTo(tester, '/pet/momo/weight');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '记录').last);
+    await tester.tap(find.byType(FloatingActionButton).last);
     await tester.pumpAndSettle();
     expect(find.text('记录体重'), findsWidgets);
     expect(find.text('保存'), findsOneWidget);
@@ -394,7 +496,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('全部'), findsWidgets);
     expect(find.text('系统'), findsWidgets);
-    expect(find.text('我的'), findsOneWidget);
+    expect(find.text('我的'), findsWidgets);
     expect(find.text('新增自定义'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, '新增自定义').last);
@@ -432,7 +534,7 @@ void main() {
     await tester.pump();
     expect(find.text('餐食已重新打开。'), findsOneWidget);
 
-    await tester.tap(find.text('Chicken pumpkin breakfast').first);
+    await tester.tap(find.text('富含Omega-3的清晨鲑鱼餐').first);
     await tester.pumpAndSettle();
     expect(find.text('Ingredients'), findsOneWidget);
     expect(find.text('Nutrition'), findsOneWidget);

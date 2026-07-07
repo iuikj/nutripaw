@@ -98,12 +98,7 @@ class _RecipesHeader extends ConsumerWidget {
     final activeTab = state?.activeTab ?? RecipesTab.plans;
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          bottom: BorderSide(color: NutriPawColors.borderFor(theme.brightness)),
-        ),
-      ),
+      decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
       child: Padding(
         padding: EdgeInsets.fromLTRB(20, top, 20, 12),
         child: Column(
@@ -625,7 +620,7 @@ class _IngredientsTabState extends ConsumerState<_IngredientsTab> {
         SliverPersistentHeader(
           pinned: true,
           delegate: _PinnedHeaderDelegate(
-            height: 158,
+            height: 176,
             child: _IngredientFilterBlock(
               state: state,
               search: _search,

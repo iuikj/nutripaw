@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'nutripaw_colors.dart';
 import 'nutripaw_theme.dart';
 
 class NutriPawCard extends StatelessWidget {
@@ -17,11 +18,17 @@ class NutriPawCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = BorderRadius.circular(NutriPawRadius.card);
     final content = DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(NutriPawRadius.lg),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: radius,
+        border: Border.all(
+          color: NutriPawColors.borderFor(
+            theme.brightness,
+          ).withValues(alpha: 0.42),
+        ),
+        boxShadow: NutriPawShadows.soft(context),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -32,11 +39,7 @@ class NutriPawCard extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(NutriPawRadius.lg),
-        onTap: onTap,
-        child: content,
-      ),
+      child: InkWell(borderRadius: radius, onTap: onTap, child: content),
     );
   }
 }

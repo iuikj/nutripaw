@@ -10,6 +10,8 @@ class HomeState {
     required this.nutritionSummary,
     this.latestWeight,
     this.errorMessage,
+    this.isPreview = false,
+    this.isCalendarExpanded = false,
     this.isMutating = false,
   });
 
@@ -21,6 +23,8 @@ class HomeState {
   final NutritionSummary nutritionSummary;
   final WeightRecord? latestWeight;
   final String? errorMessage;
+  final bool isPreview;
+  final bool isCalendarExpanded;
   final bool isMutating;
 
   Pet? get selectedPet {
@@ -32,6 +36,33 @@ class HomeState {
     return pets.isEmpty ? null : pets.first;
   }
 
+  bool get hasPets => pets.isNotEmpty;
+
+  bool get hasSelectedPet => selectedPet != null;
+
+  bool get selectedPetHasPlan => selectedPet?.hasPlan == true;
+
+  bool get selectedDateIsFuture {
+    final today = DateTime.now();
+    final current = DateTime(today.year, today.month, today.day);
+    final selected = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+    );
+    return selected.isAfter(current);
+  }
+
+  CalendarDayEntry? entryForDate(DateTime date) {
+    final target = formatApiDate(date);
+    for (final day in calendarDays) {
+      if (day.date == target) {
+        return day;
+      }
+    }
+    return null;
+  }
+
   HomeState copyWith({
     List<Pet>? pets,
     String? selectedPetId,
@@ -41,6 +72,8 @@ class HomeState {
     NutritionSummary? nutritionSummary,
     WeightRecord? latestWeight,
     String? errorMessage,
+    bool? isPreview,
+    bool? isCalendarExpanded,
     bool? isMutating,
   }) {
     return HomeState(
@@ -52,6 +85,8 @@ class HomeState {
       nutritionSummary: nutritionSummary ?? this.nutritionSummary,
       latestWeight: latestWeight ?? this.latestWeight,
       errorMessage: errorMessage,
+      isPreview: isPreview ?? this.isPreview,
+      isCalendarExpanded: isCalendarExpanded ?? this.isCalendarExpanded,
       isMutating: isMutating ?? this.isMutating,
     );
   }

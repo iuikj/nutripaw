@@ -68,7 +68,72 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
     if (current == null) {
       return;
     }
-    state = AsyncData(current.copyWith(selectedPetId: petId));
+    Pet? pet;
+    for (final item in current.pets) {
+      if (item.id == petId) {
+        pet = item;
+        break;
+      }
+    }
+    if (pet == null) {
+      return;
+    }
+    final auth = ref.read(authControllerProvider);
+    state = AsyncData(current.copyWith(selectedPetId: petId, isMutating: true));
+    if (!auth.isAuthenticated || auth.mockMode) {
+      state = AsyncData(
+        current.copyWith(selectedPetId: petId, isMutating: false),
+      );
+      return;
+    }
+    final today = DateTime.now();
+    try {
+      final results = await Future.wait<dynamic>([
+        ref
+            .read(apiClientProvider)
+            .getMonthlyCalendar(pet.id, year: today.year, month: today.month),
+        ref
+            .read(apiClientProvider)
+            .getMealsByDate(pet.id, formatApiDate(today)),
+        ref.read(apiClientProvider).getLatestWeight(pet.id),
+      ]);
+      final calendar = results[0] as MonthlyCalendar;
+      final meals = results[1] as TodayMeals;
+      final weight = results[2] as WeightRecord?;
+      state = AsyncData(
+        current.copyWith(
+          selectedPetId: petId,
+          selectedDate: today,
+          calendarDays: calendar.days,
+          meals: meals.meals,
+          nutritionSummary: meals.nutritionSummary,
+          latestWeight: weight,
+          isMutating: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData(
+        current.copyWith(
+          selectedPetId: petId,
+          isMutating: false,
+          errorMessage: '切换宠物后暂时无法刷新计划数据。',
+        ),
+      );
+    }
+  }
+
+  void toggleCalendarExpanded() {
+    final current = state.valueOrNull;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(isCalendarExpanded: !current.isCalendarExpanded),
+    );
+  }
+
+  Future<void> selectToday() {
+    return selectDate(DateTime.now());
   }
 
   Future<void> selectDate(DateTime date) async {
@@ -200,6 +265,7 @@ class HomeViewModel extends AsyncNotifier<HomeState> {
       nutritionSummary: demoNutritionSummary(),
       latestWeight: demoLatestWeight(),
       errorMessage: errorMessage,
+      isPreview: true,
     );
   }
 }

@@ -225,6 +225,7 @@ class NutriPawMobileApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'NutriPaw',
+      debugShowCheckedModeBanner: false,
       theme: NutriPawTheme.light(fontFamily: nutriPawCjkFontFamily),
       darkTheme: NutriPawTheme.dark(fontFamily: nutriPawCjkFontFamily),
       builder: (context, child) {

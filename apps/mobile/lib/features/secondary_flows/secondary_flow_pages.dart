@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_api/mobile_api.dart';
@@ -115,7 +116,9 @@ class _OnboardingStep1PageState extends ConsumerState<OnboardingStep1Page> {
     if (source == null) {
       return;
     }
-    await ref.read(secondaryFlowViewModelProvider.notifier).pickAvatar(source);
+    await ref
+        .read(secondaryFlowViewModelProvider.notifier)
+        .pickAvatar(source, target: AvatarTarget.onboarding);
     if (context.mounted) {
       final status = ref.read(secondaryFlowViewModelProvider).avatarStatus;
       NutriToast.show(
@@ -270,17 +273,20 @@ class OnboardingStep3Page extends ConsumerWidget {
             fullWidth: true,
             size: NutriButtonSize.large,
             icon: Icons.check_rounded,
-            onPressed: () {
-              if (!viewModel.completeOnboarding()) {
+            onPressed: () async {
+              final completed = await viewModel.completeOnboarding();
+              if (!completed) {
                 return;
               }
-              NutriToast.show(
-                context,
-                '宠物档案已创建。',
-                variant: NutriToastVariant.success,
-                id: 'onboarding-complete',
-              );
-              context.go(draft.referrer);
+              if (context.mounted) {
+                NutriToast.show(
+                  context,
+                  '宠物档案已创建。',
+                  variant: NutriToastVariant.success,
+                  id: 'onboarding-complete',
+                );
+                context.go(draft.referrer);
+              }
             },
             child: const Text('完成档案'),
           ),
@@ -324,63 +330,64 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     final state = ref.watch(secondaryFlowViewModelProvider);
     final draft = state.profileDraft;
     return _SecondaryScaffold(
-      title: '编辑资料',
-      subtitle: '头像、姓名、手机号和邮箱',
+      title: '编辑个人资料',
       backTarget: '/profile',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _AvatarActionCard(
-            title: state.user.displayName,
-            subtitle: state.avatarStatus ?? '选择拍照或相册上传。',
+            title: draft.displayName,
+            subtitle: state.avatarStatus ?? '点击更换头像',
+            centered: true,
             onPressed: () => _showAvatarActions(context),
           ),
-          const SizedBox(height: NutriPawSpacing.lg),
+          const SizedBox(height: NutriPawSpacing.xl),
           NutriTextField(
             controller: _name,
-            label: '名称',
+            label: '昵称',
+            prefixIcon: const Icon(Icons.person_rounded),
             required: true,
             errorText: state.errorMessage,
             onChanged: (value) => _update(draft.copyWith(displayName: value)),
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextField(
-            controller: _phone,
-            label: '手机号',
-            keyboardType: TextInputType.phone,
-            onChanged: (value) => _update(draft.copyWith(phone: value)),
+            controller: _email,
+            label: '邮箱（不可修改）',
+            prefixIcon: const Icon(Icons.email_rounded),
+            enabled: false,
+            keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: NutriPawSpacing.md),
           NutriTextField(
-            controller: _email,
-            label: '邮箱',
-            keyboardType: TextInputType.emailAddress,
-            required: true,
-            onChanged: (value) => _update(draft.copyWith(email: value)),
-          ),
-          const SizedBox(height: NutriPawSpacing.lg),
-          NutriButton(
-            fullWidth: true,
-            size: NutriButtonSize.large,
-            isLoading: state.isSaving,
-            icon: Icons.save_rounded,
-            onPressed: () async {
-              final saved = await ref
-                  .read(secondaryFlowViewModelProvider.notifier)
-                  .saveProfile();
-              if (saved && context.mounted) {
-                NutriToast.show(
-                  context,
-                  '资料已保存。',
-                  variant: NutriToastVariant.success,
-                  id: 'profile-save',
-                );
-                context.go('/profile');
-              }
-            },
-            child: const Text('保存资料'),
+            controller: _phone,
+            label: '手机号（可选）',
+            prefixIcon: const Icon(Icons.phone_rounded),
+            keyboardType: TextInputType.phone,
+            onChanged: (value) => _update(draft.copyWith(phone: value)),
           ),
         ],
+      ),
+      footer: NutriButton(
+        fullWidth: true,
+        size: NutriButtonSize.large,
+        isLoading: state.isSaving,
+        icon: Icons.check_rounded,
+        onPressed: () async {
+          final saved = await ref
+              .read(secondaryFlowViewModelProvider.notifier)
+              .saveProfile();
+          if (saved && context.mounted) {
+            NutriToast.show(
+              context,
+              '资料已保存。',
+              variant: NutriToastVariant.success,
+              id: 'profile-save',
+            );
+            context.go('/profile');
+          }
+        },
+        child: const Text('保存修改'),
       ),
     );
   }
@@ -394,12 +401,13 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     if (source == null) {
       return;
     }
-    await ref.read(secondaryFlowViewModelProvider.notifier).pickAvatar(source);
+    await ref
+        .read(secondaryFlowViewModelProvider.notifier)
+        .pickAvatar(source, target: AvatarTarget.profile);
     if (context.mounted) {
       NutriToast.show(
         context,
-        ref.read(secondaryFlowViewModelProvider).avatarStatus ??
-            '头像操作已完成。',
+        ref.read(secondaryFlowViewModelProvider).avatarStatus ?? '头像操作已完成。',
         variant: NutriToastVariant.info,
         id: 'profile-avatar',
       );
@@ -444,15 +452,18 @@ class PetEditPage extends ConsumerWidget {
         children: [
           _AvatarActionCard(
             title: draft.name,
-            subtitle:
-                state.avatarStatus ?? '宠物头像使用原生图片选择。',
+            subtitle: state.avatarStatus ?? '宠物头像使用原生图片选择。',
             icon: draft.species == 'cat'
                 ? Icons.pets_rounded
                 : Icons.cruelty_free_rounded,
             onPressed: () async {
               final source = await _pickImageSource(context);
               if (source != null) {
-                await viewModel.pickAvatar(source);
+                await viewModel.pickAvatar(
+                  source,
+                  target: AvatarTarget.pet,
+                  petId: petId,
+                );
               }
             },
           ),
@@ -591,7 +602,12 @@ class PetEditPage extends ConsumerWidget {
     if (!confirmed) {
       return;
     }
-    ref.read(secondaryFlowViewModelProvider.notifier).deletePet(pet.id);
+    final deleted = await ref
+        .read(secondaryFlowViewModelProvider.notifier)
+        .deletePet(pet.id);
+    if (!deleted) {
+      return;
+    }
     if (context.mounted) {
       NutriToast.show(
         context,
@@ -617,86 +633,54 @@ class WeightTrendPage extends ConsumerWidget {
         .where((record) => record.petId == pet.id)
         .toList();
     final latest = records.isEmpty ? null : records.first;
+    final displayWeight = latest?.weight ?? pet.weight;
     return _SecondaryScaffold(
-      title: '体重趋势',
-      subtitle: pet.name,
+      title: '体重曲线',
       backTarget: '/profile',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: NutriMetricCard(
-                  label: '最新',
-                  value: latest == null
-                      ? '-- kg'
-                      : '${latest.weight.toStringAsFixed(1)} kg',
-                  subtitle: latest?.recordedDate,
-                  icon: Icons.monitor_weight_rounded,
-                ),
-              ),
-              const SizedBox(width: NutriPawSpacing.sm),
-              Expanded(
-                child: NutriMetricCard(
-                  label: '记录',
-                  value: '${records.length}',
-                  subtitle: '历史条目',
-                  icon: Icons.insights_rounded,
-                  accentColor: NutriPawColors.info,
-                ),
-              ),
-            ],
+          _WeightSummaryHero(
+            petName: pet.name,
+            weight: displayWeight,
+            hasRecords: records.isNotEmpty,
+            latestDate: latest?.recordedDate,
+          ),
+          const SizedBox(height: NutriPawSpacing.lg),
+          _WeightRangeSelector(
+            value: state.weightRangeDays,
+            onChanged: ref
+                .read(secondaryFlowViewModelProvider.notifier)
+                .setWeightRangeDays,
           ),
           const SizedBox(height: NutriPawSpacing.lg),
           NutriPawCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionHeader(
-                  title: '趋势',
-                  subtitle: '最近体重记录',
+                SectionHeader(
+                  title: '体重趋势',
+                  trailing: Text(
+                    '${records.length} 条记录',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: NutriPawColors.textMutedFor(
+                        Theme.of(context).brightness,
+                      ),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: NutriPawSpacing.md),
-                for (final record in records) ...[
-                  Row(
-                    children: [
-                      SizedBox(width: 84, child: Text(record.recordedDate)),
-                      Expanded(
-                        child: NutriProgressBar(
-                          value: (record.weight / 40).clamp(0, 1),
-                        ),
-                      ),
-                      const SizedBox(width: NutriPawSpacing.sm),
-                      Text('${record.weight.toStringAsFixed(1)} kg'),
-                    ],
-                  ),
-                  const SizedBox(height: NutriPawSpacing.sm),
-                ],
+                _WeightLineChart(records: records),
               ],
             ),
           ),
           const SizedBox(height: NutriPawSpacing.lg),
-          SectionHeader(
-            title: '历史',
-            trailing: NutriButton(
-              size: NutriButtonSize.small,
-              icon: Icons.add_rounded,
-              onPressed: () => _recordWeight(context, ref, pet),
-              child: const Text('记录'),
-            ),
-          ),
+          SectionHeader(title: '记录历史'),
           const SizedBox(height: NutriPawSpacing.sm),
           if (records.isEmpty)
-            EmptyStateCard(
-              icon: Icons.monitor_weight_rounded,
-              title: '暂无体重记录',
-              message: '记录第一次体重后即可查看趋势。',
-              action: NutriButton(
-                icon: Icons.add_rounded,
-                onPressed: () => _recordWeight(context, ref, pet),
-                child: const Text('记录体重'),
-              ),
+            _WeightHistorySkeleton(
+              onAdd: () => _recordWeight(context, ref, pet),
             )
           else
             for (final record in records) ...[
@@ -740,7 +724,7 @@ class WeightTrendPage extends ConsumerWidget {
     if (data == null) {
       return;
     }
-    ref
+    await ref
         .read(secondaryFlowViewModelProvider.notifier)
         .addWeightRecord(pet.id, data);
     if (context.mounted) {
@@ -769,9 +753,349 @@ class WeightTrendPage extends ConsumerWidget {
     if (!confirmed) {
       return;
     }
-    ref
+    await ref
         .read(secondaryFlowViewModelProvider.notifier)
         .deleteWeightRecord(record.id);
+  }
+}
+
+class _WeightSummaryHero extends StatelessWidget {
+  const _WeightSummaryHero({
+    required this.petName,
+    required this.weight,
+    required this.hasRecords,
+    this.latestDate,
+  });
+
+  final String petName;
+  final double weight;
+  final bool hasRecords;
+  final String? latestDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(NutriPawRadius.card),
+        boxShadow: NutriPawShadows.soft(context),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              hasRecords
+                  ? '$petName · 最近记录 ${latestDate ?? ''}'.trim()
+                  : '$petName · 当前体重\n暂无记录，点击右下角「+」开始',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: NutriPawColors.textMutedFor(theme.brightness),
+                fontWeight: FontWeight.w700,
+                height: 1.55,
+              ),
+            ),
+            const SizedBox(height: NutriPawSpacing.md),
+            RichText(
+              text: TextSpan(
+                style: theme.textTheme.displaySmall?.copyWith(
+                  color: NutriPawColors.textMainFor(theme.brightness),
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0,
+                ),
+                children: [
+                  TextSpan(text: weight.toStringAsFixed(1)),
+                  TextSpan(
+                    text: ' kg',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: NutriPawColors.textMutedFor(theme.brightness),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeightRangeSelector extends StatelessWidget {
+  const _WeightRangeSelector({required this.value, required this.onChanged});
+
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const options = [(30, '30 天'), (90, '90 天'), (180, '半年'), (365, '1 年')];
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+        boxShadow: NutriPawShadows.soft(context),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final option in options)
+              Expanded(
+                child: _WeightRangeButton(
+                  label: option.$2,
+                  selected: value == option.$1,
+                  onTap: () => onChanged(option.$1),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeightRangeButton extends StatelessWidget {
+  const _WeightRangeButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+      child: AnimatedContainer(
+        duration: NutriPawMotion.control,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? theme.colorScheme.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: selected
+                ? NutriPawColors.textMainLight
+                : NutriPawColors.textMutedFor(theme.brightness),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeightHistorySkeleton extends StatelessWidget {
+  const _WeightHistorySkeleton({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Stack(
+      children: [
+        Column(
+          children: [
+            for (var index = 0; index < 3; index++) ...[
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(NutriPawRadius.card),
+                  boxShadow: NutriPawShadows.soft(context),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      _StaticSkeletonCircle(size: 36),
+                      SizedBox(width: NutriPawSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _StaticSkeletonBar(height: 12, width: 96),
+                            SizedBox(height: NutriPawSpacing.sm),
+                            _StaticSkeletonBar(height: 12, width: 144),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: NutriPawSpacing.md),
+                      _StaticSkeletonBar(height: 24, width: 48),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: NutriPawSpacing.md),
+            ],
+          ],
+        ),
+        Positioned(
+          right: 0,
+          bottom: 24,
+          child: FloatingActionButton.small(
+            onPressed: onAdd,
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: NutriPawColors.textMainLight,
+            child: const Icon(Icons.add_rounded),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StaticSkeletonBar extends StatelessWidget {
+  const _StaticSkeletonBar({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: NutriPawColors.borderFor(
+          Theme.of(context).brightness,
+        ).withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+      ),
+      child: SizedBox(width: width, height: height),
+    );
+  }
+}
+
+class _StaticSkeletonCircle extends StatelessWidget {
+  const _StaticSkeletonCircle({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: NutriPawColors.borderFor(
+          Theme.of(context).brightness,
+        ).withValues(alpha: 0.65),
+        shape: BoxShape.circle,
+      ),
+      child: SizedBox.square(dimension: size),
+    );
+  }
+}
+
+class _WeightLineChart extends StatelessWidget {
+  const _WeightLineChart({required this.records});
+
+  final List<WeightRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    if (records.isEmpty) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: NutriPawColors.borderFor(
+            Theme.of(context).brightness,
+          ).withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(NutriPawRadius.lg),
+        ),
+        child: const SizedBox(height: 192),
+      );
+    }
+
+    final ordered = records.reversed.toList();
+    final weights = ordered.map((record) => record.weight).toList();
+    final minWeight = weights.reduce((a, b) => a < b ? a : b);
+    final maxWeight = weights.reduce((a, b) => a > b ? a : b);
+    final minY = (minWeight - 1).clamp(0, double.infinity).toDouble();
+    final maxY = maxWeight + 1;
+    final spots = [
+      for (var index = 0; index < ordered.length; index++)
+        FlSpot(index.toDouble(), ordered[index].weight),
+    ];
+
+    return SizedBox(
+      height: 180,
+      child: LineChart(
+        LineChartData(
+          minY: minY,
+          maxY: maxY,
+          gridData: const FlGridData(show: true),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(),
+            rightTitles: const AxisTitles(),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 30,
+                interval: 1,
+                getTitlesWidget: (value, meta) {
+                  final index = value.toInt();
+                  if (index < 0 || index >= ordered.length) {
+                    return const SizedBox.shrink();
+                  }
+                  final date = ordered[index].recordedDate;
+                  return Text(
+                    date.length >= 10 ? date.substring(5) : date,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  );
+                },
+              ),
+            ),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 42,
+                getTitlesWidget: (value, meta) => Text(
+                  value.toStringAsFixed(0),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
+          ),
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              barWidth: 3,
+              color: NutriPawColors.primary,
+              dotData: const FlDotData(show: true),
+              belowBarData: BarAreaData(
+                show: true,
+                color: NutriPawColors.primary.withValues(alpha: 0.12),
+              ),
+            ),
+          ],
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipItems: (spots) {
+                return [
+                  for (final spot in spots)
+                    LineTooltipItem(
+                      '${spot.y.toStringAsFixed(1)} kg',
+                      Theme.of(context).textTheme.labelMedium ??
+                          const TextStyle(),
+                    ),
+                ];
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -935,7 +1259,7 @@ class _DailyDashboardPageState extends ConsumerState<DailyDashboardPage> {
       petSubtitle: pet.breed ?? pet.type,
     );
     if (data != null) {
-      ref
+      await ref
           .read(secondaryFlowViewModelProvider.notifier)
           .addWeightRecord(pet.id, data);
       if (context.mounted) {
@@ -969,12 +1293,14 @@ class _SecondaryScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.subtitle,
+    this.footer,
     this.backTarget = '/profile',
   });
 
   final String title;
   final String? subtitle;
   final Widget body;
+  final Widget? footer;
   final String backTarget;
 
   @override
@@ -986,6 +1312,12 @@ class _SecondaryScaffold extends StatelessWidget {
         onBack: () => context.go(backTarget),
       ),
       body: MainTabContent(child: body),
+      footer: footer == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: MainTabContent(child: footer!),
+            ),
     );
   }
 }
@@ -996,15 +1328,58 @@ class _AvatarActionCard extends StatelessWidget {
     required this.subtitle,
     required this.onPressed,
     this.icon = Icons.person_rounded,
+    this.centered = false,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
   final VoidCallback onPressed;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
+    if (centered) {
+      final theme = Theme.of(context);
+      return Center(
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(NutriPawRadius.pill),
+          child: Column(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  border: Border.all(
+                    color: theme.colorScheme.primary,
+                    width: 3,
+                  ),
+                  boxShadow: NutriPawShadows.glow(theme.colorScheme.primary),
+                ),
+                child: SizedBox.square(
+                  dimension: 108,
+                  child: Icon(
+                    icon,
+                    size: 34,
+                    color: NutriPawColors.textMutedFor(theme.brightness),
+                  ),
+                ),
+              ),
+              const SizedBox(height: NutriPawSpacing.md),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: NutriPawColors.textMutedFor(theme.brightness),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return NutriPawCard(
       child: Row(
         children: [

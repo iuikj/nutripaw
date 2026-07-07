@@ -5,7 +5,7 @@ AppUser demoUser() {
     id: 'demo-user',
     username: 'lyz',
     email: 'lyz@example.com',
-    nickname: 'NutriPaw parent',
+    nickname: '宠物美食家',
     isPro: true,
   );
 }
@@ -14,27 +14,27 @@ List<Pet> demoPets() {
   return const [
     Pet(
       id: 'momo',
-      name: 'Momo',
+      name: '小鸡毛',
       type: 'dog',
-      breed: 'Golden Retriever',
+      breed: '金毛寻回犬',
       age: 27,
       weight: 28.4,
       gender: 'female',
-      healthStatus: 'Active plan',
-      specialRequirements: 'Sensitive stomach, prefers chicken.',
+      healthStatus: '体重管理',
+      specialRequirements: '肠胃敏感，偏好鸡肉。',
       allergens: ['beef'],
-      healthIssues: ['joint support'],
+      healthIssues: ['关节养护'],
       hasPlan: true,
     ),
     Pet(
       id: 'mikan',
-      name: 'Mikan',
+      name: '蜜柑',
       type: 'cat',
-      breed: 'British Shorthair',
+      breed: '英国短毛猫',
       age: 18,
       weight: 5.2,
       gender: 'male',
-      healthStatus: 'Maintenance',
+      healthStatus: '日常养护',
       hasPlan: false,
     ),
   ];
@@ -56,34 +56,34 @@ List<Meal> demoMeals() {
     Meal(
       id: 'meal-breakfast',
       type: 'breakfast',
-      name: 'Chicken pumpkin breakfast',
+      name: '富含Omega-3的清晨鲑鱼餐',
       time: '08:00',
-      description: 'Lean chicken, pumpkin, oats, calcium support.',
+      description: '鲑鱼、南瓜、燕麦，补充钙质。',
       calories: 360,
       isCompleted: true,
-      foodItems: ['Chicken breast', 'Pumpkin', 'Oats'],
+      foodItems: ['鲑鱼', '南瓜', '燕麦'],
       nutritionData: {'protein': 0.72, 'fat': 0.42, 'carbs': 0.55},
-      aiTip: 'Good protein density for an active morning.',
+      aiTip: '清晨提供稳定蛋白和温和能量。',
     ),
     Meal(
       id: 'meal-lunch',
       type: 'lunch',
-      name: 'Salmon rice bowl',
+      name: '高蛋白低脂午餐',
       time: '13:00',
-      description: 'Omega support with rice and leafy greens.',
+      description: '鸡胸肉、糙米与绿叶蔬菜。',
       calories: 430,
-      foodItems: ['Salmon', 'Brown rice', 'Spinach'],
+      foodItems: ['鸡胸肉', '糙米', '菠菜'],
       nutritionData: {'protein': 0.64, 'fat': 0.58, 'carbs': 0.48},
-      aiTip: 'Balance fish days with poultry tomorrow.',
+      aiTip: '午餐控制脂肪，同时维持饱腹感。',
     ),
     Meal(
       id: 'meal-dinner',
       type: 'dinner',
-      name: 'Turkey veggie dinner',
+      name: '温和蔬菜火鸡晚餐',
       time: '18:30',
-      description: 'Turkey mince, carrot, egg shell calcium.',
+      description: '火鸡肉、胡萝卜和蛋壳钙粉。',
       calories: 520,
-      foodItems: ['Turkey', 'Carrot', 'Egg shell powder'],
+      foodItems: ['火鸡肉', '胡萝卜', '蛋壳钙粉'],
       nutritionData: {'protein': 0.78, 'fat': 0.45, 'carbs': 0.36},
     ),
   ];
@@ -111,8 +111,8 @@ List<TodoItem> demoTodos(DateTime date) {
   return [
     TodoItem(
       id: 'todo-water',
-      title: 'Refresh water bowl',
-      description: 'Add electrolyte note if appetite is low.',
+      title: '更换饮水碗',
+      description: '如食欲偏低，记录电解质补充情况。',
       dueDate: day,
       dueTime: '09:00',
       priority: 'medium',
@@ -122,7 +122,7 @@ List<TodoItem> demoTodos(DateTime date) {
     ),
     TodoItem(
       id: 'todo-weight',
-      title: 'Weekly weight check',
+      title: '每周体重检查',
       dueDate: day,
       dueTime: '19:30',
       priority: 'high',
@@ -139,10 +139,10 @@ List<DietPlanSummary> demoPlanSummaries() {
       id: 'plan-momo-active',
       petId: 'momo',
       petType: 'dog',
-      petBreed: 'Golden Retriever',
+      petBreed: '金毛寻回犬',
       petAge: 27,
       petWeight: 28.4,
-      healthStatus: 'joint support',
+      healthStatus: '关节养护',
       isActive: true,
       appliedAt: DateTime.now().subtract(const Duration(days: 3)),
       createdAt: DateTime.now().subtract(const Duration(days: 4)),
@@ -151,10 +151,10 @@ List<DietPlanSummary> demoPlanSummaries() {
       id: 'plan-mikan-draft',
       petId: 'mikan',
       petType: 'cat',
-      petBreed: 'British Shorthair',
+      petBreed: '英国短毛猫',
       petAge: 18,
       petWeight: 5.2,
-      healthStatus: 'maintenance',
+      healthStatus: '日常养护',
       createdAt: DateTime.now().subtract(const Duration(days: 10)),
     ),
   ];
@@ -163,47 +163,51 @@ List<DietPlanSummary> demoPlanSummaries() {
 DietPlanDetail demoPlanDetail({String id = 'plan-momo-active'}) {
   return DietPlanDetail(
     id: id,
-    title: '4 week balanced nutrition plan',
+    title: '4 周均衡营养计划',
     petId: 'momo',
     days: const [
       DietPlanDay(
-        title: 'Week 1 · Day 1',
-        subtitle: 'Gentle digestion and stable energy.',
+        title: '第 1 周 · 第 1 天',
+        subtitle: '温和消化与稳定能量。',
         meals: [
           DietPlanMeal(
             id: 'plan-meal-1',
-            title: 'Chicken pumpkin breakfast',
+            title: '南瓜鸡肉早餐',
             type: 'breakfast',
-            summary: 'Lean protein with soluble fiber.',
-            ingredients: ['Chicken breast', 'Pumpkin', 'Oats'],
+            summary: '低脂蛋白搭配可溶性纤维。',
+            ingredients: ['鸡胸肉', '南瓜', '燕麦'],
             nutrition: {'Protein': 0.72, 'Fat': 0.42, 'Carbs': 0.52},
           ),
           DietPlanMeal(
             id: 'plan-meal-2',
-            title: 'Salmon rice lunch',
+            title: '鲑鱼糙米午餐',
             type: 'lunch',
-            summary: 'Omega support and moderate carbohydrates.',
-            ingredients: ['Salmon', 'Brown rice', 'Spinach'],
+            summary: '补充 Omega，同时控制碳水。',
+            ingredients: ['鲑鱼', '糙米', '菠菜'],
             nutrition: {'Protein': 0.66, 'Fat': 0.58, 'Carbs': 0.46},
           ),
         ],
       ),
       DietPlanDay(
-        title: 'Week 1 · Day 2',
-        subtitle: 'Joint-support rotation.',
+        title: '第 1 周 · 第 2 天',
+        subtitle: '关节养护轮换餐。',
         meals: [
           DietPlanMeal(
             id: 'plan-meal-3',
-            title: 'Turkey carrot dinner',
+            title: '火鸡胡萝卜晚餐',
             type: 'dinner',
-            summary: 'Calcium support with a simple vegetable base.',
-            ingredients: ['Turkey', 'Carrot', 'Egg shell powder'],
+            summary: '用简单蔬菜底补充钙质。',
+            ingredients: ['火鸡肉', '胡萝卜', '蛋壳钙粉'],
             nutrition: {'Protein': 0.78, 'Fat': 0.45, 'Carbs': 0.36},
           ),
         ],
       ),
     ],
   );
+}
+
+DietPlanDetail demoEmptyPlanDetail({String id = 'empty-plan'}) {
+  return DietPlanDetail(id: id, title: '暂无计划数据');
 }
 
 List<Ingredient> demoIngredients() {

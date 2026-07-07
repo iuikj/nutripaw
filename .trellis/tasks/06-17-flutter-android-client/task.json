@@ -26,7 +26,8 @@
     "06-18-flutter-coss-interaction-primitives",
     "06-18-flutter-native-base-page-parity",
     "06-19-flutter-web-parity-rework",
-    "06-20-flutter-visual-parity-audit"
+    "06-20-flutter-visual-parity-audit",
+    "06-20-flutter-global-copy-shell-parity"
   ],
   "parent": null,
   "relatedFiles": [],

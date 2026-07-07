@@ -27,6 +27,17 @@ class AppUser {
   }
 
   String get displayName => nickname?.isNotEmpty == true ? nickname! : username;
+
+  AppUser copyWith({String? nickname, String? avatarUrl}) {
+    return AppUser(
+      id: id,
+      username: username,
+      email: email,
+      nickname: nickname ?? this.nickname,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      isPro: isPro,
+    );
+  }
 }
 
 class Pet {
@@ -88,6 +99,112 @@ class Pet {
     final ageLabel = age <= 0 ? null : '${age}m';
     final weightLabel = weight <= 0 ? null : '${weight.toStringAsFixed(1)} kg';
     return [breedLabel, ageLabel, weightLabel].whereType<String>().join(' · ');
+  }
+
+  Pet copyWith({String? avatarUrl}) {
+    return Pet(
+      id: id,
+      name: name,
+      type: type,
+      breed: breed,
+      age: age,
+      weight: weight,
+      gender: gender,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      healthStatus: healthStatus,
+      specialRequirements: specialRequirements,
+      allergens: allergens,
+      healthIssues: healthIssues,
+      hasPlan: hasPlan,
+      isActive: isActive,
+    );
+  }
+}
+
+class AvatarUploadFile {
+  const AvatarUploadFile({
+    required this.path,
+    required this.fileName,
+    this.contentType,
+  });
+
+  final String path;
+  final String fileName;
+  final String? contentType;
+
+  String? get resolvedContentType {
+    final type = contentType?.trim().toLowerCase();
+    if (type == 'image/jpeg' || type == 'image/png' || type == 'image/webp') {
+      return type;
+    }
+    final name = fileName.toLowerCase();
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+      return 'image/jpeg';
+    }
+    if (name.endsWith('.png')) {
+      return 'image/png';
+    }
+    if (name.endsWith('.webp')) {
+      return 'image/webp';
+    }
+    return null;
+  }
+}
+
+class PetDraft {
+  const PetDraft({
+    required this.name,
+    required this.type,
+    required this.age,
+    required this.weight,
+    this.breed,
+    this.gender,
+    this.healthStatus,
+    this.specialRequirements,
+    this.allergens = const [],
+    this.healthIssues = const [],
+  });
+
+  final String name;
+  final String type;
+  final String? breed;
+  final int age;
+  final double weight;
+  final String? gender;
+  final String? healthStatus;
+  final String? specialRequirements;
+  final List<String> allergens;
+  final List<String> healthIssues;
+
+  Map<String, dynamic> toJson({bool partial = false}) {
+    return {
+      if (!partial || name.trim().isNotEmpty) 'name': name.trim(),
+      if (!partial || type.trim().isNotEmpty) 'type': type.trim(),
+      if (breed?.trim().isNotEmpty == true) 'breed': breed!.trim(),
+      if (!partial || age > 0) 'age': age,
+      if (!partial || weight > 0) 'weight': weight,
+      if (gender?.trim().isNotEmpty == true) 'gender': gender!.trim(),
+      if (healthStatus?.trim().isNotEmpty == true)
+        'health_status': healthStatus!.trim(),
+      if (specialRequirements?.trim().isNotEmpty == true)
+        'special_requirements': specialRequirements!.trim(),
+      if (allergens.isNotEmpty) 'allergens': allergens,
+      if (healthIssues.isNotEmpty) 'health_issues': healthIssues,
+    };
+  }
+}
+
+class ProfileDraft {
+  const ProfileDraft({this.nickname, this.phone});
+
+  final String? nickname;
+  final String? phone;
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (nickname?.trim().isNotEmpty == true) 'nickname': nickname!.trim(),
+      if (phone?.trim().isNotEmpty == true) 'phone': phone!.trim(),
+    };
   }
 }
 

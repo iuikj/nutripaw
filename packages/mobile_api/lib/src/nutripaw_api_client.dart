@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart';
 
 import 'api_envelope.dart';
 import 'main_tab_models.dart';
@@ -77,6 +78,17 @@ class NutriPawApiClient {
     );
   }
 
+  Future<AppUser> updateProfile(ProfileDraft draft) async {
+    return _dataFromResponse<AppUser>(
+      await _restClient.updateProfile(draft.toJson()),
+      (value) => AppUser.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<String> uploadUserAvatar(AvatarUploadFile file) {
+    return _uploadAvatar('/auth/avatar', file);
+  }
+
   Future<List<Pet>> listPets({bool isActive = true}) async {
     final data = await _mapData(await _restClient.listPets(isActive));
     return _items(data).map(Pet.fromJson).toList();
@@ -87,6 +99,24 @@ class NutriPawApiClient {
       await _restClient.getPet(petId),
       (value) => Pet.fromJson(_asMap(value)),
     );
+  }
+
+  Future<Pet> createPet(PetDraft draft) async {
+    return _dataFromResponse<Pet>(
+      await _restClient.createPet(draft.toJson()),
+      (value) => Pet.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<Pet> updatePet(String petId, PetDraft draft) async {
+    return _dataFromResponse<Pet>(
+      await _restClient.updatePet(petId, draft.toJson(partial: true)),
+      (value) => Pet.fromJson(_asMap(value)),
+    );
+  }
+
+  Future<String> uploadPetAvatar(String petId, AvatarUploadFile file) {
+    return _uploadAvatar('/pets/${Uri.encodeComponent(petId)}/avatar', file);
   }
 
   Future<void> deletePet(String petId) async {
@@ -322,6 +352,35 @@ class NutriPawApiClient {
       return null;
     }
     return WeightRecord.fromJson(_asMap(data));
+  }
+
+  Future<void> deleteWeightRecord(String recordId) async {
+    await _mapData(await _restClient.deleteWeightRecord(recordId));
+  }
+
+  Future<String> _uploadAvatar(String path, AvatarUploadFile file) async {
+    final contentType = file.resolvedContentType;
+    if (contentType == null) {
+      throw const ApiEnvelopeException(
+        'Avatar must be a JPEG, PNG, or WebP image',
+      );
+    }
+    final response = await _requireDio().post<dynamic>(
+      path,
+      data: FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          file.path,
+          filename: file.fileName,
+          contentType: MediaType.parse(contentType),
+        ),
+      }),
+    );
+    final data = _asMap(await _requireAnyData(response));
+    final avatarUrl = data['avatar_url']?.toString();
+    if (avatarUrl == null || avatarUrl.isEmpty) {
+      throw const ApiEnvelopeException('Avatar response is missing avatar_url');
+    }
+    return avatarUrl;
   }
 
   Future<T> _dataFromResponse<T>(

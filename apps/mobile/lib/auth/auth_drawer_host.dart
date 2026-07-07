@@ -46,10 +46,11 @@ class _AuthDrawerHostState extends ConsumerState<AuthDrawerHost> {
     final navigatorContext = rootNavigatorKey.currentContext ?? context;
     showNutriSheet<void>(
       context: navigatorContext,
-      title: '登录',
-      subtitle: ref.read(authControllerProvider).contextLabel,
       maxHeightFactor: 0.96,
+      initialChildSize: 0.94,
+      minChildSize: 0.72,
       draggable: true,
+      showCloseButton: true,
       builder: (context) {
         return Consumer(
           builder: (context, ref, _) {
