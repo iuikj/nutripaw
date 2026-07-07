@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 19
-- **Last Active**: 2026-06-22
+- **Total Sessions**: 20
+- **Last Active**: 2026-07-07
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~839 | Active |
+| `journal-1.md` | ~873 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 20 | 2026-07-07 | Flutter screenshot-guided visual parity | `daba9c8` | `codex/flutter-scaffold` |
 | 19 | 2026-06-22 | Flutter global copy shell parity | `ae0b8bc`, `51252a9` | `codex/flutter-scaffold` |
 | 18 | 2026-06-20 | Flutter visual parity audit | `bc0a54b` | `codex/flutter-scaffold` |
 | 17 | 2026-06-20 | Recipes ingredient parity rework | `b8015bf` | `codex/flutter-scaffold` |

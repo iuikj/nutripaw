@@ -837,3 +837,37 @@ Localized Flutter shell/auth/secondary chrome to Chinese, bundled Noto Sans SC f
 ### Next Steps
 
 - None - task complete
+
+
+## Session 20: Flutter screenshot-guided visual parity
+
+**Date**: 2026-07-07
+**Task**: Flutter screenshot-guided visual parity
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Completed the 06-24 Flutter screenshot-guided visual parity pass, generated task-owned fallback screenshots, validated mobile tests/analyzer/APK build, and archived the task.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `daba9c8` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
