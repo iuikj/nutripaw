@@ -871,3 +871,37 @@ Completed the 06-24 Flutter screenshot-guided visual parity pass, generated task
 ### Next Steps
 
 - None - task complete
+
+
+## Session 21: Flutter Web pixel replication foundation
+
+**Date**: 2026-07-07
+**Task**: Flutter Web pixel replication foundation
+**Package**: web-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+Implemented fixed parity fixture seams, WebParity mobile design-system variants, Web mock ingredient baseline data, task-owned Web and Flutter screenshot capture tooling, four-surface evidence, visual review, validation notes, and spec updates for screenshot/overlay contracts.
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `4f4c9b2` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
