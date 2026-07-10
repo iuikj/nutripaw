@@ -1,0 +1,30 @@
+flowchart LR
+  U["用户"]
+
+  subgraph Clients["客户端"]
+    W["React Web / Capacitor Android"]
+    M["Flutter Android"]
+  end
+
+  N["Nginx<br/>统一入口"]
+  A["FastAPI<br/>REST /api/v1<br/>AG-UI /langgraph"]
+  L["LangGraph<br/>多智能体膳食规划"]
+
+  subgraph Data["数据与状态"]
+    P[("PostgreSQL")]
+    R[("Redis")]
+    O[("MinIO")]
+  end
+
+  X["LLM 与搜索服务<br/>DashScope / Tavily 等"]
+
+  U --> W
+  U --> M
+  W -->|"HTTP / SSE / AG-UI"| N
+  M -->|"HTTP / SSE / AG-UI"| N
+  N --> A
+  A --> L
+  A --> P
+  A --> R
+  A --> O
+  L --> X

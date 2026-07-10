@@ -1,54 +1,72 @@
 # NutriPaw Mobile Design System
 
-Shared Flutter design-system package for the NutriPaw Android client. It owns
-product tokens, Material 3 theme setup, and project-owned wrappers for mobile
-interaction primitives.
+NutriPaw Flutter Android 客户端的共享设计系统，集中维护颜色、主题、交互原语、加载状态和业务级组件。
 
-## Primitives
+- [返回项目根 README](../../README.md)
+- [Flutter Mobile README](../../apps/mobile/README.md)
+- [项目仓库](https://github.com/iuikj/nutripaw)
 
-- `NutriSheet` / `showNutriSheet`: safe-area, keyboard-aware bottom sheets.
-- `NutriToastHost` / `NutriToast`: top stacked semantic toast service.
-- `NutriConfirmDialog`: alert/confirm dialog with destructive and pending states.
-- `NutriDisclosure`: collapsible content sections.
-- `NutriField`, `NutriTextField`, `NutriTextarea`, `NutriSelect`, `NutriOtpField`:
-  full-width field composition with labels, helper/error text, icons, and loading state.
-- `NutriActionMenuButton` / `NutriActionList`: mobile action-sheet menu behavior.
-- `showNutriDatePicker`, `showNutriNumberPicker`, `showNutriWeightPicker`: project-owned picker wrappers.
-- `NutriSkeleton`, `NutriSkeletonText`, `NutriAvatarRowSkeleton`, `NutriLoadingSpinner`: loading surfaces.
-- `NutriMetricCard`, `NutriProgressBar`, `NutriProgressRing`, `NutriListRow`,
-  `NutriInlineAlert`, `NutriStepIndicator`, `NutriTagSelect`, `NutriChipInput`:
-  repeated page-building blocks.
-- `NutriPetAvatar`, `NutriPetCard`, `showNutriPetSelectorSheet`,
-  `NutriMealCard`, `NutriIngredientCard`, `NutriIngredientFilterBar`,
-  `showNutriWeightRecordSheet`, `showNutriPlanMealDetailSheet`: product-level
-  shared page components.
+## 设计目标
 
-Source behavior and intentional Flutter deviations are recorded in
-`NutriPrimitiveCatalog` and `NutriSharedComponentCatalog`. Shared component
-entries also mark `implemented` versus `deferred` work with a reason, so page
-parity tasks can reuse ready surfaces without rediscovering known gaps.
+- 为 Flutter 页面提供统一的 Material 3 主题和产品设计令牌。
+- 复用表单、弹层、菜单、Toast、Picker、Skeleton 等高频交互。
+- 通过组件目录记录 Web 视觉来源、Flutter 实现状态和有意差异。
+- 同时支持运行时 `/design-system` 页面与 Flutter Widget Previewer。
 
-## Widget Previews
+## 组件类别
 
-Pure design-system widgets can be previewed with Flutter Widget Previewer.
+### 基础与主题
 
-```powershell
-cd packages/mobile_design_system
-flutter widget-preview start
-```
+- `NutriPawTheme`、`NutriPawColors`
+- `NutriButton`、`NutriCard`
+- `NutriMarkdown`
 
-Preview targets should use `NutriPreviewApp` through the public
-`nutriPreviewWrapper` and `nutriPreviewTheme` callbacks so they get the
-NutriPaw Material theme and stable mobile-width constraints.
+### Overlay 与反馈
 
-## Usage
+- `NutriSheet` / `showNutriSheet`
+- `NutriToastHost` / `NutriToast`
+- `NutriConfirmDialog`
+- `NutriActionMenuButton` / `NutriActionList`
+
+### 表单与选择
+
+- `NutriField`、`NutriTextField`、`NutriTextarea`
+- `NutriSelect`、`NutriOtpField`
+- `showNutriDatePicker`、`showNutriNumberPicker`、`showNutriWeightPicker`
+- `NutriTagSelect`、`NutriChipInput`
+
+### 状态与布局
+
+- `NutriSkeleton`、`NutriSkeletonText`、`NutriAvatarRowSkeleton`
+- `NutriLoadingSpinner`
+- `NutriMetricCard`、`NutriProgressBar`、`NutriProgressRing`
+- `NutriListRow`、`NutriInlineAlert`、`NutriStepIndicator`
+- `NutriDisclosure`
+
+### 产品组件
+
+- `NutriPetAvatar`、`NutriPetCard`、`showNutriPetSelectorSheet`
+- `NutriMealCard`
+- `NutriIngredientCard`、`NutriIngredientFilterBar`
+- `showNutriWeightRecordSheet`
+- `showNutriPlanMealDetailSheet`
+
+完整公开入口见 [`lib/mobile_design_system.dart`](lib/mobile_design_system.dart)。组件来源和实现状态记录在 `NutriPrimitiveCatalog` 与 `NutriSharedComponentCatalog` 中。
+
+## 使用方式
+
+该包通过 Flutter workspace 被 `apps/mobile` 引用：
 
 ```dart
+import 'package:mobile_design_system/mobile_design_system.dart';
+
 MaterialApp(
   theme: NutriPawTheme.light(),
   darkTheme: NutriPawTheme.dark(),
   builder: (context, child) {
-    return NutriToastHost(child: child ?? const SizedBox.shrink());
+    return NutriToastHost(
+      child: child ?? const SizedBox.shrink(),
+    );
   },
   home: Builder(
     builder: (context) {
@@ -56,13 +74,47 @@ MaterialApp(
         onPressed: () {
           NutriToast.show(
             context,
-            'Saved successfully',
+            '保存成功',
             variant: NutriToastVariant.success,
           );
         },
-        child: const Text('Save'),
+        child: const Text('保存'),
       );
     },
   ),
 );
 ```
+
+生产应用会在 App 层向 `NutriPawTheme` 传入 CJK 字体，以保证 Android 中文渲染一致。
+
+## Widget Preview
+
+```powershell
+Set-Location packages/mobile_design_system
+flutter widget-preview start
+```
+
+Preview target 应通过 `NutriPreviewApp`、`nutriPreviewWrapper` 和 `nutriPreviewTheme` 获取 NutriPaw 主题与稳定移动端宽度。
+
+不要在 Widget Previewer 中直接运行依赖原生插件、WebView、安全存储或真实网络的组件。
+
+## 检查
+
+从仓库根目录执行：
+
+```powershell
+flutter analyze
+flutter test packages/mobile_design_system
+```
+
+新增或修改共享组件时，应添加/更新 Widget Test，并在 Preview 或 `/design-system` 页面中人工复核主要状态。
+
+## License
+
+详见 [LICENSE](LICENSE)。更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 联系方式
+
+- 项目仓库：[https://github.com/iuikj/nutripaw](https://github.com/iuikj/nutripaw)
+- 维护者：[https://github.com/2234514566](https://github.com/2234514566)
+- 邮箱：[2234514566@qq.com](mailto:2234514566@qq.com)
