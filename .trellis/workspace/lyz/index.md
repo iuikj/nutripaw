@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 21
-- **Last Active**: 2026-07-07
+- **Total Sessions**: 22
+- **Last Active**: 2026-07-10
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~907 | Active |
+| `journal-1.md` | ~941 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 22 | 2026-07-10 | 完善项目 README | `2e8c549` | `codex/flutter-scaffold` |
 | 21 | 2026-07-07 | Flutter Web pixel replication foundation | `4f4c9b2` | `codex/flutter-scaffold` |
 | 20 | 2026-07-07 | Flutter screenshot-guided visual parity | `daba9c8` | `codex/flutter-scaffold` |
 | 19 | 2026-06-22 | Flutter global copy shell parity | `ae0b8bc`, `51252a9` | `codex/flutter-scaffold` |

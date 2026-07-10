@@ -905,3 +905,37 @@ Implemented fixed parity fixture seams, WebParity mobile design-system variants,
 ### Next Steps
 
 - None - task complete
+
+
+## Session 22: 完善项目 README
+
+**Date**: 2026-07-10
+**Task**: 完善项目 README
+**Package**: mobile-app
+**Branch**: `codex/flutter-scaffold`
+
+### Summary
+
+重写根目录及 Web、Flutter、API、Deployment、共享 Dart 包 README，新增并验证系统架构图，完成链接、构建、Compose、API 与 Flutter 检查。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `2e8c549` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
