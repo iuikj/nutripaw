@@ -1,0 +1,84 @@
+/* Hallmark · genre: playful · macrostructure-family: Workbench + Long Document · design-system: design.md · designed-as-app */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+:root {
+  --color-paper: oklch(95.5% 0.012 85);
+  --color-paper-raised: oklch(98.5% 0.008 85);
+  --color-paper-2: oklch(93% 0.016 82);
+  --color-paper-3: oklch(89.5% 0.022 78);
+  --color-ink: oklch(26.5% 0.015 150);
+  --color-ink-2: oklch(38% 0.018 105);
+  --color-muted: oklch(42% 0.014 82);
+  --color-neutral: oklch(35% 0.014 92);
+  --color-rule: oklch(84.5% 0.018 78);
+  --color-rule-2: oklch(70% 0.024 76);
+  --color-accent: oklch(52% 0.055 155);
+  --color-accent-ink: oklch(98.5% 0.008 85);
+  --color-moss: var(--color-accent);
+  --color-moss-soft: oklch(90.5% 0.025 150);
+  --color-sand: oklch(69% 0.085 62);
+  --color-sand-soft: oklch(89% 0.03 70);
+  --color-focus: oklch(56% 0.12 54);
+  --color-positive: oklch(50% 0.075 155);
+  --color-warning: oklch(60% 0.105 58);
+  --color-destructive: oklch(53% 0.125 27);
+  --color-destructive-soft: oklch(92% 0.035 27);
+
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "Geist Variable", ui-monospace, monospace;
+  --font-outlier: var(--font-data);
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-display: clamp(2rem, 7vw, 3rem);
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --radius-control: 0.625rem;
+  --radius-surface: 0.75rem;
+  --radius-hero: 1.5rem;
+  --radius-pill: 999px;
+  --radius-input: var(--radius-control);
+  --radius-card: var(--radius-surface);
+
+  --rule-hair: 1px;
+  --rule-fine: 2px;
+  --shadow-raised: 0 8px 24px -14px oklch(26.5% 0.015 150 / 0.24);
+  --shadow-sticky: 0 12px 32px -18px oklch(26.5% 0.015 150 / 0.3);
+  --shadow-character-hero: 0 22px 24px oklch(26.5% 0.015 150 / 0.2);
+  --shadow-character-edge: 0 12px 16px oklch(26.5% 0.015 150 / 0.18);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+@theme {
+  --font-weight-bold: 650;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+}

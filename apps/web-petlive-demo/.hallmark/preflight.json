@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scannedAt": "2026-07-13T22:00:00+08:00",
+  "target": "apps/web-petlive-demo",
+  "framework": "React 19 + Vite 7 + Tailwind CSS 4",
+  "fontStack": {
+    "installed": ["Geist Variable", "Plus Jakarta Sans"],
+    "finding": "Geist is imported; Plus Jakarta display weights require explicit imports. Existing PetLive font-family declarations bypass tokens."
+  },
+  "palette": {
+    "finding": "Warm ivory, moss, and sand are established, but target pages repeat raw hex values instead of semantic roles."
+  },
+  "motion": {
+    "stance": "motion-on",
+    "finding": "Framer Motion is installed. Preserve only state-bearing motion and the existing reduced-motion boundary."
+  },
+  "spacing": {
+    "finding": "Tailwind defaults are present; no PetLive semantic 4-point spacing scale exists yet."
+  },
+  "preserve": [
+    "Tailwind and shadcn import order",
+    "standalone deterministic runtime",
+    "warm PetLive identity",
+    "paired character assets",
+    "Home health drawer",
+    "smart receipt"
+  ],
+  "introduce": [
+    "locked app design system",
+    "semantic PetLive tokens",
+    "state-complete interactions",
+    "distinct route structures",
+    "Hallmark slop-test verification"
+  ]
+}

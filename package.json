@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.0.1",
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/web-petlive-demo"
   ],
   "scripts": {
     "web:dev": "npm --workspace apps/web run dev",
@@ -15,6 +16,15 @@
     "api:dev": "cd services/api && uv run python main.py",
     "compose:dev": "docker compose -f deployment/docker-compose.dev.yml up -d",
     "compose:config": "docker compose --project-directory . -f deployment/docker-compose.prod.yml --env-file deployment/.env.prod.example config",
-    "compose:prod": "docker compose --project-directory . -f deployment/docker-compose.prod.yml --env-file deployment/.env.prod up -d --build"
+    "compose:prod": "docker compose --project-directory . -f deployment/docker-compose.prod.yml --env-file deployment/.env.prod up -d --build",
+    "petlive-demo:dev": "npm --workspace apps/web-petlive-demo run dev",
+    "petlive-demo:build": "npm --workspace apps/web-petlive-demo run build",
+    "petlive-demo:mobile:build": "npm --workspace apps/web-petlive-demo run mobile:build",
+    "petlive-demo:mobile:build:local": "npm --workspace apps/web-petlive-demo run mobile:build:local",
+    "petlive-demo:mobile:run": "npm --workspace apps/web-petlive-demo run mobile:run",
+    "petlive-demo:cap:android": "npm --workspace apps/web-petlive-demo run cap:android",
+    "petlive-demo:lint": "npm --workspace apps/web-petlive-demo run lint",
+    "petlive-demo:test": "npm --workspace apps/web-petlive-demo run test",
+    "petlive-demo:preview": "npm --workspace apps/web-petlive-demo run preview"
   }
 }

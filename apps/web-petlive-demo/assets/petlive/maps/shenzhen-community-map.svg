@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Stylized Shenzhen community map</title>
+  <desc id="desc">An offline illustration of Shenzhen's coastline, parks, district boundaries and major roads for a fictional stray animal map demo.</desc>
+  <defs>
+    <pattern id="water-lines" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <path d="M0 21h42" fill="none" stroke="#c8dde0" stroke-width="1" opacity=".56"/>
+    </pattern>
+    <filter id="land-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#597176" flood-opacity=".18"/>
+    </filter>
+    <clipPath id="land-clip">
+      <path d="M-30-20h1660v560c-63 4-98 37-157 49-67 13-110-18-178-10-62 8-82 50-149 51-59 2-92-38-151-31-55 7-83 48-139 56-68 9-105-32-166-22-53 9-76 52-134 59-62 7-97-30-153-18-58 12-83 59-147 66-70 8-111-35-172-19-42 11-64 41-104 47V-20Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1600" height="900" fill="#dcebed"/>
+  <rect width="1600" height="900" fill="url(#water-lines)"/>
+
+  <g filter="url(#land-shadow)">
+    <path d="M-30-20h1660v560c-63 4-98 37-157 49-67 13-110-18-178-10-62 8-82 50-149 51-59 2-92-38-151-31-55 7-83 48-139 56-68 9-105-32-166-22-53 9-76 52-134 59-62 7-97-30-153-18-58 12-83 59-147 66-70 8-111-35-172-19-42 11-64 41-104 47V-20Z" fill="#eef0e5"/>
+  </g>
+
+  <g clip-path="url(#land-clip)">
+    <path d="M0 0h355v900H0z" fill="#e5ebdd"/>
+    <path d="M355 0h285v900H355z" fill="#f2efe3"/>
+    <path d="M640 0h210v900H640z" fill="#e8ede4"/>
+    <path d="M850 0h270v900H850z" fill="#f2eee1"/>
+    <path d="M1120 0h480v900h-480z" fill="#e5ebe0"/>
+
+    <g fill="#ccddc8" opacity=".82">
+      <path d="M62 95c65-61 153-57 192-5 29 39 3 112-62 132-75 22-165-13-174-67-4-24 12-43 44-60Z"/>
+      <path d="M413 248c45-47 115-49 157-12 34 30 31 85-7 116-48 40-141 33-174-11-22-29-12-59 24-93Z"/>
+      <path d="M714 92c52-38 131-28 158 18 23 39-4 91-53 111-58 23-137-5-151-52-8-28 7-53 46-77Z"/>
+      <path d="M963 265c44-41 112-38 146 1 27 32 17 81-23 108-50 33-126 17-148-27-13-27-4-53 25-82Z"/>
+      <path d="M1238 114c69-51 168-34 197 26 24 50-21 110-85 126-73 18-164-24-173-80-4-27 15-50 61-72Z"/>
+    </g>
+
+    <g fill="none" stroke="#c3cbbd" stroke-width="3" stroke-dasharray="10 12" opacity=".9">
+      <path d="M342-20c-12 126 26 236 13 342-10 85-54 168-42 283"/>
+      <path d="M641-20c-9 106 22 188 9 291-12 91-51 178-24 333"/>
+      <path d="M850-20c16 92-3 189 12 282 16 97 57 176 38 346"/>
+      <path d="M1117-20c-6 105 17 195 4 292-13 101-62 204-31 329"/>
+    </g>
+
+    <g fill="none" stroke="#d3d7ce" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-20 250C225 220 393 292 610 254s407-86 650-30c130 30 248 22 370-12" stroke-width="16"/>
+      <path d="M-20 438c190-47 354-11 531-48 229-47 401-95 612-63 185 29 323 97 507 46" stroke-width="14"/>
+      <path d="M176-20c21 139 13 247 75 365 55 104 131 174 157 299" stroke-width="13"/>
+      <path d="M752-20c-31 112-18 220 24 318 39 89 100 175 94 327" stroke-width="13"/>
+      <path d="M1332-20c-48 118-28 223 6 325 30 90 89 167 84 288" stroke-width="13"/>
+    </g>
+
+    <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-20 250C225 220 393 292 610 254s407-86 650-30c130 30 248 22 370-12" stroke-width="8"/>
+      <path d="M-20 438c190-47 354-11 531-48 229-47 401-95 612-63 185 29 323 97 507 46" stroke-width="7"/>
+      <path d="M176-20c21 139 13 247 75 365 55 104 131 174 157 299" stroke-width="6"/>
+      <path d="M752-20c-31 112-18 220 24 318 39 89 100 175 94 327" stroke-width="6"/>
+      <path d="M1332-20c-48 118-28 223 6 325 30 90 89 167 84 288" stroke-width="6"/>
+    </g>
+
+    <g fill="none" stroke="#f9faf6" stroke-linecap="round" stroke-width="4" opacity=".88">
+      <path d="M80 158c193 21 316 115 486 177 166 61 345 74 508 21 136-45 265-88 448-60"/>
+      <path d="M86 540c139-95 293-125 447-118 185 9 294 78 470 78 157 0 288-63 435-113"/>
+      <path d="M502 34c-9 119 26 206 85 285 57 77 96 149 94 278"/>
+      <path d="M1018 14c-25 120 8 198 49 282 39 82 64 170 48 303"/>
+    </g>
+  </g>
+
+  <path d="M-20 708c42-6 64-36 104-47 61-16 102 27 172 19 64-7 89-54 147-66 56-12 91 25 153 18 58-7 81-50 134-59 61-10 98 31 166 22 56-8 84-49 139-56 59-7 92 33 151 31 67-1 87-43 149-51 68-8 111 23 178 10 59-12 94-45 157-49" fill="none" stroke="#a8c8c5" stroke-width="5" opacity=".9"/>
+
+  <g fill="#e8ece1" stroke="#b8cfcb" stroke-width="3">
+    <path d="M380 754c37-18 91-8 105 22 12 26-17 56-56 59-42 4-79-19-78-48 1-14 11-24 29-33Z"/>
+    <path d="M938 699c32-15 73-4 82 23 8 24-17 47-48 49-34 2-65-17-65-41 0-13 10-23 31-31Z"/>
+    <path d="M1329 675c43-20 98-1 106 34 7 29-28 53-66 51-43-2-76-29-68-55 4-12 13-22 28-30Z"/>
+  </g>
+
+  <g fill="#bfd7d7" opacity=".72">
+    <circle cx="112" cy="798" r="5"/>
+    <circle cx="141" cy="821" r="3"/>
+    <circle cx="536" cy="768" r="4"/>
+    <circle cx="1184" cy="747" r="5"/>
+    <circle cx="1511" cy="682" r="4"/>
+  </g>
+</svg>

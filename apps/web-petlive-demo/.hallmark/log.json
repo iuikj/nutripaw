@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-07-13",
+    "scope": "app",
+    "macrostructure": "Workbench + Long Document",
+    "theme": "custom PetLive",
+    "enrichment": "existing character assets only",
+    "brief": "PetLive standalone Agent and Diet flow redesign"
+  }
+]

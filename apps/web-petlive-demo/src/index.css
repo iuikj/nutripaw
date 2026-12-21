@@ -1,0 +1,1053 @@
+/* Hallmark · genre: playful · tone: warm, reassuring · anchor hue: coral · structural fingerprint: Workbench + Long Document · theme: custom PetLive · designed-as-app · contrast: pass (40–41) · nav: N8 bottom dock · footer: none · slop: pass (42–45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50–57) */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+/* ============================================
+   1. v4 入口
+   ============================================ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "../tokens.css";
+
+/* ============================================
+   2. dark variant
+   ============================================ */
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================
+   3. shadcn 主题变量（unlayered，不要放进 @layer base）
+   ============================================ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --destructive-foreground: var(--color-red-700);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-700);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-700);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --destructive-foreground: var(--color-red-400);
+  --info: var(--color-blue-500);
+  --info-foreground: var(--color-blue-400);
+  --success: var(--color-emerald-500);
+  --success-foreground: var(--color-emerald-400);
+  --warning: var(--color-amber-500);
+  --warning-foreground: var(--color-amber-400);
+}
+
+/* ============================================
+   4. @theme inline：shadcn token alias（动态切换需要）
+   注：业务 primary/secondary 与 shadcn primary/secondary 命名冲突，
+       shadcn 用 sh-primary / sh-secondary 前缀避免覆盖业务色。
+   ============================================ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sh-primary: var(--primary);
+  --color-sh-primary-foreground: var(--primary-foreground);
+  --color-sh-secondary: var(--secondary);
+  --color-sh-secondary-foreground: var(--secondary-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --animate-caret-blink: 1s ease-out infinite caret-blink;
+  --color-petlive-paper: var(--color-paper);
+  --color-petlive-paper-raised: var(--color-paper-raised);
+  --color-petlive-paper-2: var(--color-paper-2);
+  --color-petlive-paper-3: var(--color-paper-3);
+  --color-petlive-ink: var(--color-ink);
+  --color-petlive-ink-2: var(--color-ink-2);
+  --color-petlive-muted: var(--color-muted);
+  --color-petlive-rule: var(--color-rule);
+  --color-petlive-rule-2: var(--color-rule-2);
+  --color-petlive-moss: var(--color-moss);
+  --color-petlive-moss-soft: var(--color-moss-soft);
+  --color-petlive-sand: var(--color-sand);
+  --color-petlive-sand-soft: var(--color-sand-soft);
+  --color-petlive-focus: var(--color-focus);
+  --color-petlive-positive: var(--color-positive);
+  --color-petlive-warning: var(--color-warning);
+  --color-petlive-destructive: var(--color-destructive);
+  --color-petlive-destructive-soft: var(--color-destructive-soft);
+  --font-petlive-display: var(--font-display);
+  --font-petlive-body: var(--font-body);
+  --font-petlive-data: var(--font-data);
+  --radius-petlive-control: var(--radius-control);
+  --radius-petlive-surface: var(--radius-surface);
+  --radius-petlive-hero: var(--radius-hero);
+  --shadow-petlive-raised: var(--shadow-raised);
+  --shadow-petlive-sticky: var(--shadow-sticky);
+}
+
+/* ============================================
+   5. @theme：业务静态 token
+   ============================================ */
+@theme {
+  --color-primary: #A3D9A5;
+  --color-secondary: #FFE898;
+  --color-accent-blue: #B2EBF2;
+
+  --color-week-1: #C9D6C9;
+  --color-week-2: #E8DDC8;
+  --color-week-3: #D9B8A8;
+  --color-week-4: #B8C4CF;
+  --color-subagent-soft: #D5C5B8;
+
+  --color-background-light: #FAFAF9;
+  --color-background-dark: #1C1C1E;
+  --color-surface-light: #FFFFFF;
+  --color-surface-dark: #2C2C2E;
+  --color-text-main-light: #2D3748;
+  --color-text-main-dark: #F7FAFC;
+  --color-text-muted-light: #718096;
+  --color-text-muted-dark: #A0AEC0;
+
+  --font-display: "Geist Variable", sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
+
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-3xl: 2rem;
+
+  --shadow-soft: 0 4px 20px -2px rgb(0 0 0 / 0.05);
+  --shadow-glow: 0 0 15px rgb(163 217 165 / 0.4);
+  --shadow-medium: 0 8px 24px -4px rgb(0 0 0 / 0.1);
+
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
+  --spacing-safe-left: env(safe-area-inset-left);
+  --spacing-safe-right: env(safe-area-inset-right);
+
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-shimmer: shimmer 1.5s infinite;
+  --animate-bounce-gentle: bounce-gentle 2s ease-in-out infinite;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-dot-blink: dot-blink 1.4s ease-in-out infinite;
+  --animate-paw-step: paw-step 2s ease-in-out infinite;
+}
+
+/* ============================================
+   6. @keyframes（unlayered，必须放在 @theme 块之外，issue #14622）
+   ============================================ */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes bounce-gentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-20px) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes dot-blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes paw-step {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-15deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(15deg);
+  }
+}
+
+@keyframes toast-success-odd {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.025;
+  }
+  60% {
+    scale: 0.99;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes toast-success-even {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.025;
+  }
+  60% {
+    scale: 0.99;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes toast-error-odd {
+  0% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes toast-error-even {
+  0% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ============================================
+   7. layered border-color compat
+   ============================================ */
+/* v3 compat: Tailwind v4 defaults border-color to currentcolor. Keep the
+   old default in base so bare border width/style utilities inherit it, while
+   utility-layer colors such as border-white, border-gray-100, border-primary/50,
+   hover:border-*, and dark:border-* still override it. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+}
+
+/* v3 compat: preserve project's v3 borderRadius.DEFAULT = 1rem so bare
+   `rounded` still produces a soft chip look (v4 default is 0.25rem). */
+@layer utilities {
+  .rounded:not([class*="rounded-"]) {
+    border-radius: 1rem;
+  }
+}
+
+/* ============================================
+   8. @layer base 最小化
+   ============================================ */
+@layer base {
+  /* 统一移除浏览器默认蓝色 outline，所有 focus 样式由 Tailwind ring/border 接管 */
+  input,
+  textarea,
+  select,
+  button {
+    @apply outline-hidden;
+  }
+  body {
+    @apply bg-background-light dark:bg-background-dark text-text-main-light dark:text-text-main-dark transition-colors duration-300 antialiased font-petlive-body;
+  }
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ============================================
+   9. @utility（v4 自定义 utility，不可嵌套）
+   ============================================ */
+@utility glass {
+  /* 玻璃态效果 */
+  @apply bg-white/80 dark:bg-surface-dark/80 backdrop-blur-xl;
+}
+
+@utility card-hover {
+  /* 卡片悬停效果 */
+  @apply transition-all duration-300 hover:shadow-medium hover:-translate-y-1;
+}
+
+@utility transition-smooth {
+  /* 平滑过渡 */
+  @apply transition-all duration-300 ease-in-out;
+}
+
+@utility btn-hover {
+  /* 按钮悬停效果 */
+  @apply transition-all duration-200 hover:brightness-105 active:scale-[0.98];
+}
+
+@utility btn-active {
+  /* 通用点击反馈效果 */
+  @apply transition-transform duration-100 active:scale-[0.97] active:brightness-95;
+}
+
+@utility card-active {
+  /* 卡片点击反馈 */
+  @apply transition-all duration-150 active:scale-[0.98] active:shadow-none;
+}
+
+@utility safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility safe-area-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ============================================
+   10. 保留：Material Icons / no-scrollbar / body / AG-UI / react-calendar / native polish
+   ============================================ */
+
+/* Material Icons Round Class */
+.material-icons-round {
+  font-family: 'Material Icons Round';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+}
+
+/* Compatibility alias to keep existing icon markup on a single local font family. */
+.material-symbols-outlined {
+  font-family: 'Material Icons Round';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+}
+
+/* Custom Utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+body {
+  min-height: 100dvh;
+  /* 隐藏滚动条 */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+body::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Opera */
+}
+
+/* PetLive P0 investor demo visual boundary */
+.petlive-surface {
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
+  isolation: isolate;
+}
+
+.petlive-surface :where(h1, h2, h3, .petlive-display) {
+  font-family: var(--font-display);
+  font-style: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.petlive-frosted-header {
+  background: color-mix(in oklch, var(--color-paper) 95%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.petlive-photo-print {
+  border-radius: 7px 5px 8px 6px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--color-ink) 5%, transparent) 0.55px, transparent 0.7px) 0 0 / 8px 8px,
+    var(--color-paper-raised);
+  box-shadow:
+    0 18px 36px color-mix(in oklch, var(--color-ink) 13%, transparent),
+    0 3px 8px color-mix(in oklch, var(--color-ink) 9%, transparent);
+  transform: rotate(-1.35deg);
+  transition:
+    box-shadow var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.petlive-photo-print:active {
+  box-shadow: 0 10px 22px color-mix(in oklch, var(--color-ink) 11%, transparent);
+  transform: rotate(-0.75deg) translateY(1px);
+}
+
+.petlive-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.petlive-control {
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.petlive-character-hero {
+  filter: drop-shadow(var(--shadow-character-hero));
+}
+
+.petlive-character-ratio {
+  aspect-ratio: 512 / 683;
+}
+
+.petlive-character-edge {
+  filter: drop-shadow(var(--shadow-character-edge));
+}
+
+.petlive-control:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.petlive-surface button,
+.petlive-surface a {
+  touch-action: manipulation;
+}
+
+.petlive-surface :where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.petlive-surface :where(button, a) {
+  white-space: nowrap;
+}
+
+.petlive-surface :where(button, input, textarea, select):disabled,
+.petlive-surface :where([aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .petlive-control:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.petlive-health-drawer [data-slot='scroll-area-viewport'] {
+  overscroll-behavior: contain;
+}
+
+/* Community: offline Leaflet mock map for Shenzhen stray-animal cases. */
+.petlive-stray-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #dcebed;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  z-index: 0;
+}
+
+.petlive-stray-map .leaflet-image-layer {
+  filter: saturate(0.92) contrast(0.98);
+}
+
+.petlive-stray-map .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+}
+
+.petlive-stray-map .leaflet-bar a {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-color: var(--color-rule);
+  background: color-mix(in oklch, var(--color-paper-raised) 95%, transparent);
+  color: var(--color-ink);
+  font-family: var(--font-data);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.petlive-stray-map .leaflet-bar a:hover,
+.petlive-stray-map .leaflet-bar a:focus-visible {
+  background: var(--color-paper-raised);
+  color: var(--color-moss);
+}
+
+.petlive-stray-map .leaflet-control-attribution {
+  margin: 0 4px 4px 0;
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--color-paper-raised) 84%, transparent);
+  color: var(--color-muted);
+  font-family: var(--font-data);
+  font-size: 8px;
+  line-height: 15px;
+}
+
+.petlive-stray-map .leaflet-control-attribution a {
+  color: var(--color-ink-2);
+  font-weight: 700;
+}
+
+.petlive-stray-marker-icon.leaflet-div-icon,
+.petlive-map-district-label.leaflet-div-icon {
+  border: 0;
+  background: transparent;
+}
+
+.petlive-stray-marker {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid color-mix(in oklch, var(--color-paper-raised) 88%, transparent);
+  border-radius: 50% 50% 50% 14px;
+  box-shadow: 0 8px 18px color-mix(in oklch, var(--color-ink) 22%, transparent);
+  color: var(--color-paper-raised);
+  transform: rotate(-45deg);
+  transition:
+    box-shadow var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.petlive-stray-marker.is-selected {
+  box-shadow:
+    0 0 0 5px color-mix(in oklch, var(--color-paper-raised) 78%, transparent),
+    0 0 0 8px color-mix(in oklch, var(--color-focus) 48%, transparent),
+    0 12px 24px color-mix(in oklch, var(--color-ink) 28%, transparent);
+  transform: rotate(-45deg) scale(1.08);
+}
+
+.petlive-stray-marker-glyph {
+  font-size: 19px;
+  transform: rotate(45deg);
+}
+
+.petlive-stray-marker-count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 2px solid var(--color-paper-raised);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper-raised);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  transform: rotate(45deg);
+}
+
+.petlive-stray-marker.is-urgent,
+.petlive-map-legend-dot.is-urgent,
+.petlive-map-detail-icon.is-urgent {
+  background: var(--color-destructive);
+}
+
+.petlive-stray-marker.is-observed,
+.petlive-map-legend-dot.is-observed,
+.petlive-map-detail-icon.is-observed {
+  background: var(--color-ink-2);
+}
+
+.petlive-stray-marker.is-care,
+.petlive-map-legend-dot.is-care,
+.petlive-map-detail-icon.is-care {
+  background: var(--color-moss);
+}
+
+.petlive-map-legend-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--color-paper-raised);
+}
+
+.petlive-map-detail-icon {
+  color: var(--color-paper-raised);
+}
+
+.petlive-map-status.is-urgent {
+  background: var(--color-destructive-soft);
+  color: var(--color-destructive);
+}
+
+.petlive-map-status.is-observed {
+  background: var(--color-paper-3);
+  color: var(--color-ink-2);
+}
+
+.petlive-map-status.is-care {
+  background: var(--color-moss-soft);
+  color: var(--color-moss);
+}
+
+.petlive-map-district-label {
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklch, var(--color-ink-2) 72%, transparent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-shadow:
+    0 1px var(--color-paper-raised),
+    1px 0 var(--color-paper-raised),
+    -1px 0 var(--color-paper-raised),
+    0 -1px var(--color-paper-raised);
+  text-transform: uppercase;
+}
+
+.petlive-map-tooltip.leaflet-tooltip {
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.petlive-map-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--color-paper-raised);
+}
+
+.petlive-stray-map .leaflet-marker-icon:focus-visible {
+  outline: none;
+}
+
+.petlive-stray-map .leaflet-marker-icon:focus-visible .petlive-stray-marker {
+  box-shadow:
+    0 0 0 3px var(--color-paper-raised),
+    0 0 0 5px var(--color-focus),
+    0 10px 20px color-mix(in oklch, var(--color-ink) 24%, transparent);
+}
+
+/* 拟物：热敏纸票据。box-shadow 会被 mask 一起裁剪，
+   阴影由外层 .petlive-receipt-shadow 的 drop-shadow 提供（跟随锯齿形状）。 */
+.petlive-receipt-shadow {
+  filter: drop-shadow(0 18px 22px oklch(26.5% 0.015 150 / 0.16));
+}
+
+.petlive-receipt-edge {
+  --receipt-tooth: 14px;
+  --receipt-depth: 7px;
+  mask:
+    linear-gradient(#000, #000) 0 var(--receipt-depth) / 100% calc(100% - 2 * var(--receipt-depth)) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, transparent 90deg, #000 0) 0 0 / var(--receipt-tooth) var(--receipt-depth) repeat-x,
+    conic-gradient(from 135deg at 50% 0, transparent 90deg, #000 0) 0 100% / var(--receipt-tooth) var(--receipt-depth) repeat-x;
+}
+
+/* 拟物：配方索引卡横格线。行高 2.25rem，需与列表行 h-9 严格一致才能“写在线上”。 */
+.petlive-recipe-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(2.25rem - 1px),
+    var(--color-rule) calc(2.25rem - 1px) 2.25rem
+  );
+}
+
+.petlive-plan-hero {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 88% 20%, color-mix(in oklch, var(--color-sand-soft) 82%, transparent), transparent 44%),
+    linear-gradient(135deg, var(--color-paper-raised), color-mix(in oklch, var(--color-sand-soft) 42%, var(--color-paper-raised)));
+}
+
+.petlive-plan-hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--color-ink) 8%, transparent) 0.7px, transparent 0.8px);
+  background-size: 9px 9px;
+  content: "";
+  mask-image: linear-gradient(110deg, #000, transparent 60%);
+  opacity: 0.35;
+}
+
+.petlive-plan-portrait {
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.petlive-plan-portrait-blur,
+.petlive-plan-portrait-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.petlive-plan-portrait-blur {
+  filter: blur(18px) saturate(0.92);
+  -webkit-mask-image: radial-gradient(ellipse 90% 92% at 68% 54%, #000 24%, rgb(0 0 0 / 0.74) 56%, transparent 88%);
+  mask-image: radial-gradient(ellipse 90% 92% at 68% 54%, #000 24%, rgb(0 0 0 / 0.74) 56%, transparent 88%);
+  opacity: 0.6;
+  transform: scale(1.16);
+}
+
+.petlive-plan-portrait-image {
+  -webkit-mask-image: radial-gradient(ellipse 76% 86% at 70% 54%, #000 30%, rgb(0 0 0 / 0.92) 50%, rgb(0 0 0 / 0.34) 72%, transparent 96%);
+  mask-image: radial-gradient(ellipse 76% 86% at 70% 54%, #000 30%, rgb(0 0 0 / 0.92) 50%, rgb(0 0 0 / 0.34) 72%, transparent 96%);
+}
+
+.recipe-book-page {
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--color-paper-3) 45%, transparent), transparent 7%),
+    radial-gradient(circle at 70% 12%, color-mix(in oklch, var(--color-sand-soft) 34%, transparent), transparent 32%),
+    var(--color-paper-raised);
+}
+
+.recipe-book-page::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--color-ink) 7%, transparent) 0.6px, transparent 0.7px);
+  background-size: 8px 8px;
+  content: "";
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.nutrition-paper-pouch {
+  border: 1px solid color-mix(in oklch, var(--color-ink) 18%, transparent);
+  border-radius: 6px 6px 14px 10px;
+  background:
+    linear-gradient(105deg, color-mix(in oklch, white 30%, transparent), transparent 24%, color-mix(in oklch, var(--color-ink) 8%, transparent) 62%, transparent 79%),
+    linear-gradient(180deg, color-mix(in oklch, var(--pouch-color) 88%, white), var(--pouch-color));
+  clip-path: polygon(2% 1%, 98% 0, 100% 96%, 94% 99%, 75% 97%, 57% 100%, 38% 97%, 17% 99%, 0 95%);
+}
+
+.nutrition-paper-pouch::before {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(96deg, transparent 0 8px, color-mix(in oklch, var(--color-ink) 5%, transparent) 9px, transparent 10px),
+    radial-gradient(circle at 20% 30%, color-mix(in oklch, white 24%, transparent), transparent 30%);
+  content: "";
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.nutrition-paper-pouch::after {
+  position: absolute;
+  inset-block: 4px 10px;
+  left: 5px;
+  width: 2px;
+  border-radius: 999px;
+  background: color-mix(in oklch, white 46%, transparent);
+  content: "";
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* 拟物：票据条码（不等宽条纹） */
+.petlive-barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 8px,
+    currentColor 8px 11px, transparent 11px 13px,
+    currentColor 13px 14px, transparent 14px 17px
+  );
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .petlive-surface [class*='backdrop-blur'],
+  .petlive-frosted-header,
+  .petlive-health-drawer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .petlive-frosted-header {
+    background: var(--color-paper);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petlive-surface *,
+  .petlive-surface *::before,
+  .petlive-surface *::after,
+  .petlive-health-drawer,
+  .petlive-health-drawer * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* 确保所有可滚动元素都隐藏滚动条 */
+html {
+  -ms-overflow-style: none;
+  overflow-x: clip;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================
+   Web View 原生化样式
+   ============================================ */
+
+/* 禁用系统默认长按菜单 */
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 允许输入框选择文本 */
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 禁用系统默认点击高亮 */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 确保滚动流畅 */
+html,
+body {
+  -webkit-overflow-scrolling: touch;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+}
+
+/* 禁用文本大小自动调整 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 输入框聚焦时禁用缩放 */
+input,
+textarea,
+select {
+  font-size: 16px !important;
+}

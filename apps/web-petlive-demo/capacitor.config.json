@@ -1,0 +1,9 @@
+{
+  "appId": "com.nutripaw.petlive.demo",
+  "appName": "PetLive Demo",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
